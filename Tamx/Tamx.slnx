@@ -1,0 +1,13 @@
+<Solution>
+  <Project Path="Tamx.AppBacken/Tamx.AppBacken.csproj" />
+  <Project Path="Tamx.AppFront/Tamx.AppFront.csproj" />
+  <Project Path="Tamx.AppService/Tamx.AppService.csproj" />
+  <Project Path="Tamx.AppServiceX/Tamx.AppServiceX.csproj" />
+  <Project Path="Tamx.Domain/Tamx.Domain.csproj" />
+  <Project Path="Tamx.DomainLogic/Tamx.DomainLogic.csproj" />
+  <Project Path="Tamx.xFiles/Tamx.xFiles.csproj" />
+  <Project Path="Tamx.xHttpService/Tamx.xHttpService.csproj" />
+  <Project Path="Tamx.xLanguage/Tamx.xLanguage.csproj" />
+  <Project Path="Tamx.xNotification/Tamx.xNotification.csproj" />
+  <Project Path="Tamx.xPayments/Tamx.xPayments.csproj" />
+</Solution>
