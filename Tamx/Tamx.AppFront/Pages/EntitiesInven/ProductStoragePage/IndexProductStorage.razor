@@ -1,0 +1,60 @@
+@page "/productstorages"
+@layout MainLayout
+@attribute [Authorize(Roles = "Administrator,Auxiliar")]
+
+@if (Storages is null)
+{
+    <FullScreenSpinner IsVisible="true" />
+}
+else
+{
+    <div class="container pt-4">
+        <div class="card shadow-lg p-4 mb-4" style="border-radius:12px">
+            <h3>Bodegas</h3>
+            <EditForm Model="Model" OnValidSubmit="SaveAsync">
+                <DataAnnotationsValidator />
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-7">
+                        <label class="form-label">Nombre de la bodega</label>
+                        <InputText class="form-control" @bind-Value="Model.StorageName" />
+                        <ValidationMessage For="@(() => Model.StorageName)" />
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-check form-switch mb-2">
+                            <InputCheckbox class="form-check-input" @bind-Value="Model.Active" />
+                            <label class="form-check-label">Activa</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <ButtonFormSave IsSaving="IsSaving" />
+                        @if (Model.ProductStorageId != Guid.Empty)
+                        {
+                            <button type="button" class="btn btn-outline-secondary" @onclick="NewAsync">Cancelar</button>
+                        }
+                    </div>
+                </div>
+            </EditForm>
+        </div>
+
+        <div class="card shadow-lg p-4 mb-5" style="border-radius:12px">
+            <div class="row align-items-center mb-3"><div class="col-md-6"><FilterComponent ApplyFilter="SetFilterAsync" /></div></div>
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle">
+                    <thead class="table-dark"><tr><th>Bodega</th><th>Estado</th><th></th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Storages)
+                        {
+                            <tr>
+                                <td>@item.StorageName</td>
+                                <td>@(item.Active ? "Activa" : "Inactiva")</td>
+                                <td style="width:1px"><ButtonEdit OnClick="() => Edit(item)" /></td>
+                                <td style="width:1px"><ButtonDelete OnClick="() => DeleteAsync(item.ProductStorageId)" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <Pagination CurrentPage="CurrentPage" SelectedPage="LoadAsync" TotalPages="TotalPages" />
+        </div>
+    </div>
+}

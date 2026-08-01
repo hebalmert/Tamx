@@ -1,0 +1,32 @@
+using Tamx.Domain.EntitiesSchedule;
+using Tamx.Domain.EntitiesDent;
+using Tamx.DomainLogic.ModelUtility;
+using Tamx.DomainLogic.ItemsGeneric;
+
+namespace Tamx.AppServiceX.InterfaceSchedule;
+
+public interface IScheduleServiceX
+{
+    Task<ActionResponse<IEnumerable<GuidItemModel>>> GetTechnicianOptionsAsync(
+        string username);
+
+    Task<ActionResponse<IEnumerable<ScheduleEventDTO>>> GetWorkOrdersAsync(
+        DateTime fromUtc,
+        DateTime toUtc,
+        string username);
+
+    Task<ActionResponse<IEnumerable<ScheduleEventDTO>>> GetClientWorkOrdersAsync(
+        DateTime fromUtc,
+        DateTime toUtc,
+        string username);
+
+    Task<ActionResponse<IEnumerable<ScheduleEventDTO>>> GetTechniciansAsync(
+        DateTime fromUtc,
+        DateTime toUtc,
+        Guid? technicianId,
+        string username);
+
+    Task<ActionResponse<WorkOrderDetail>> GetTechnicianTaskAsync(
+        Guid workOrderDetailId,
+        string username);
+}

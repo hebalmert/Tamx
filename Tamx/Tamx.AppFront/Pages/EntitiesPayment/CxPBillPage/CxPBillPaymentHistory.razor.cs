@@ -1,0 +1,65 @@
+using Tamx.AppFront.GenericModel;
+using Tamx.AppFront.Helper;
+using Tamx.AppInfra.EnumMultilLanguage;
+using Tamx.Domain.EntitiesPayment;
+using Tamx.DomainLogic.EnumTypes;
+using Tamx.HttpService;
+using Tamx.xLanguage.Resources;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
+
+namespace Tamx.AppFront.Pages.EntitiesPayment.CxPBillPage;
+
+public partial class CxPBillPaymentHistory
+{
+    [Inject]
+    private IRepository Repository { get; set; } = null!;
+
+    [Inject]
+    private HttpResponseHandler Responses { get; set; } = null!;
+
+    [Inject]
+    private ModalService Modal { get; set; } = null!;
+
+    [Inject]
+    private IEnumMultilLanguageService EnumMultilLanguage { get; set; } = null!;
+
+    [Inject]
+    private IStringLocalizer<Resource> Localizer { get; set; } = null!;
+
+    [Parameter]
+    public Guid CxPBillId { get; set; }
+
+    [Parameter]
+    public string ApiBaseUrl { get; set; } = "/api/v1/cxpbills";
+
+    [Parameter]
+    public string? Title { get; set; }
+
+    private CxPBill? Bill;
+    private List<CxPBillDetail>? Payments;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var response = await Repository.GetAsync<CxPBill>(
+            $"{ApiBaseUrl}/{CxPBillId}");
+
+        if (!await Responses.HandleErrorAsync(response))
+        {
+            Bill = response.Response;
+            Payments = Bill?.CxPBillDetails?
+                .OrderByDescending(item => item.DateCreated)
+                .ToList() ?? [];
+        }
+    }
+
+    private string GetPaymentMethodName(PaymentMethod paymentMethod)
+    {
+        return EnumMultilLanguage.GetLocalizedName(paymentMethod);
+    }
+
+    private Task Return()
+    {
+        return Modal.CloseAsync(ModalResult.Cancel());
+    }
+}

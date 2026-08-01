@@ -1,0 +1,82 @@
+<EditForm Model="WorkOrder" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text" style="width:150px">
+                    @Localizer[nameof(Resource.WorkOrder_DateCreated)]
+                </span>
+                <input class="form-control"
+                       value="@GetDateCreatedDisplay()"
+                       readonly />
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <GenericSelectWrapper Tmodel="GuidItemModel" Items="FormData?.Clients">
+                <Body>
+                    <div class="input-group">
+                        <span class="input-group-text" style="width:150px">@Localizer["WorkOrder_Client"]</span>
+                        <select class="form-select" @bind="WorkOrder.ClientId">
+                            @foreach (var item in FormData!.Clients)
+                            {
+                                <option value="@item.Value">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+                </Body>
+            </GenericSelectWrapper>
+        </div>
+
+        <div class="col-md-6">
+            <GenericSelectWrapper Tmodel="GuidItemModel" Items="FormData?.Vehicles">
+                <Body>
+                    <div class="input-group">
+                        <span class="input-group-text" style="width:150px">Vehiculo</span>
+                        <select class="form-select" @bind="WorkOrder.VehicleId">
+                            @foreach (var item in FormData!.Vehicles)
+                            {
+                                <option value="@item.Value">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+                </Body>
+            </GenericSelectWrapper>
+        </div>
+
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text" style="width:150px">@Localizer["WorkOrder_DueDate"]</span>
+                <InputDate class="form-control" @bind-Value="WorkOrder.DueDate" />
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text" style="width:150px">@Localizer["WorkOrder_Priority"]</span>
+                <select class="form-select"
+                        value="@((int)WorkOrder.Priority)"
+                        @onchange="PriorityChanged">
+                    @foreach (var item in FormData?.Priorities ?? [])
+                    {
+                        <option value="@item.Value">@item.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="input-group">
+                <span class="input-group-text" style="width:150px">@Localizer["WorkOrder_Notes"]</span>
+                <InputTextArea class="form-control" @bind-Value="WorkOrder.Notes" />
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mt-4">
+        <ButtonFormSave IsSaving="IsSaving" />
+        <ButtonFormBack OnClick="ReturnAction" />
+    </div>
+</EditForm>

@@ -1,0 +1,29 @@
+<EditForm Model="ProductCategory" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">
+                Category
+            </span>
+            <InputText class="form-control" @bind-Value="ProductCategory.Name" />
+        </div>
+        <ValidationMessage For="@(() => ProductCategory.Name)" />
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">
+                Active
+            </span>
+            <div class="d-flex align-items-center ps-3">
+                <InputCheckbox @bind-Value="ProductCategory.Active" class="form-check-input" />
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mt-5">
+        <ButtonFormSave IsSaving="IsSaving" />
+        <ButtonFormBack OnClick="ReturnAction" />
+    </div>
+</EditForm>

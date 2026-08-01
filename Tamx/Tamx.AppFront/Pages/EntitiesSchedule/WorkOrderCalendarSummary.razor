@@ -1,0 +1,123 @@
+@inherits ComponentBase
+
+<div class="modal fade show d-block"
+     tabindex="-1"
+     style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content modal-create-shadow p-4 position-relative">
+            <div class="modal-header d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">
+                    @Title
+                    @if (WorkOrder != null)
+                    {
+                        <span>#@WorkOrder.WorkOrderNumber</span>
+                    }
+                </h5>
+                <ButtonModalClose OnClick="ReturnAsync" />
+            </div>
+
+            @if (IsLoading || WorkOrder == null)
+            {
+                <div class="loading-overlay">
+                    <Loading />
+                </div>
+            }
+            else
+            {
+                <div class="d-flex justify-content-end mb-3">
+                    <span class="@GetStatusCssClass(WorkOrder.Status)">
+                        @GetStatusName(WorkOrder.Status)
+                    </span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text" style="width:150px">
+                                @Localizer[nameof(Resource.WorkOrder_Client)]
+                            </span>
+                            <input class="form-control"
+                                   value="@GetClientName()"
+                                   readonly />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text" style="width:150px">
+                                Vehiculo
+                            </span>
+                            <input class="form-control"
+                                   value="@GetVehicleName()"
+                                   readonly />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text" style="width:150px">
+                                @Localizer[nameof(Resource.WorkOrder_DateCreated)]
+                            </span>
+                            <input class="form-control"
+                                   value="@GetDateCreated()"
+                                   readonly />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text" style="width:150px">
+                                @Localizer[nameof(Resource.WorkOrder_DueDate)]
+                            </span>
+                            <input class="form-control"
+                                   value="@WorkOrder.DueDate.ToString("MM/dd/yyyy")"
+                                   readonly />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text" style="width:150px">
+                                @Localizer[nameof(Resource.WorkOrder_Priority)]
+                            </span>
+                            <input class="form-control"
+                                   value="@GetPriorityName(WorkOrder.Priority)"
+                                   readonly />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text" style="width:150px">
+                                @Localizer[nameof(Resource.WorkOrder_Total)]
+                            </span>
+                            <input class="form-control"
+                                   value="@WorkOrder.Total.ToString("N2")"
+                                   readonly />
+                        </div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(WorkOrder.Notes))
+                {
+                    <div class="input-group mt-3">
+                        <span class="input-group-text" style="width:150px">
+                            @Localizer[nameof(Resource.WorkOrder_Notes)]
+                        </span>
+                        <textarea class="form-control"
+                                  rows="3"
+                                  readonly>@WorkOrder.Notes</textarea>
+                    </div>
+                }
+
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <ButtonFormNew Icon="fa fa-arrow-right"
+                                   TooTip="@Localizer[nameof(Resource.WorkOrder_DetailsTitle)]"
+                                   Style="width:230px; white-space:nowrap;"
+                                   OnClick="NavigateToWorkOrderAsync" />
+                    <ButtonFormBack OnClick="ReturnAsync" />
+                </div>
+            }
+        </div>
+    </div>
+</div>

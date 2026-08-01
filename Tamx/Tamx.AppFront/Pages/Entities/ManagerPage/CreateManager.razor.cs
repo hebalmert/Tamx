@@ -1,0 +1,58 @@
+using CurrieTechnologies.Razor.SweetAlert2;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
+using Tamx.AppFront.GenericModel;
+using Tamx.AppFront.Helper;
+using Tamx.Domain.Entities;
+using Tamx.HttpService;
+using Tamx.xLanguage.Resources;
+
+namespace Tamx.AppFront.Pages.Entities.ManagerPage;
+
+public partial class CreateManager
+{
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
+    [Inject] private IRepository _repository { get; set; } = null!;
+    [Inject] private SweetAlertService _sweetAlert { get; set; } = null!;
+    [Inject] private HttpResponseHandler _responseHandler { get; set; } = null!;
+    [Inject] private ModalService _modalService { get; set; } = null!;
+
+    //Parameters
+
+    [Parameter] public string? Title { get; set; }
+
+    private Manager _Manager = new() { Active = true };
+    private bool IsSaving;
+
+    private string BaseUrl = "/api/v1/managers";
+
+    private async Task Create()
+    {
+        if (IsSaving)
+            return;
+
+        if (_Manager.CorporationId == 0)
+        {
+            await _sweetAlert.FireAsync(Localizer[nameof(Resource.msg_ValidationWarningTitle)], Localizer[nameof(Resource.msg_ValidationWarningMessage)], SweetAlertIcon.Warning);
+            return;
+        }
+        IsSaving = true;
+        try
+        {
+            var responseHttp = await _repository.PostAsync($"{BaseUrl}", _Manager);
+            if (await _responseHandler.HandleErrorAsync(responseHttp))
+                return;
+
+            await _modalService.CloseAsync(ModalResult.Ok());
+        }
+        finally
+        {
+            IsSaving = false;
+        }
+    }
+
+    private async Task Return()
+    {
+        await _modalService.CloseAsync(ModalResult.Cancel());
+    }
+}

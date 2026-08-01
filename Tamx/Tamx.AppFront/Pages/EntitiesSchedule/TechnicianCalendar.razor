@@ -1,0 +1,17 @@
+@page "/technician-calendar"
+@layout MainLayout
+@attribute [Authorize(Roles = "Administrator,Auxiliar,Technician")]
+
+<PageTitle>@Localizer[nameof(Resource.TechnicianCalendar)]</PageTitle>
+
+<div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
+    <h3 class="mb-4">
+        @Localizer[nameof(Resource.TechnicianCalendar)]
+    </h3>
+
+    <TamxCalendar Endpoint="/api/v1/schedule/technicians"
+                   SourceRoute="/technician-jobs"
+                   AppendSourceId="false"
+                   ShowTechnicianFilter="true"
+                   OnEventSelected="ShowTechnicianTaskSummaryAsync" />
+</div>

@@ -1,0 +1,67 @@
+@page "/technician-jobs"
+@layout MainLayout
+@attribute [Authorize(Roles = "Technician")]
+
+<div class="container-fluid pt-4">
+    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
+        <h3>@Localizer[nameof(Resource.WorkOrderDetail_MyJobs)]</h3>
+
+        <div class="row align-items-center mb-3">
+            <div class="col-md-12 d-flex justify-content-end">
+                <FilterComponent ApplyFilter="SetFilterValue" />
+            </div>
+        </div>
+
+        <hr />
+
+        <GenericList MyList="Jobs">
+            <Body>
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Number)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Client)]</th>
+                                <th>Vehiculo</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Service)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_DueDate)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Jobs ?? [])
+                            {
+                                <tr>
+                                    <td>@item.WorkOrder?.WorkOrderNumber</td>
+                                    <td>@GetClientName(item)</td>
+                                    <td>@GetVehicleName(item)</td>
+                                    <td>@item.ServiceClient?.ServiceName</td>
+                                    <td>@item.WorkOrder?.DueDate.ToString("MM/dd/yyyy")</td>
+                                    <td>
+                                        <ButtonFormNew Icon=""
+                                                       CssClass="@GetStatusCssClass(item.Status)"
+                                                       Style="padding:0.35rem 0.65rem; width:auto; cursor:pointer;"
+                                                       TooTip="@GetStatusName(item.Status)"
+                                                       OnClick="() => ShowStatusModalAsync(item)" />
+                                    </td>
+                                    <td style="width:1px;">
+                                        <ButtonGeneric Icon="fa fa-clock-rotate-left"
+                                                       TooTip="@Localizer[nameof(Resource.History)]"
+                                                       OnClick="() => ShowHistoryAsync(item.WorkOrderDetailId)" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </Body>
+        </GenericList>
+
+        <hr />
+
+        <Pagination CurrentPage="CurrentPage"
+                    SelectedPage="SelectedPage"
+                    TotalPages="TotalPages" />
+    </div>
+</div>

@@ -1,0 +1,10 @@
+.filter-action-button {
+    min-width: 110px;
+    white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+    .filter-action-button {
+        min-width: 105px;
+    }
+}

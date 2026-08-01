@@ -1,0 +1,72 @@
+<EditForm Model="Product" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">
+                Product
+            </span>
+            <InputText class="form-control" @bind-Value="Product.Name" />
+        </div>
+        <ValidationMessage For="@(() => Product.Name)" />
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text" style="width:150px">Costo</span>
+                <InputNumber class="form-control" @bind-Value="Product.Cost" />
+            </div>
+            <ValidationMessage For="@(() => Product.Cost)" />
+        </div>
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text" style="width:150px">Precio</span>
+                <InputNumber class="form-control" @bind-Value="Product.Price" />
+            </div>
+            <ValidationMessage For="@(() => Product.Price)" />
+        </div>
+        <div class="col-md-4">
+            <GenericSelectWrapper Tmodel="GuidItemModel" Items="Taxes">
+                <Body>
+                    <div class="input-group">
+                        <span class="input-group-text" style="width:150px">Impuesto</span>
+                        <select class="form-select" @bind="Product.TaxId">
+                            <option value="">Sin impuesto</option>
+                            @foreach (var item in Taxes)
+                            {
+                                <option value="@item.Value">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+                </Body>
+            </GenericSelectWrapper>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">
+                Description
+            </span>
+            <InputTextArea class="form-control" @bind-Value="Product.Description" />
+        </div>
+        <ValidationMessage For="@(() => Product.Description)" />
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">
+                Active
+            </span>
+            <div class="d-flex align-items-center ps-3">
+                <InputCheckbox @bind-Value="Product.Active" class="form-check-input" />
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mt-5">
+        <ButtonFormSave IsSaving="IsSaving" />
+        <ButtonFormBack OnClick="ReturnAction" />
+    </div>
+</EditForm>

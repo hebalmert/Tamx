@@ -1,0 +1,168 @@
+@page "/sells/details/{Id:guid}"
+@layout MainLayout
+@attribute [Authorize(Roles = "Administrator,Auxiliar,Cachier,Collector")]
+
+<div class="container pt-4">
+    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
+        <GenericList MyList="SellItems">
+            <Body>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="mb-0">
+                        @Localizer["Sell_DetailsTitle"] @Sell?.InvoiceNumber
+                    </h3>
+
+                    <span class="@GetStatusCss()">
+                        @GetStatusText()
+                    </span>
+                </div>
+
+                <hr />
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text sell-detail-label">
+                                @Localizer["InvoiceNumber"]
+                            </span>
+                            <input class="form-control"
+                                   value="@Sell?.InvoiceNumber"
+                                   disabled />
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text sell-detail-label">
+                                @Localizer[nameof(Resource.WorkOrder_Number)]
+                            </span>
+                            <input class="form-control"
+                                   value="@Sell?.WorkOrderNumber"
+                                   disabled />
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text sell-detail-label">
+                                @Localizer["Date"]
+                            </span>
+                            <input class="form-control"
+                                   value="@GetCreatedDate()"
+                                   disabled />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text sell-detail-label">
+                                @Localizer["Client"]
+                            </span>
+                            <input class="form-control"
+                                   value="@Sell?.ClientName"
+                                   disabled />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text sell-detail-label">
+                                @Localizer["Vehicle"]
+                            </span>
+                            <input class="form-control"
+                                   value="@Sell?.VehicleName"
+                                   disabled />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text sell-detail-label">
+                                @Localizer["Document"]
+                            </span>
+                            <input class="form-control"
+                                   value="@Sell?.ClientDocument"
+                                   disabled />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text sell-detail-label">
+                                @Localizer["RegisteredBy"]
+                            </span>
+                            <input class="form-control"
+                                   value="@Sell?.RegisteredByName"
+                                   disabled />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-start mb-4">
+                    <ButtonFormBack OnClick="Return" />
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">@Localizer["SellDetails"]</h4>
+
+                    <div class="text-end">
+                        <div>@Localizer["SubTotal"]: <strong>@Sell?.SubTotal.ToString("N2")</strong></div>
+                        <div>@Localizer["Tax"]: <strong>@Sell?.TotalTax.ToString("N2")</strong></div>
+                        <div class="fs-5">@Localizer["Total"]: <strong>@Sell?.Total.ToString("N2")</strong></div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>@Localizer["Service"]</th>
+                                <th>@Localizer["Product"]</th>
+                                <th>@Localizer["Shade"]</th>
+                                <th>@Localizer["Teeth"]</th>
+                                <th class="text-end">@Localizer["Quantity"]</th>
+                                <th class="text-end">@Localizer["UnitPrice"]</th>
+                                <th class="text-end">@Localizer["TaxRate"]</th>
+                                <th class="text-end">@Localizer["Tax"]</th>
+                                <th class="text-end">@Localizer["Total"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in SellItems ?? [])
+                            {
+                                <tr>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(item.ServiceCode))
+                                        {
+                                            <span>@item.ServiceCode - </span>
+                                        }
+                                        @item.ServiceName
+                                    </td>
+                                    <td>@item.ProductName</td>
+                                    <td>@item.ShadeName</td>
+                                    <td>@item.Teeth</td>
+                                    <td class="text-end">@item.Quantity.ToString("N2")</td>
+                                    <td class="text-end">@item.UnitPrice.ToString("N2")</td>
+                                    <td class="text-end">@item.TaxRate.ToString("N2")%</td>
+                                    <td class="text-end">@item.TotalTax.ToString("N2")</td>
+                                    <td class="text-end fw-bold">@item.Total.ToString("N2")</td>
+                                </tr>
+
+                                @if (!string.IsNullOrWhiteSpace(item.Instructions))
+                                {
+                                    <tr>
+                                        <td colspan="9">
+                                            <strong>@Localizer["Instructions"]:</strong>
+                                            @item.Instructions
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </Body>
+        </GenericList>
+    </div>
+</div>

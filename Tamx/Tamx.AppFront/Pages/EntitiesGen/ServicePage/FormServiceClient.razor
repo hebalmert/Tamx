@@ -1,0 +1,121 @@
+<EditForm Model="ServiceClient" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">
+                @Localizer[nameof(Resource.Code)]
+            </span>
+            <InputText class="form-control" @bind-Value="ServiceClient.ServiceCode" disabled />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">
+                @Localizer["ExternalCode"]
+            </span>
+            <InputText class="form-control" @bind-Value="ServiceClient.ExternalCode" />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">
+                @Localizer[nameof(Resource.Service)]
+            </span>
+            <InputText class="form-control" @bind-Value="ServiceClient.ServiceName" />
+        </div>
+        <ValidationMessage For="@(() => ServiceClient.ServiceName)" />
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">@Localizer[nameof(Resource.TurnaroundDays)]</span>
+            <InputNumber class="form-control" @bind-Value="ServiceClient.TurnaroundDays" />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">@Localizer["ServiceRequirements"]</span>
+            <div class="form-control d-flex flex-column align-items-start justify-content-center gap-2 py-2 ps-3">
+                <label class="form-check d-flex align-items-center gap-2 mb-0">
+                    <InputCheckbox @bind-Value="ServiceClient.RequiresToothSelection" class="form-check-input mt-0" />
+                    <span>@Localizer["RequiresToothSelection"]</span>
+                </label>
+                <label class="form-check d-flex align-items-center gap-2 mb-0">
+                    <InputCheckbox @bind-Value="ServiceClient.RequiresShade" class="form-check-input mt-0" />
+                    <span>@Localizer["RequiresShade"]</span>
+                </label>
+                <label class="form-check d-flex align-items-center gap-2 mb-0">
+                    <InputCheckbox @bind-Value="ServiceClient.RequiresProduct" class="form-check-input mt-0" />
+                    <span>@Localizer["RequiresProduct"]</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">
+                @Localizer[nameof(Resource.Description)]
+            </span>
+            <InputTextArea class="form-control" @bind-Value="ServiceClient.Description" />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">
+                @Localizer[nameof(Resource.Cost_Price)]
+            </span>
+            <InputNumber class="form-control" @bind-Value="ServiceClient.Cost" />
+        </div>
+        <ValidationMessage For="@(() => ServiceClient.Cost)" />
+    </div>
+
+    <div class="mb-3">
+        <GenericSelectWrapper Tmodel="GuidItemModel" Items="Taxes">
+            <Body>
+                <div class="input-group">
+                    <span class="input-group-text" style="width:150px">
+                        @Localizer[nameof(Resource.Tax)]
+                    </span>
+                    <select class="form-select" value="@ServiceClient.TaxId" @onchange="TaxChanged">
+                        @foreach (var item in Taxes!)
+                        {
+                            <option value="@item.Value">@item.Name</option>
+                        }
+                    </select>
+                </div>
+            </Body>
+        </GenericSelectWrapper>
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">
+                @Localizer[nameof(Resource.Price)]
+            </span>
+            <InputNumber class="form-control" @bind-Value="ServiceClient.Price" />
+        </div>
+        <ValidationMessage For="@(() => ServiceClient.Price)" />
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">
+                @Localizer[nameof(Resource.Active)]
+            </span>
+            <div class="d-flex align-items-center ps-3">
+                <InputCheckbox @bind-Value="ServiceClient.Active" class="form-check-input" />
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mt-5">
+        <ButtonFormSave IsSaving="IsSaving" />
+        <ButtonFormBack OnClick="ReturnAction" />
+    </div>
+</EditForm>

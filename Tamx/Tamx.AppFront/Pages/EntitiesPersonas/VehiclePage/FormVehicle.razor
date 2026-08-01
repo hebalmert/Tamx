@@ -1,0 +1,151 @@
+@using Tamx.DomainLogic.EntitiesDentDTO
+
+<EditForm Model="Vehicle" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="container-fluid">
+        <div class="row g-3">
+            <div class="col-md-12">
+                <GenericSelectWrapper Tmodel="GuidItemModel" Items="Clients">
+                    <Body>
+                        <div class="input-group">
+                            <span class="input-group-text" style="width:150px">Cliente</span>
+                            <select class="form-select" value="@Vehicle.ClientId" @onchange="ClientChanged">
+                                @foreach (var item in Clients)
+                                {
+                                    <option value="@item.Value">@item.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </Body>
+                </GenericSelectWrapper>
+            </div>
+
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text" style="width:150px">Placa</span>
+                    <InputText class="form-control text-uppercase" @bind-Value="Vehicle.Plate" />
+                </div>
+                <ValidationMessage For="@(() => Vehicle.Plate)" />
+            </div>
+
+            <div class="col-md-4">
+                <GenericSelectWrapper Tmodel="int" Items="Years">
+                    <Body>
+                        <div class="input-group">
+                            <span class="input-group-text" style="width:150px">Año</span>
+                            <select class="form-select" value="@Vehicle.Year" @onchange="YearChanged">
+                                <option value="">[Seleccione año]</option>
+                                @foreach (int year in Years!)
+                                {
+                                    <option value="@year">@year</option>
+                                }
+                            </select>
+                        </div>
+                    </Body>
+                </GenericSelectWrapper>
+            </div>
+
+            <div class="col-md-4">
+                <GenericSelectWrapper Tmodel="VehicleCatalogItemDTO" Items="Makes">
+                    <Body>
+                        <div class="input-group">
+                            <span class="input-group-text" style="width:150px">Marca</span>
+                            <select class="form-select" value="@SelectedMakeId" @onchange="MakeChanged" disabled="@(!Vehicle.Year.HasValue)">
+                                <option value="">[Seleccione marca]</option>
+                                @foreach (var item in Makes!)
+                                {
+                                    <option value="@item.Value">@item.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </Body>
+                </GenericSelectWrapper>
+                <ValidationMessage For="@(() => Vehicle.Brand)" />
+            </div>
+
+            <div class="col-md-4">
+                <GenericSelectWrapper Tmodel="VehicleCatalogItemDTO" Items="Models">
+                    <Body>
+                        <div class="input-group">
+                            <span class="input-group-text" style="width:150px">Modelo</span>
+                            <select class="form-select" value="@SelectedModelId" @onchange="ModelChanged" disabled="@(string.IsNullOrWhiteSpace(SelectedMakeId) || !Vehicle.Year.HasValue)">
+                                <option value="">[Seleccione modelo]</option>
+                                @foreach (var item in Models!)
+                                {
+                                    <option value="@item.Value">@item.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </Body>
+                </GenericSelectWrapper>
+                <ValidationMessage For="@(() => Vehicle.Model)" />
+            </div>
+
+            <div class="col-md-4">
+                <GenericSelectWrapper Tmodel="VehicleCatalogItemDTO" Items="VehicleTypes">
+                    <Body>
+                        <div class="input-group">
+                            <span class="input-group-text" style="width:150px">Tipo</span>
+                            <select class="form-select" value="@SelectedVehicleTypeId" @onchange="VehicleTypeChanged" disabled="@string.IsNullOrWhiteSpace(SelectedMakeId)">
+                                <option value="">[Seleccione tipo]</option>
+                                @foreach (var item in VehicleTypes!)
+                                {
+                                    <option value="@item.Value">@item.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </Body>
+                </GenericSelectWrapper>
+            </div>
+
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text" style="width:150px">Color</span>
+                    <InputText class="form-control" @bind-Value="Vehicle.Color" />
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text" style="width:150px">Kilometraje</span>
+                    <InputNumber class="form-control" @bind-Value="Vehicle.Mileage" />
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text" style="width:150px">VIN</span>
+                    <InputText class="form-control text-uppercase" maxlength="17" @bind-Value="Vehicle.Vin" />
+                    <button type="button" class="btn btn-outline-primary" @onclick="DecodeVinAsync">Consultar VIN</button>
+                </div>
+                <small class="text-muted">Identificador del vehículo. Debe contener 17 caracteres.</small>
+                @if (!string.IsNullOrWhiteSpace(VinMessage))
+                {
+                    <small class="@(VinWasFound ? "text-success" : "text-warning")">@VinMessage</small>
+                }
+                <ValidationMessage For="@(() => Vehicle.Vin)" />
+            </div>
+
+            <div class="col-md-9">
+                <div class="input-group">
+                    <span class="input-group-text" style="width:150px">Observaciones</span>
+                    <InputTextArea class="form-control" @bind-Value="Vehicle.Notes" />
+                </div>
+            </div>
+
+            <div class="col-md-3 d-flex align-items-center">
+                <span class="input-group-text" style="width:150px">Activo</span>
+                <div class="form-check form-switch ms-3">
+                    <InputCheckbox @bind-Value="Vehicle.Active" class="form-check-input" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mt-5">
+        <ButtonFormSave IsSaving="IsSaving" />
+        <ButtonFormBack OnClick="ReturnAction" />
+    </div>
+</EditForm>

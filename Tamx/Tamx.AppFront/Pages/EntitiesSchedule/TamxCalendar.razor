@@ -1,0 +1,28 @@
+@if (ShowTechnicianFilter)
+{
+    <div class="row mb-4">
+        <div class="col-md-5">
+            <GenericSelectWrapper Tmodel="GuidItemModel" Items="Technicians">
+                <Body>
+                    <div class="input-group">
+                        <span class="input-group-text" style="width:150px">
+                            @Localizer[nameof(Resource.WorkOrder_Technician)]
+                        </span>
+                        <select class="form-select"
+                                value="@SelectedTechnicianId"
+                                @onchange="TechnicianChangedAsync">
+                            @foreach (var technician in Technicians ?? [])
+                            {
+                                <option value="@technician.Value">
+                                    @technician.Name
+                                </option>
+                            }
+                        </select>
+                    </div>
+                </Body>
+            </GenericSelectWrapper>
+        </div>
+    </div>
+}
+
+<div id="@ElementId" class="spix-calendar"></div>

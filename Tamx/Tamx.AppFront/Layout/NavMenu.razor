@@ -1,6 +1,25 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">Tamx.AppFront</a>
+        <AuthorizeView Roles="Admin">
+            <a class="navbar-brand sidebar-brand" href="/saas-dashboard">
+                <img src="https://spiximage.blob.core.windows.net/imgwwwroot/LogoNexxtplanet.png?v=20260708-2" alt="NexxtPlanet" />
+            </a>
+        </AuthorizeView>
+        <AuthorizeView Roles="Administrator, Auxiliar, Cachier, Collector">
+            <a class="navbar-brand sidebar-brand" href="/dashboard">
+                <img src="https://spiximage.blob.core.windows.net/imgwwwroot/LogoNexxtplanet.png?v=20260708-2" alt="NexxtPlanet" />
+            </a>
+        </AuthorizeView>
+        <AuthorizeView Roles="Technician">
+            <a class="navbar-brand sidebar-brand" href="/tech-dashboard">
+                <img src="https://spiximage.blob.core.windows.net/imgwwwroot/LogoNexxtplanet.png?v=20260708-2" alt="NexxtPlanet" />
+            </a>
+        </AuthorizeView>
+        <AuthorizeView Roles="Client">
+            <a class="navbar-brand sidebar-brand" href="/client-dashboard">
+                <img src="https://spiximage.blob.core.windows.net/imgwwwroot/LogoNexxtplanet.png?v=20260708-2" alt="NexxtPlanet" />
+            </a>
+        </AuthorizeView>
         <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -9,26 +28,281 @@
 
 <div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
     <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
+
+        <!-- HOME -->
+        <AuthorizeView Roles="Admin">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/saas-dashboard">
+                        <span class="bi bi-house-door-fill-nav-menu"></span> Home
+                    </NavLink>
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Administrator, Auxiliar, Cachier, Collector">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/dashboard">
+                        <span class="bi bi-house-door-fill-nav-menu"></span> Home
+                    </NavLink>
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Client">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/client-dashboard">
+                        <span class="bi bi-house-door-fill-nav-menu"></span> Portal Cliente
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/client-workorders">
+                        <span class="fa fa-tooth"></span>
+                        @Localizer[nameof(Resource.WorkOrder_Title)]
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/client-bills">
+                        <span class="fa fa-file-invoice-dollar"></span>
+                        @Localizer[nameof(Resource.CxCBill_Title)]
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/client-workorder-calendar">
+                        <span class="fa fa-calendar-days"></span>
+                        @Localizer[nameof(Resource.WorkOrderCalendar)]
+                    </NavLink>
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Technician">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/tech-dashboard">
+                        <span class="bi bi-house-door-fill-nav-menu"></span> Portal Tecnico
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/technician-jobs">
+                        <span class="fa fa-list-check"></span>
+                        @Localizer[nameof(Resource.WorkOrderDetail_MyJobs)]
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/technician-job-history">
+                        <span class="fa fa-clock-rotate-left"></span>
+                        @Localizer[nameof(Resource.WorkOrderDetail_JobHistory)]
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/technician-calendar">
+                        <span class="fa fa-calendar-days"></span>
+                        @Localizer[nameof(Resource.TechnicianCalendar)]
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/technician-payments">
+                        <span class="fa fa-money-check-dollar"></span>
+                        @Localizer[nameof(Resource.CxPBill_Title)]
+                    </NavLink>
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <!-- PLATFORM SETUP -->
+        <AuthorizeView Roles="Admin">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <button class="nav-link text-white d-flex align-items-center gap-2 w-100 nav-group"
+                            @onclick="submenu1">
+                        <span class="fa fa-th-large"></span>
+                        @Localizer[nameof(Resource.PlatForm_Setup)]
+                        <span class="ms-auto fa @(expandSubMenu1 ? "fa-chevron-up" : "fa-chevron-down")"></span>
+                    </button>
+
+                    @if (expandSubMenu1)
+                    {
+                        <NavLink class="nav-link text-white nav-subitem" href="/softplans">
+                            <span class="fa fa-dot nav-subicon me-2"></span> Sofplans
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/corporations">
+                            <span class="fa fa-dot nav-subicon me-2"></span> Corporation
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/managers">
+                            <span class="fa fa-dot nav-subicon me-2"></span> Manager
+                        </NavLink>
+                    }
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <!-- OPERATIONAL SETUP -->
+        <AuthorizeView Roles="Administrator,Auxiliar,Cachier,Collector">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <button class="nav-link text-white d-flex align-items-center gap-2 w-100 nav-group"
+                            @onclick="submenu3">
+                        <span class="fa fa-cogs"></span>
+                        @Localizer[nameof(Resource.Menu_Setup)]
+                        <span class="ms-auto fa @(expandSubMenu3 ? "fa-chevron-up" : "fa-chevron-down")"></span>
+                    </button>
+
+                    @if (expandSubMenu3)
+                    {
+                        <NavLink class="nav-link text-white nav-subitem" href="/zones">
+                            <span class="fa fa-map-marker-alt nav-subicon me-2"></span> Zonas
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/documenttypes">
+                            <span class="fa fa-file nav-subicon me-2"></span> Document Types
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/taxes">
+                            <span class="fa fa-percent nav-subicon me-2"></span> Impuestos
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/registers">
+                            <span class="fa fa-book nav-subicon me-2"></span> @Localizer[nameof(Resource.Register_Title)]
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/emailproviders">
+                            <span class="fa fa-envelope nav-subicon me-2"></span> Setup Emails
+                        </NavLink>
+
+                        <hr class="border-top border-light opacity-50 my-2" />
+
+                        <NavLink class="nav-link text-white nav-subitem" href="/servicecategories">
+                            <span class="fa fa-concierge-bell nav-subicon me-2"></span> Categoria/Servicios
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/productcategories">
+                            <span class="fa fa-cubes nav-subicon me-2"></span> Categorías y productos
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/inventory">
+                            <span class="fa fa-warehouse nav-subicon me-2"></span> Inventario y auditoría
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/productstorages">
+                            <span class="fa fa-building nav-subicon me-2"></span> Bodegas
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/purchases">
+                            <span class="fa fa-shopping-cart nav-subicon me-2"></span> Compras
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/shadescales">
+                            <span class="fa fa-palette nav-subicon me-2"></span> Escalas/Tonos
+                        </NavLink>
+                    }
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <!-- OPERATIONS -->
+        <AuthorizeView Roles="Administrator">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <button class="nav-link text-white d-flex align-items-center gap-2 w-100 nav-group"
+                            @onclick="submenu6">
+                        <span class="fa fa-briefcase"></span>
+                        @Localizer[nameof(Resource.Menu_Operation)]
+                        <span class="ms-auto fa @(expandSubMenu6 ? "fa-chevron-up" : "fa-chevron-down")"></span>
+                    </button>
+
+                    @if (expandSubMenu6)
+                    {
+                        <NavLink class="nav-link text-white nav-subitem" href="/workorders">
+                            <span class="fa fa-tooth nav-subicon me-2"></span>
+                            @Localizer["WorkOrder_Title"]
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/workorder-calendar">
+                            <span class="fa fa-calendar-alt nav-subicon me-2"></span>
+                            @Localizer[nameof(Resource.WorkOrderCalendar)]
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/technician-calendar">
+                            <span class="fa fa-calendar-check nav-subicon me-2"></span>
+                            @Localizer[nameof(Resource.TechnicianCalendar)]
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/technician-job-history">
+                            <span class="fa fa-clock-rotate-left nav-subicon me-2"></span>
+                            @Localizer[nameof(Resource.WorkOrderDetail_JobHistory)]
+                        </NavLink>
+                        <hr class="border-top border-light opacity-50 my-2" />
+                        <NavLink class="nav-link text-white nav-subitem" href="/clients">
+                            <span class="fa fa-users nav-subicon me-2"></span> Clientes
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/vehicles">
+                            <span class="fa fa-car nav-subicon me-2"></span> Vehiculos
+                        </NavLink>
+                    }
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <!-- BILLING & PAYMENTS -->
+        <AuthorizeView Roles="Administrator">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <button class="nav-link text-white d-flex align-items-center gap-2 w-100 nav-group"
+                            @onclick="submenu7">
+                        <span class="fa fa-file-invoice-dollar"></span>
+                        Finanzas
+                        <span class="ms-auto fa @(expandSubMenu7 ? "fa-chevron-up" : "fa-chevron-down")"></span>
+                    </button>
+
+                    @if (expandSubMenu7)
+                    {
+                        <NavLink class="nav-link text-white nav-subitem" href="/sells">
+                            <span class="fa fa-file-invoice nav-subicon me-2"></span> Facturas
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/cxcbills">
+                            <span class="fa fa-cash-register nav-subicon me-2"></span> Cuentas por Cobrar
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/cxpbills">
+                            <span class="fa fa-money-check-dollar nav-subicon me-2"></span> Cuentas por Pagar
+                        </NavLink>
+                    }
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <!-- SYSTEM SETTINGS -->
+        <AuthorizeView Roles="Administrator">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <button class="nav-link text-white d-flex align-items-center gap-2 w-100 nav-group"
+                            @onclick="submenu2">
+                        <span class="fa fa-gears"></span>
+                        System Setting
+                        <span class="ms-auto fa @(expandSubMenu2 ? "fa-chevron-up" : "fa-chevron-down")"></span>
+                    </button>
+
+                    @if (expandSubMenu2)
+                    {
+                        <NavLink class="nav-link text-white nav-subitem" href="/usuarios">
+                            <span class="fa fa-user nav-subicon me-2"></span> User
+                        </NavLink>
+
+                        <hr class="border-top border-light opacity-50 my-2" />
+
+                        <NavLink class="nav-link text-white nav-subitem" href="/technicians">
+                            <span class="fa fa-user-tie nav-subicon me-2"></span> Tecnicos
+                        </NavLink>
+                    }
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
     </nav>
 </div>
 
+
 @code {
+
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
+
     private bool collapseNavMenu = true;
+
+    private bool expandSubMenu1;
+    private bool expandSubMenu2;
+    private bool expandSubMenu3;
+    private bool expandSubMenu6;
+    private bool expandSubMenu7;
 
     private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
 
@@ -36,4 +310,46 @@
     {
         collapseNavMenu = !collapseNavMenu;
     }
+    private void submenu1()
+    {
+        expandSubMenu1 = !expandSubMenu1;
+        expandSubMenu2 = false;
+        expandSubMenu3 = false;
+        expandSubMenu6 = false;
+        expandSubMenu7 = false;
+    }
+
+    private void submenu2()
+    {
+        expandSubMenu2 = !expandSubMenu2;
+        expandSubMenu1 = false;
+        expandSubMenu3 = false;
+        expandSubMenu6 = false;
+        expandSubMenu7 = false;
+    }
+    private void submenu3()
+    {
+        expandSubMenu3 = !expandSubMenu3;
+        expandSubMenu1 = false;
+        expandSubMenu2 = false;
+        expandSubMenu6 = false;
+        expandSubMenu7 = false;
+    }
+    private void submenu6()
+    {
+        expandSubMenu6 = !expandSubMenu6;
+        expandSubMenu1 = false;
+        expandSubMenu2 = false;
+        expandSubMenu3 = false;
+        expandSubMenu7 = false;
+    }
+    private void submenu7()
+    {
+        expandSubMenu7 = !expandSubMenu7;
+        expandSubMenu1 = false;
+        expandSubMenu2 = false;
+        expandSubMenu3 = false;
+        expandSubMenu6 = false;
+    }
+
 }

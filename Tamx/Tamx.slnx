@@ -1,13 +1,14 @@
 <Solution>
-  <Project Path="Tamx.AppBacken/Tamx.AppBacken.csproj" />
-  <Project Path="Tamx.AppFront/Tamx.AppFront.csproj" />
-  <Project Path="Tamx.AppService/Tamx.AppService.csproj" />
-  <Project Path="Tamx.AppServiceX/Tamx.AppServiceX.csproj" />
-  <Project Path="Tamx.Domain/Tamx.Domain.csproj" />
-  <Project Path="Tamx.DomainLogic/Tamx.DomainLogic.csproj" />
-  <Project Path="Tamx.xFiles/Tamx.xFiles.csproj" />
-  <Project Path="Tamx.xHttpService/Tamx.xHttpService.csproj" />
-  <Project Path="Tamx.xLanguage/Tamx.xLanguage.csproj" />
-  <Project Path="Tamx.xNotification/Tamx.xNotification.csproj" />
-  <Project Path="Tamx.xPayments/Tamx.xPayments.csproj" />
+  <Project Path="Tamx.AppBacken/Tamx.AppBacken.csproj" Id="2428568a-73e9-4db7-903f-dbed5c7a0782" />
+  <Project Path="Tamx.AppFront/Tamx.AppFront.csproj" Id="07ea75e2-b891-4641-8c27-d79826471b37" />
+  <Project Path="Tamx.AppInfra/Tamx.AppInfra.csproj" Id="8dd902f8-32a9-4ef5-b25a-922467838e01" />
+  <Project Path="Tamx.AppService/Tamx.AppService.csproj" Id="977738b9-9a84-43d2-bc37-a4ba230be16c" />
+  <Project Path="Tamx.AppServiceX/Tamx.AppServiceX.csproj" Id="434e086c-5c42-423f-8950-9b58e4779f2d" />
+  <Project Path="Tamx.Domain/Tamx.Domain.csproj" Id="ca063273-1423-409f-bcad-2dd47f707237" />
+  <Project Path="Tamx.DomainLogic/Tamx.DomainLogic.csproj" Id="e26a5d45-d1dd-4eb7-b6bd-4433c425b854" />
+  <Project Path="Tamx.xFiles/Tamx.xFiles.csproj" Id="a2fe0254-88e0-4a35-83c4-bf5af7e9b730" />
+  <Project Path="Tamx.xHttpService/Tamx.xHttpService.csproj" Id="48524756-aea3-4a35-9d1d-a6f7c628c1b4" />
+  <Project Path="Tamx.xLanguage/Tamx.xLanguage.csproj" Id="3460b210-2b06-471e-846e-0c43e2d82eef" />
+  <Project Path="Tamx.xNotification/Tamx.xNotification.csproj" Id="8172b9c2-3238-492d-a267-e63eefdaee4a" />
+  <Project Path="Tamx.xPayments/Tamx.xPayments.csproj" Id="c53c0bff-a39f-4472-a088-7d54bb8962be" />
 </Solution>

@@ -1,0 +1,1105 @@
+using Tamx.AppInfra;
+using Tamx.AppInfra.ErrorHandling;
+using Tamx.AppInfra.Extensions;
+using Tamx.AppInfra.EnumMultilLanguage;
+using Tamx.AppInfra.Transactions;
+using Tamx.AppInfra.UserHelper;
+using Tamx.AppService.InterfacesEntitiesDent;
+using Tamx.AppService.InterfaceSchedule;
+using Tamx.Domain.Entities;
+using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesDentDTO;
+using Tamx.Domain.EntitiesInven;
+using Tamx.DomainLogic.EnumTypes;
+using Tamx.DomainLogic.ModelUtility;
+using Tamx.DomainLogic.ItemsGeneric;
+using Tamx.DomainLogic.Pagination;
+using Tamx.xLanguage.Resources;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
+
+namespace Tamx.AppService.ImplementEntitiesDent;
+
+public class WorkOrderDetailService : IWorkOrderDetailService
+{
+    private readonly DataContext _context;
+    private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly ITransactionManager _transaction;
+    private readonly IUserHelper _users;
+    private readonly HttpErrorHandler _errors;
+    private readonly IStringLocalizer _localizer;
+    private readonly IEnumMultilLanguageService _enumMultilLanguage;
+    private readonly IScheduleSyncService _scheduleSync;
+
+    public WorkOrderDetailService(
+        DataContext context,
+        IHttpContextAccessor httpContextAccessor,
+        ITransactionManager transaction,
+        IUserHelper users,
+        HttpErrorHandler errors,
+        IStringLocalizer localizer,
+        IEnumMultilLanguageService enumMultilLanguage,
+        IScheduleSyncService scheduleSync)
+    {
+        _context = context;
+        _httpContextAccessor = httpContextAccessor;
+        _transaction = transaction;
+        _users = users;
+        _errors = errors;
+        _localizer = localizer;
+        _enumMultilLanguage = enumMultilLanguage;
+        _scheduleSync = scheduleSync;
+    }
+
+    public async Task<ActionResponse<IEnumerable<WorkOrderDetail>>> GetAsync(
+        Guid workOrderId,
+        PaginationDTO pagination,
+        string username)
+    {
+        try
+        {
+            User? user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+            {
+                return Fail<IEnumerable<WorkOrderDetail>>(
+                    nameof(Resource.Generic_AuthIdFail));
+            }
+
+            bool orderExists = await _context.WorkOrders.AnyAsync(item =>
+                item.WorkOrderId == workOrderId
+                && item.CorporationId == user.CorporationId);
+
+            if (!orderExists)
+            {
+                return Fail<IEnumerable<WorkOrderDetail>>(
+                    nameof(Resource.Generic_IdNotFound));
+            }
+
+            var query = _context.WorkOrderDetails
+                .AsNoTracking()
+                .Include(item => item.ServiceClient)
+                .Include(item => item.Product)
+                .Include(item => item.ShadeOption)
+                .Include(item => item.Technician)
+                .Include(item => item.Teeth)
+                .Where(item =>
+                    item.WorkOrderId == workOrderId
+                    && item.CorporationId == user.CorporationId);
+
+            if (!string.IsNullOrWhiteSpace(pagination.Filter))
+            {
+                string filter = pagination.Filter.Trim();
+                query = query.Where(item =>
+                    item.ServiceClient!.ServiceName.Contains(filter));
+            }
+
+            await _httpContextAccessor.HttpContext!
+                .InsertParameterPagination(query, pagination.RecordsNumber);
+
+            var result = await query
+                .OrderBy(item => item.ServiceClient!.ServiceName)
+                .Paginate(pagination)
+                .ToListAsync();
+
+            return Success<IEnumerable<WorkOrderDetail>>(result);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<IEnumerable<WorkOrderDetail>>(exception);
+        }
+    }
+
+    public async Task<ActionResponse<WorkOrderDetail>> GetAsync(
+        Guid id,
+        string username)
+    {
+        try
+        {
+            User? user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+            {
+                return Fail<WorkOrderDetail>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            var model = await _context.WorkOrderDetails
+                .AsNoTracking()
+                .Include(item => item.ServiceClient)
+                .Include(item => item.Product)
+                .Include(item => item.ShadeOption)
+                .Include(item => item.Technician)
+                .Include(item => item.WorkOrder)
+                    .ThenInclude(order => order!.Client)
+                .Include(item => item.WorkOrder)
+                    .ThenInclude(order => order!.Vehicle)
+                .Include(item => item.Teeth)
+                .FirstOrDefaultAsync(item =>
+                    item.WorkOrderDetailId == id
+                    && item.CorporationId == user.CorporationId);
+
+            return model == null
+                ? Fail<WorkOrderDetail>(nameof(Resource.Generic_IdNotFound))
+                : Success(model);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<WorkOrderDetail>(exception);
+        }
+    }
+
+    public async Task<ActionResponse<WorkOrderDetailFormDataDTO>> GetFormDataAsync(
+        string username,
+        Guid? id = null)
+    {
+        try
+        {
+            User? user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+            {
+                return Fail<WorkOrderDetailFormDataDTO>(
+                    nameof(Resource.Generic_AuthIdFail));
+            }
+
+            int corporationId = user.CorporationId!.Value;
+            WorkOrderDetail? current = id.HasValue
+                ? await _context.WorkOrderDetails
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(item =>
+                        item.WorkOrderDetailId == id
+                        && item.CorporationId == corporationId)
+                : null;
+
+            Guid currentServiceId = current?.ServiceClientId ?? Guid.Empty;
+            Guid? currentProductId = current?.ProductId;
+            Guid? currentProductStorageId = current?.ProductStorageId;
+            Guid? currentShadeId = current?.ShadeOptionId;
+            Guid? currentTechnicianId = current?.TechnicianId;
+
+            var services = await _context.ServiceClients
+                .AsNoTracking()
+                .Include(item => item.Tax)
+                .Where(item =>
+                    item.CorporationId == corporationId
+                    && (item.Active || item.ServiceClientId == currentServiceId))
+                .OrderBy(item => item.ServiceName)
+                .ToListAsync();
+
+            var products = await _context.Products
+                .AsNoTracking()
+                .Where(item =>
+                    item.CorporationId == corporationId
+                    && (item.Active || item.ProductId == currentProductId))
+                .OrderBy(item => item.Name)
+                .ToListAsync();
+
+            var shadeOptions = await _context.ShadeOptions
+                .AsNoTracking()
+                .Where(item =>
+                    item.CorporationId == corporationId
+                    && (item.Active || item.ShadeOptionId == currentShadeId))
+                .OrderBy(item => item.Name)
+                .ToListAsync();
+
+            var productStorages = await _context.ProductStorages
+                .AsNoTracking()
+                .Where(item =>
+                    item.CorporationId == corporationId
+                    && (item.Active || item.ProductStorageId == currentProductStorageId))
+                .OrderBy(item => item.StorageName)
+                .ToListAsync();
+
+            var technicians = await _context.Technicians
+                .AsNoTracking()
+                .Where(item =>
+                    item.CorporationId == corporationId
+                    && (item.Active || item.TechnicianId == currentTechnicianId))
+                .OrderBy(item => item.FirstName)
+                .ThenBy(item => item.LastName)
+                .Select(item => new GuidItemModel
+                {
+                    Value = item.TechnicianId,
+                    Name = item.FirstName + " " + item.LastName
+                })
+                .ToListAsync();
+
+            if (!id.HasValue)
+            {
+                services.Insert(0, new Tamx.Domain.EntitiesGen.ServiceClient
+                {
+                    ServiceClientId = Guid.Empty,
+                    ServiceName = _localizer[nameof(Resource.Select_Service)]
+                });
+
+                products.Insert(0, new Product
+                {
+                    ProductId = Guid.Empty,
+                    Name = _localizer[nameof(Resource.Select_Product)]
+                });
+
+                productStorages.Insert(0, new ProductStorage
+                {
+                    ProductStorageId = Guid.Empty,
+                    StorageName = "Seleccione una bodega"
+                });
+
+                shadeOptions.Insert(0, new ShadeOption
+                {
+                    ShadeOptionId = Guid.Empty,
+                    Code = string.Empty,
+                    Name = _localizer[nameof(Resource.Select_Shade)]
+                });
+                technicians.Insert(0, new GuidItemModel
+                {
+                    Value = Guid.Empty,
+                    Name = _localizer[nameof(Resource.Select_Technician)]
+                });
+            }
+
+            return Success(new WorkOrderDetailFormDataDTO
+            {
+                Services = services,
+                Products = products,
+                ProductStorages = productStorages,
+                ShadeOptions = shadeOptions,
+                Technicians = technicians
+            });
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<WorkOrderDetailFormDataDTO>(exception);
+        }
+    }
+
+    public async Task<ActionResponse<WorkOrderDetail>> AddAsync(
+        WorkOrderDetail model,
+        string username)
+    {
+        User? user = await GetCorporateUserAsync(username);
+
+        if (user == null)
+        {
+            return Fail<WorkOrderDetail>(nameof(Resource.Generic_AuthIdFail));
+        }
+
+        var order = await GetEditableOrderAsync(
+            model.WorkOrderId,
+            user.CorporationId!.Value);
+
+        if (order == null)
+        {
+            return Fail<WorkOrderDetail>(nameof(Resource.Generic_IdNotFound));
+        }
+
+        var validation = await PrepareAsync(model, user.CorporationId.Value);
+
+        if (!validation.WasSuccess)
+        {
+            return validation;
+        }
+
+        model.WorkOrderDetailId = Guid.Empty;
+        model.Status = WorkOrderDetailStatus.Pending;
+        model.History =
+        [
+            CreateHistory(
+                model,
+                user,
+                WorkOrderDetailStatus.Pending,
+                _localizer[nameof(Resource.WorkOrderDetail_HistoryCreated)])
+        ];
+
+        try
+        {
+            await _transaction.BeginTransactionAsync();
+            _context.WorkOrderDetails.Add(model);
+            await _transaction.SaveChangesAsync();
+            await _scheduleSync.SyncWorkOrderDetailAsync(
+                model.WorkOrderDetailId,
+                user);
+            await RecalculateOrderTotalAsync(order);
+            await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
+            return Success(model);
+        }
+        catch (Exception exception)
+        {
+            await _transaction.RollbackTransactionAsync();
+            return await _errors.HandleErrorAsync<WorkOrderDetail>(exception);
+        }
+    }
+
+    public async Task<ActionResponse<IEnumerable<IntItemModel>>> GetStatusOptionsAsync(
+        Guid id,
+        string username)
+    {
+        try
+        {
+            User? user = await GetCorporateUserAsync(username);
+            WorkOrderDetail? detail = user == null
+                ? null
+                : await _context.WorkOrderDetails
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(item =>
+                        item.WorkOrderDetailId == id
+                        && item.CorporationId == user.CorporationId);
+
+            if (detail == null)
+            {
+                return Fail<IEnumerable<IntItemModel>>(
+                    nameof(Resource.Generic_IdNotFound));
+            }
+
+            if (!await CanAccessDetailAsync(
+                detail,
+                username,
+                user!.CorporationId!.Value))
+            {
+                return Fail<IEnumerable<IntItemModel>>(
+                    nameof(Resource.HttpCode_UnauthorizedDeniedMsg));
+            }
+
+            var options = _enumMultilLanguage
+                .GetEnumSelectList<WorkOrderDetailStatus>()
+                .Where(item =>
+                    (WorkOrderDetailStatus)item.Value == detail.Status
+                    || IsValidStatusTransition(
+                        detail.Status,
+                        (WorkOrderDetailStatus)item.Value))
+                .ToList();
+
+            return Success<IEnumerable<IntItemModel>>(options);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<IEnumerable<IntItemModel>>(exception);
+        }
+    }
+
+    public async Task<ActionResponse<IEnumerable<WorkOrderDetailHistory>>> GetHistoryAsync(
+        Guid id,
+        string username)
+    {
+        try
+        {
+            User? user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+            {
+                return Fail<IEnumerable<WorkOrderDetailHistory>>(
+                    nameof(Resource.Generic_AuthIdFail));
+            }
+
+            bool detailExists = await _context.WorkOrderDetails.AnyAsync(item =>
+                item.WorkOrderDetailId == id
+                && item.CorporationId == user.CorporationId);
+
+            if (!detailExists)
+            {
+                return Fail<IEnumerable<WorkOrderDetailHistory>>(
+                    nameof(Resource.Generic_IdNotFound));
+            }
+
+
+            var detail = await _context.WorkOrderDetails
+                .AsNoTracking()
+                .FirstAsync(item =>
+                    item.WorkOrderDetailId == id
+                    && item.CorporationId == user.CorporationId);
+
+            if (!await CanAccessDetailAsync(
+                detail,
+                username,
+                user.CorporationId!.Value))
+            {
+                return Fail<IEnumerable<WorkOrderDetailHistory>>(
+                    nameof(Resource.HttpCode_UnauthorizedDeniedMsg));
+            }
+
+            var history = await _context.WorkOrderDetailHistories
+                .AsNoTracking()
+                .Where(item =>
+                    item.WorkOrderDetailId == id
+                    && item.CorporationId == user.CorporationId)
+                .OrderByDescending(item => item.DateCreated)
+                .ToListAsync();
+
+            return Success<IEnumerable<WorkOrderDetailHistory>>(history);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<IEnumerable<WorkOrderDetailHistory>>(exception);
+        }
+    }
+
+    public async Task<ActionResponse<IEnumerable<WorkOrderDetail>>> GetMyJobsAsync(
+        PaginationDTO pagination,
+        string username)
+    {
+        try
+        {
+            User? user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+            {
+                return Fail<IEnumerable<WorkOrderDetail>>(
+                    nameof(Resource.Generic_AuthIdFail));
+            }
+
+            var technician = await _context.Technicians
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item =>
+                    item.UserName == username
+                    && item.CorporationId == user.CorporationId
+                    && item.Active);
+
+            if (technician == null)
+            {
+                return Fail<IEnumerable<WorkOrderDetail>>(
+                    nameof(Resource.Generic_IdNotFound));
+            }
+
+            var query = _context.WorkOrderDetails
+                .AsNoTracking()
+                .Include(item => item.ServiceClient)
+                .Include(item => item.Product)
+                .Include(item => item.ShadeOption)
+                .Include(item => item.Teeth)
+                .Include(item => item.WorkOrder)
+                    .ThenInclude(order => order!.Client)
+                .Include(item => item.WorkOrder)
+                    .ThenInclude(order => order!.Vehicle)
+                .Where(item =>
+                    item.TechnicianId == technician.TechnicianId
+                    && item.CorporationId == user.CorporationId
+                    && item.Status != WorkOrderDetailStatus.Done
+                    && item.WorkOrder!.Status != WorkOrderStatus.Draft
+                    && item.WorkOrder.Status != WorkOrderStatus.Received
+                    && item.WorkOrder.Status != WorkOrderStatus.Done
+                    && item.WorkOrder.Status != WorkOrderStatus.Cancelled);
+
+            if (!string.IsNullOrWhiteSpace(pagination.Filter))
+            {
+                string filter = pagination.Filter.Trim();
+                query = query.Where(item =>
+                    item.ServiceClient!.ServiceName.Contains(filter)
+                    || item.WorkOrder!.WorkOrderNumber.ToString().Contains(filter));
+            }
+
+            await _httpContextAccessor.HttpContext!
+                .InsertParameterPagination(query, pagination.RecordsNumber);
+
+            var jobs = await query
+                .OrderBy(item => item.WorkOrder!.DueDate)
+                .Paginate(pagination)
+                .ToListAsync();
+
+            return Success<IEnumerable<WorkOrderDetail>>(jobs);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<IEnumerable<WorkOrderDetail>>(exception);
+        }
+    }
+
+    public async Task<ActionResponse<IEnumerable<WorkOrderDetail>>> GetJobHistoryAsync(
+        PaginationDTO pagination,
+        string username)
+    {
+        try
+        {
+            User? user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+            {
+                return Fail<IEnumerable<WorkOrderDetail>>(
+                    nameof(Resource.Generic_AuthIdFail));
+            }
+
+            Guid? loggedTechnicianId = await _context.Technicians
+                .Where(item =>
+                    item.UserName == username
+                    && item.CorporationId == user.CorporationId)
+                .Select(item => (Guid?)item.TechnicianId)
+                .FirstOrDefaultAsync();
+            var query = _context.WorkOrderDetails
+                .AsNoTracking()
+                .Include(item => item.ServiceClient)
+                .Include(item => item.Technician)
+                .Include(item => item.History)
+                .Include(item => item.WorkOrder)
+                    .ThenInclude(order => order!.Client)
+                .Include(item => item.WorkOrder)
+                    .ThenInclude(order => order!.Vehicle)
+                .Where(item =>
+                    item.CorporationId == user.CorporationId
+                    && item.Status == WorkOrderDetailStatus.Done);
+
+            if (loggedTechnicianId.HasValue)
+            {
+                query = query.Where(item =>
+                    item.TechnicianId == loggedTechnicianId.Value);
+            }
+            else if (pagination.GuidId.HasValue
+                && pagination.GuidId.Value != Guid.Empty)
+            {
+                query = query.Where(item =>
+                    item.TechnicianId == pagination.GuidId.Value);
+            }
+
+            if (DateTime.TryParse(pagination.DateStart, out DateTime dateStart))
+            {
+                DateTime startUtc = dateStart.Date;
+                query = query.Where(item => item.History!.Any(history =>
+                    history.Status == WorkOrderDetailStatus.Done
+                    && history.DateCreated >= startUtc));
+            }
+
+            if (DateTime.TryParse(pagination.DateEnd, out DateTime dateEnd))
+            {
+                DateTime endUtc = dateEnd.Date.AddDays(1);
+                query = query.Where(item => item.History!.Any(history =>
+                    history.Status == WorkOrderDetailStatus.Done
+                    && history.DateCreated < endUtc));
+            }
+
+            if (!string.IsNullOrWhiteSpace(pagination.Filter))
+            {
+                string filter = pagination.Filter.Trim();
+                query = query.Where(item =>
+                    item.WorkOrder!.WorkOrderNumber.ToString().Contains(filter)
+                    || item.ServiceClient!.ServiceName.Contains(filter)
+                    || item.WorkOrder.Client!.BusinessName!.Contains(filter)
+                    || item.WorkOrder.Client.FirstName.Contains(filter)
+                    || item.WorkOrder.Client.LastName.Contains(filter)
+                    || item.Technician!.FirstName.Contains(filter)
+                    || item.Technician.LastName.Contains(filter));
+            }
+
+            await _httpContextAccessor.HttpContext!
+                .InsertParameterPagination(query, pagination.RecordsNumber);
+
+            var jobs = await query
+                .OrderByDescending(item => item.History!
+                    .Where(history =>
+                        history.Status == WorkOrderDetailStatus.Done)
+                    .Max(history => history.DateCreated))
+                .Paginate(pagination)
+                .ToListAsync();
+
+            return Success<IEnumerable<WorkOrderDetail>>(jobs);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<IEnumerable<WorkOrderDetail>>(
+                exception);
+        }
+    }
+
+    public async Task<ActionResponse<WorkOrderDetail>> UpdateAsync(
+        WorkOrderDetail model,
+        string username)
+    {
+        User? user = await GetCorporateUserAsync(username);
+
+        if (user == null)
+        {
+            return Fail<WorkOrderDetail>(nameof(Resource.Generic_AuthIdFail));
+        }
+
+        var current = await _context.WorkOrderDetails
+            .Include(item => item.Teeth)
+            .FirstOrDefaultAsync(item =>
+                item.WorkOrderDetailId == model.WorkOrderDetailId
+                && item.CorporationId == user.CorporationId);
+
+        if (current == null)
+        {
+            return Fail<WorkOrderDetail>(nameof(Resource.Generic_IdNotFound));
+        }
+
+        var order = await GetEditableOrderAsync(
+            current.WorkOrderId,
+            user.CorporationId!.Value);
+
+        if (order == null)
+        {
+            return Fail<WorkOrderDetail>(nameof(Resource.Generic_InvalidModel));
+        }
+
+        model.WorkOrderId = current.WorkOrderId;
+        var validation = await PrepareAsync(model, user.CorporationId.Value);
+
+        if (!validation.WasSuccess)
+        {
+            return validation;
+        }
+
+        current.ServiceClientId = model.ServiceClientId;
+        current.ProductId = model.ProductId;
+        current.ProductStorageId = model.ProductStorageId;
+        current.ShadeOptionId = model.ShadeOptionId;
+        current.TechnicianId = model.TechnicianId;
+        current.Quantity = model.Quantity;
+        current.ProductQuantity = model.ProductQuantity;
+        current.UnitPrice = model.UnitPrice;
+        current.TaxRate = model.TaxRate;
+        current.Instructions = model.Instructions;
+
+        _context.WorkOrderDetailTeeth.RemoveRange(current.Teeth ?? []);
+        current.Teeth = model.Teeth;
+
+        try
+        {
+            await _transaction.BeginTransactionAsync();
+
+            await _transaction.SaveChangesAsync();
+            await _scheduleSync.SyncWorkOrderDetailAsync(
+                current.WorkOrderDetailId,
+                user);
+            await RecalculateOrderTotalAsync(order);
+            await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
+            return Success(current);
+        }
+        catch (Exception exception)
+        {
+            await _transaction.RollbackTransactionAsync();
+            return await _errors.HandleErrorAsync<WorkOrderDetail>(exception);
+        }
+    }
+
+    public async Task<ActionResponse<bool>> DeleteAsync(Guid id, string username)
+    {
+        User? user = await GetCorporateUserAsync(username);
+        var model = user == null
+            ? null
+            : await _context.WorkOrderDetails.FirstOrDefaultAsync(item =>
+                item.WorkOrderDetailId == id
+                && item.CorporationId == user.CorporationId);
+
+        if (model == null || user == null)
+        {
+            return Fail<bool>(nameof(Resource.Generic_IdNotFound));
+        }
+
+        var order = await GetEditableOrderAsync(
+            model.WorkOrderId,
+            user.CorporationId!.Value);
+
+        if (order == null)
+        {
+            return Fail<bool>(nameof(Resource.Generic_InvalidModel));
+        }
+
+        try
+        {
+            await _transaction.BeginTransactionAsync();
+            _context.WorkOrderDetails.Remove(model);
+            await _transaction.SaveChangesAsync();
+            await RecalculateOrderTotalAsync(order);
+            await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
+            return Success(true);
+        }
+        catch (Exception exception)
+        {
+            await _transaction.RollbackTransactionAsync();
+            return await _errors.HandleErrorAsync<bool>(exception);
+        }
+    }
+
+    public async Task<ActionResponse<WorkOrderDetail>> ChangeStatusAsync(
+        WorkOrderDetailStatusUpdateDTO model,
+        string username)
+    {
+        User? user = await GetCorporateUserAsync(username);
+        WorkOrderDetail? detail = user == null
+            ? null
+            : await _context.WorkOrderDetails
+                .Include(item => item.WorkOrder)
+                .FirstOrDefaultAsync(item =>
+                    item.WorkOrderDetailId == model.WorkOrderDetailId
+                    && item.CorporationId == user.CorporationId);
+
+        if (detail == null || user == null || detail.WorkOrder == null)
+        {
+            return Fail<WorkOrderDetail>(nameof(Resource.Generic_IdNotFound));
+        }
+
+        if (string.IsNullOrWhiteSpace(model.Comment))
+        {
+            return Fail<WorkOrderDetail>("Status_CommentRequired");
+        }
+
+        if (detail.WorkOrder.Status is WorkOrderStatus.Done or WorkOrderStatus.Cancelled)
+        {
+            return Fail<WorkOrderDetail>(nameof(Resource.Generic_InvalidModel));
+        }
+
+        var technician = await _context.Technicians
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item =>
+                item.UserName == username
+                && item.CorporationId == user.CorporationId);
+
+        if (technician != null
+            && (detail.TechnicianId != technician.TechnicianId
+                || detail.WorkOrder.Status is WorkOrderStatus.Draft or WorkOrderStatus.Received))
+        {
+            return Fail<WorkOrderDetail>(nameof(Resource.HttpCode_UnauthorizedDeniedMsg));
+        }
+
+        if (detail.Status != model.Status
+            && !IsValidStatusTransition(detail.Status, model.Status))
+        {
+            return Fail<WorkOrderDetail>(nameof(Resource.Generic_InvalidModel));
+        }
+
+        detail.Status = model.Status;
+        _context.WorkOrderDetailHistories.Add(
+            CreateHistory(
+                detail,
+                user,
+                model.Status,
+                model.Comment.Trim()));
+
+        try
+        {
+            await _transaction.BeginTransactionAsync();
+
+            if (model.Status == WorkOrderDetailStatus.Done)
+            {
+                string? inventoryError = await ConsumeProductAsync(detail, user);
+
+                if (inventoryError != null)
+                {
+                    await _transaction.RollbackTransactionAsync();
+                    return new ActionResponse<WorkOrderDetail>
+                    {
+                        WasSuccess = false,
+                        Message = inventoryError
+                    };
+                }
+            }
+
+            await _transaction.SaveChangesAsync();
+            await SynchronizeWorkOrderStatusAsync(detail.WorkOrder, user);
+            await _scheduleSync.SyncWorkOrderDetailAsync(
+                detail.WorkOrderDetailId,
+                user);
+            await _scheduleSync.SyncWorkOrderAsync(
+                detail.WorkOrder.WorkOrderId,
+                user);
+            await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
+            return Success(detail);
+        }
+        catch (Exception exception)
+        {
+            await _transaction.RollbackTransactionAsync();
+            return await _errors.HandleErrorAsync<WorkOrderDetail>(exception);
+        }
+    }
+
+    private async Task<ActionResponse<WorkOrderDetail>> PrepareAsync(
+        WorkOrderDetail model,
+        int corporationId)
+    {
+        Guid currentServiceId = model.WorkOrderDetailId == Guid.Empty
+            ? Guid.Empty
+            : await _context.WorkOrderDetails
+                .Where(item =>
+                    item.WorkOrderDetailId == model.WorkOrderDetailId
+                    && item.CorporationId == corporationId)
+                .Select(item => item.ServiceClientId)
+                .FirstOrDefaultAsync();
+
+        var service = await _context.ServiceClients
+            .Include(item => item.Tax)
+            .FirstOrDefaultAsync(item =>
+                item.ServiceClientId == model.ServiceClientId
+                && item.CorporationId == corporationId
+                && (item.Active || item.ServiceClientId == currentServiceId));
+
+        if (service == null || model.Quantity <= 0)
+        {
+            return Fail<WorkOrderDetail>(nameof(Resource.Generic_InvalidModel));
+        }
+
+        bool productIsValid = !service.RequiresProduct
+            || model.ProductId.HasValue
+            && model.ProductStorageId.HasValue
+            && model.ProductQuantity > 0
+            && await _context.Products.AnyAsync(item =>
+                item.ProductId == model.ProductId
+                && item.CorporationId == corporationId)
+            && await _context.ProductStorages.AnyAsync(item =>
+                item.ProductStorageId == model.ProductStorageId
+                && item.CorporationId == corporationId
+                && item.Active);
+
+        if (model.ProductId.HasValue
+            && (!model.ProductStorageId.HasValue || model.ProductQuantity <= 0))
+        {
+            productIsValid = false;
+        }
+
+        bool shadeIsValid = !service.RequiresShade
+            || model.ShadeOptionId.HasValue
+            && await _context.ShadeOptions.AnyAsync(item =>
+                item.ShadeOptionId == model.ShadeOptionId
+                && item.CorporationId == corporationId);
+
+        bool teethAreValid = !service.RequiresToothSelection
+            || model.Teeth?.Count > 0;
+
+        bool technicianIsValid = !model.TechnicianId.HasValue
+            || await _context.Technicians.AnyAsync(item =>
+                item.TechnicianId == model.TechnicianId
+                && item.CorporationId == corporationId
+                && item.Active);
+
+        if (!productIsValid
+            || !shadeIsValid
+            || !teethAreValid
+            || !technicianIsValid)
+        {
+            return Fail<WorkOrderDetail>(nameof(Resource.Generic_InvalidModel));
+        }
+
+        model.CorporationId = corporationId;
+        model.UnitPrice = service.Price;
+        model.TaxRate = service.Tax?.Rate ?? 0;
+
+        foreach (var tooth in model.Teeth ?? [])
+        {
+            tooth.WorkOrderDetailToothId = Guid.Empty;
+            tooth.WorkOrderDetailId = model.WorkOrderDetailId;
+            tooth.CorporationId = corporationId;
+        }
+
+        return Success(model);
+    }
+
+    private Task<WorkOrder?> GetEditableOrderAsync(Guid id, int corporationId)
+    {
+        return _context.WorkOrders.FirstOrDefaultAsync(item =>
+            item.WorkOrderId == id
+            && item.CorporationId == corporationId
+            && item.Status != WorkOrderStatus.Done
+            && item.Status != WorkOrderStatus.Cancelled);
+    }
+
+    private async Task RecalculateOrderTotalAsync(WorkOrder order)
+    {
+        order.Total = decimal.Round(
+            await _context.WorkOrderDetails
+                .Where(item => item.WorkOrderId == order.WorkOrderId)
+                .SumAsync(item =>
+                    item.Quantity
+                    * item.UnitPrice
+                    * (1 + item.TaxRate / 100)),
+            2);
+    }
+
+    private async Task<string?> ConsumeProductAsync(WorkOrderDetail detail, User user)
+    {
+        if (!detail.ProductId.HasValue)
+        {
+            return null;
+        }
+
+        if (!detail.ProductStorageId.HasValue || detail.ProductQuantity <= 0)
+        {
+            return "El repuesto debe tener una bodega y una cantidad válida antes de terminar el trabajo.";
+        }
+
+        bool alreadyConsumed = await _context.InventoryMovements.AnyAsync(item =>
+            item.CorporationId == user.CorporationId
+            && item.WorkOrderDetailId == detail.WorkOrderDetailId
+            && item.MovementType == InventoryMovementType.WorkOrderConsumption);
+
+        if (alreadyConsumed)
+        {
+            return null;
+        }
+
+        var stock = await _context.ProductStocks.FirstOrDefaultAsync(item =>
+            item.CorporationId == user.CorporationId
+            && item.ProductId == detail.ProductId.Value
+            && item.ProductStorageId == detail.ProductStorageId.Value);
+
+        if (stock == null)
+        {
+            return "El repuesto no tiene inventario disponible en la bodega seleccionada.";
+        }
+
+        decimal stockBefore = stock.Stock;
+
+        if (stockBefore < detail.ProductQuantity)
+        {
+            return $"Inventario insuficiente. Disponible: {stockBefore:N2}; requerido: {detail.ProductQuantity:N2}.";
+        }
+
+        stock.ReduceStock(detail.ProductQuantity);
+
+        _context.InventoryMovements.Add(new InventoryMovement
+        {
+            MovementType = InventoryMovementType.WorkOrderConsumption,
+            ProductId = detail.ProductId.Value,
+            ProductStorageId = detail.ProductStorageId.Value,
+            WorkOrderId = detail.WorkOrderId,
+            WorkOrderDetailId = detail.WorkOrderDetailId,
+            Quantity = -detail.ProductQuantity,
+            StockBefore = stockBefore,
+            StockAfter = stock.Stock,
+            Reason = $"Consumo en orden de trabajo #{detail.WorkOrder?.WorkOrderNumber}",
+            DateCreated = DateTime.UtcNow,
+            UserId = user.Id,
+            UserByName = $"{user.FirstName} {user.LastName}".Trim(),
+            CorporationId = user.CorporationId!.Value
+        });
+
+        return null;
+    }
+
+    private async Task SynchronizeWorkOrderStatusAsync(WorkOrder order, User user)
+    {
+        if (order.Status is
+            WorkOrderStatus.Draft or
+            WorkOrderStatus.Done or
+            WorkOrderStatus.Cancelled)
+        {
+            return;
+        }
+
+        var statuses = await _context.WorkOrderDetails
+            .Where(item => item.WorkOrderId == order.WorkOrderId)
+            .Select(item => item.Status)
+            .ToListAsync();
+
+        WorkOrderStatus nextStatus;
+        string comment;
+
+        if (statuses.Count > 0
+            && statuses.All(status => status == WorkOrderDetailStatus.Done))
+        {
+            nextStatus = WorkOrderStatus.Done;
+            comment = _localizer[nameof(Resource.WorkOrder_AutoDelivery)];
+        }
+        else if (statuses.Any(status => status == WorkOrderDetailStatus.Testing))
+        {
+            nextStatus = WorkOrderStatus.Testing;
+            comment = _localizer[nameof(Resource.WorkOrder_AutoInProgress)];
+        }
+        else if (statuses.Any(status => status is
+            WorkOrderDetailStatus.InProgress or
+            WorkOrderDetailStatus.Done))
+        {
+            nextStatus = WorkOrderStatus.InProgress;
+            comment = _localizer[nameof(Resource.WorkOrder_AutoInProgress)];
+        }
+        else
+        {
+            nextStatus = WorkOrderStatus.Received;
+            comment = _localizer[nameof(Resource.WorkOrder_AutoValidation)];
+        }
+
+        if (order.Status == nextStatus)
+        {
+            return;
+        }
+
+        order.Status = nextStatus;
+        _context.WorkOrderHistories.Add(new WorkOrderHistory
+        {
+            WorkOrderId = order.WorkOrderId,
+            Status = nextStatus,
+            Comment = comment,
+            DateCreated = DateTime.UtcNow,
+            UserId = user.Id,
+            UserByName = $"{user.FirstName} {user.LastName}".Trim(),
+            CorporationId = user.CorporationId!.Value
+        });
+    }
+
+    private static bool IsValidStatusTransition(
+        WorkOrderDetailStatus current,
+        WorkOrderDetailStatus next)
+    {
+        return current switch
+        {
+            WorkOrderDetailStatus.Pending => next is
+                WorkOrderDetailStatus.InProgress,
+            WorkOrderDetailStatus.InProgress => next is
+                WorkOrderDetailStatus.Testing or
+                WorkOrderDetailStatus.Done,
+            WorkOrderDetailStatus.Testing => next is
+                WorkOrderDetailStatus.Done or
+                WorkOrderDetailStatus.InProgress,
+            WorkOrderDetailStatus.Done => next is
+                WorkOrderDetailStatus.InProgress,
+            _ => false
+        };
+    }
+
+    private static WorkOrderDetailHistory CreateHistory(
+        WorkOrderDetail detail,
+        User user,
+        WorkOrderDetailStatus status,
+        string? comment)
+    {
+        return new WorkOrderDetailHistory
+        {
+            WorkOrderDetailId = detail.WorkOrderDetailId,
+            Status = status,
+            Comment = comment,
+            DateCreated = DateTime.UtcNow,
+            UserId = user.Id,
+            UserByName = $"{user.FirstName} {user.LastName}".Trim(),
+            CorporationId = user.CorporationId!.Value
+        };
+    }
+
+    private async Task<User?> GetCorporateUserAsync(string username)
+    {
+        User? user = await _users.GetUserByUserNameAsync(username);
+        return user?.CorporationId == null ? null : user;
+    }
+
+    private async Task<bool> CanAccessDetailAsync(
+        WorkOrderDetail detail,
+        string username,
+        int corporationId)
+    {
+        var technician = await _context.Technicians
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item =>
+                item.UserName == username
+                && item.CorporationId == corporationId);
+
+        return technician == null
+            || detail.TechnicianId == technician.TechnicianId;
+    }
+
+    private ActionResponse<T> Fail<T>(string resource)
+    {
+        return new ActionResponse<T>
+        {
+            WasSuccess = false,
+            Message = _localizer[resource]
+        };
+    }
+
+    private static ActionResponse<T> Success<T>(T result)
+    {
+        return new ActionResponse<T>
+        {
+            WasSuccess = true,
+            Result = result
+        };
+    }
+}

@@ -1,0 +1,59 @@
+@inherits ComponentBase
+
+<div class="modal fade show d-block"
+     tabindex="-1"
+     style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content modal-create-shadow p-4 position-relative">
+            <div class="modal-header d-flex justify-content-between align-items-center mb-3">
+                <h5>@Title</h5>
+                <ButtonModalClose OnClick="Return" />
+            </div>
+
+            @if (IsLoading)
+            {
+                <Loading />
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>@Localizer[nameof(Resource.Date)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
+                                <th>@Localizer[nameof(Resource.Comment)]</th>
+                                <th>@Localizer[nameof(Resource.UserName)]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in WorkOrderHistory ?? [])
+                            {
+                                <tr>
+                                    <td>@ToLocalDate(item.DateCreated)</td>
+                                    <td>@GetStatusName(item.Status)</td>
+                                    <td>@item.Comment</td>
+                                    <td>@item.UserByName</td>
+                                </tr>
+                            }
+
+                            @foreach (var item in DetailHistory ?? [])
+                            {
+                                <tr>
+                                    <td>@ToLocalDate(item.DateCreated)</td>
+                                    <td>@GetDetailStatusName(item.Status)</td>
+                                    <td>@item.Comment</td>
+                                    <td>@item.UserByName</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+            <div class="d-flex justify-content-center mt-4">
+                <ButtonFormBack OnClick="Return" />
+            </div>
+        </div>
+    </div>
+</div>

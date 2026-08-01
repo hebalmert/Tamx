@@ -1,0 +1,72 @@
+@page "/sells"
+@layout MainLayout
+@attribute [Authorize(Roles = "Administrator,Auxiliar,Cachier,Collector")]
+
+<div class="container pt-4">
+    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
+        <h3 class="mb-4">@Localizer["Sell_Title"]</h3>
+
+        <div class="row align-items-center mb-3">
+            <div class="col-md-12 d-flex justify-content-end">
+                <FilterComponent ApplyFilter="SetFilterValue" />
+            </div>
+        </div>
+
+        <hr />
+
+        <GenericList MyList="Sells">
+            <Body>
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>@Localizer["Date"]</th>
+                                <th>@Localizer["InvoiceNumber"]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Number)]</th>
+                                <th>@Localizer["Client"]</th>
+                                <th class="text-end">@Localizer["SubTotal"]</th>
+                                <th class="text-end">@Localizer["Tax"]</th>
+                                <th class="text-end">@Localizer["Total"]</th>
+                                <th>@Localizer["PaymentStatus"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Sells ?? [])
+                            {
+                                <tr>
+                                    <td>@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</td>
+                                    <td>@item.InvoiceNumber</td>
+                                    <td>@item.WorkOrderNumber</td>
+                                    <td>@item.ClientName</td>
+                                    <td class="text-end">@item.SubTotal.ToString("N2")</td>
+                                    <td class="text-end">@item.TotalTax.ToString("N2")</td>
+                                    <td class="text-end fw-bold">@item.Total.ToString("N2")</td>
+                                    <td>
+                                        <span class="@GetStatusCss(item)">
+                                            @GetStatusText(item)
+                                        </span>
+                                    </td>
+                                    <td style="width:1px;">
+                                        <ButtonGeneric Icon="fa fa-list"
+                                                       TooTip="@Localizer[nameof(Resource.ButtonDetails)]"
+                                                       OnClick="() => NavigateToDetails(item.SellId)" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </Body>
+        </GenericList>
+
+        <hr />
+
+        @if (Sells is not null)
+        {
+            <Pagination CurrentPage="CurrentPage"
+                        SelectedPage="SelectedPage"
+                        TotalPages="TotalPages" />
+        }
+    </div>
+</div>

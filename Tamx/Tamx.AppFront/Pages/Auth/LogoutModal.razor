@@ -1,0 +1,28 @@
+﻿
+    <div class="modal show d-block fade" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                <h5 class="modal-title">@Localizer[nameof(Resource.LogoutTitle)]</h5>
+                <ButtonModalClose OnClick="CloseModal" CssClass="btn-close" Icon="" />
+                </div>
+                <div class="modal-body">
+                <p>@Localizer[nameof(Resource.LogoutMsg)]</p>
+                </div>
+                <div class="modal-footer">
+                <ButtonFormSaveOnClick OnClick="ConfirmLogout"
+                                       IsSaving="IsLoggingOut"
+                                       Icon="fa fa-right-from-bracket me-2"
+                                       TooTip="Logout"
+                                       Style="width:140px; white-space:nowrap" />
+                <ButtonFormBack OnClick="CloseModal"
+                                TooTip="@Localizer[nameof(Resource.ButtonCancel)]"
+                                Style="width:140px; white-space:nowrap" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop fade show"></div>
+
+

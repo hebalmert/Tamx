@@ -1,0 +1,70 @@
+@page "/client-bills"
+@layout MainLayout
+@attribute [Authorize(Roles = "Client")]
+
+<div class="container-fluid pt-4">
+    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
+        <h3>@Localizer[nameof(Resource.CxCBill_Title)]</h3>
+
+        <div class="row align-items-center mb-3">
+            <div class="col-md-12 d-flex justify-content-end">
+                <FilterComponent ApplyFilter="SetFilterValue" />
+            </div>
+        </div>
+
+        <hr />
+
+        <GenericList MyList="Bills">
+            <Body>
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>@Localizer[nameof(Resource.Date)]</th>
+                                <th>@Localizer[nameof(Resource.CollectionNumber)]</th>
+                                <th>@Localizer[nameof(Resource.Description)]</th>
+                                <th class="text-end">@Localizer[nameof(Resource.Total)]</th>
+                                <th class="text-end">@Localizer[nameof(Resource.Paid)]</th>
+                                <th class="text-end">@Localizer[nameof(Resource.Balance)]</th>
+                                <th>@Localizer[nameof(Resource.Status)]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Bills ?? [])
+                            {
+                                <tr>
+                                    <td>@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</td>
+                                    <td>@item.CollectionNumber</td>
+                                    <td>@item.Description</td>
+                                    <td class="text-end">@item.Total.ToString("N2")</td>
+                                    <td class="text-end">@GetPaidAmount(item).ToString("N2")</td>
+                                    <td class="text-end fw-bold">@item.Balance.ToString("N2")</td>
+                                    <td>
+                                        <span class="@GetStatusCss(item)">
+                                            @GetStatusText(item)
+                                        </span>
+                                    </td>
+                                    <td style="width:1px;">
+                                        <ButtonGeneric Icon="fa fa-clock-rotate-left"
+                                                       TooTip="@Localizer[nameof(Resource.PaymentHistory)]"
+                                                       OnClick="() => ShowHistoryAsync(item)" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </Body>
+        </GenericList>
+
+        <hr />
+
+        @if (Bills is not null)
+        {
+            <Pagination CurrentPage="CurrentPage"
+                        SelectedPage="SelectedPage"
+                        TotalPages="TotalPages" />
+        }
+    </div>
+</div>

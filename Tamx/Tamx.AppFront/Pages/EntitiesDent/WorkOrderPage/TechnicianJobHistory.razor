@@ -1,0 +1,120 @@
+@page "/technician-job-history"
+@layout MainLayout
+@attribute [Authorize(Roles = "Administrator,Auxiliar,Technician")]
+
+<div class="container-fluid pt-4">
+    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
+        <h3>@Localizer[nameof(Resource.WorkOrderDetail_JobHistory)]</h3>
+
+        <div class="row g-3 align-items-end mb-3">
+            <div class="col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        @Localizer[nameof(Resource.StartDate)]
+                    </span>
+                    <input class="form-control"
+                           type="date"
+                           @bind="DateStart" />
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        @Localizer[nameof(Resource.EndDate)]
+                    </span>
+                    <input class="form-control"
+                           type="date"
+                           @bind="DateEnd" />
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <GenericSelectWrapper Tmodel="GuidItemModel" Items="Technicians">
+                    <Body>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                @Localizer[nameof(Resource.WorkOrder_Technician)]
+                            </span>
+                            <select class="form-select" @bind="TechnicianId">
+                                @foreach (var technician in Technicians ?? [])
+                                {
+                                    <option value="@technician.Value">
+                                        @technician.Name
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    </Body>
+                </GenericSelectWrapper>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <ButtonFormNew Icon="fa fa-search"
+                               TooTip="@Localizer[nameof(Resource.Button_Search)]"
+                               Style="width:130px"
+                               OnClick="ApplyFiltersAsync" />
+                <ButtonFormBack Icon="fa fa-rotate"
+                                TooTip="@Localizer[nameof(Resource.Button_Clear)]"
+                                Style="width:130px"
+                                OnClick="ClearFiltersAsync" />
+            </div>
+        </div>
+
+        <div class="row align-items-center mb-3">
+            <div class="col-md-12 d-flex justify-content-end">
+                <FilterComponent ApplyFilter="SetFilterValue" />
+            </div>
+        </div>
+
+        <hr />
+
+        <GenericList MyList="Jobs">
+            <Body>
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Number)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Client)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Service)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Technician)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrderDetail_CompletedDate)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Jobs ?? [])
+                            {
+                                <tr>
+                                    <td>@item.WorkOrder?.WorkOrderNumber</td>
+                                    <td>@GetClientName(item)</td>
+                                    <td>@item.ServiceClient?.ServiceName</td>
+                                    <td>@GetTechnicianName(item)</td>
+                                    <td>@GetCompletedDate(item)</td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            @GetStatusName(item.Status)
+                                        </span>
+                                    </td>
+                                    <td style="width:1px;">
+                                        <ButtonGeneric Icon="fa fa-clock-rotate-left"
+                                                       TooTip="@Localizer[nameof(Resource.History)]"
+                                                       OnClick="() => ShowHistoryAsync(item.WorkOrderDetailId)" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </Body>
+        </GenericList>
+
+        <hr />
+
+        <Pagination CurrentPage="CurrentPage"
+                    SelectedPage="SelectedPage"
+                    TotalPages="TotalPages" />
+    </div>
+</div>

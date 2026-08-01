@@ -1,0 +1,73 @@
+<EditForm Model="Zone" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+
+    <GenericSelectWrapper Tmodel="State" Items="States">
+        <Body>
+            <div class="row">
+                <div class="col-md-12 mb-2">
+                    <div class="input-group">
+                        <span class="input-group-text" style="width: 150px">
+                            @Localizer[nameof(Resource.State)]
+                        </span>
+                        <select class="form-select" value="@Zone.StateId" @onchange="StateChanged">
+                            @foreach (var item in States!)
+                            {
+                                <option value="@item.StateId">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </Body>
+    </GenericSelectWrapper>
+
+    <GenericSelectWrapper Tmodel="City" Items="Cities">
+        <Body>
+            <div class="row">
+                <div class="col-md-12 mb-2">
+                    <div class="input-group">
+                        <span class="input-group-text" style="width: 150px">
+                            @Localizer[nameof(Resource.City)]
+                        </span>
+                        <select class="form-select" value="@Zone.CityId" @onchange="CityChanged">
+                            @foreach (var item in Cities!)
+                            {
+                                <option value="@item.CityId">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </Body>
+    </GenericSelectWrapper>
+
+    <div class="row">
+        <div class="col-md-12 mb-2">
+            <div class="input-group">
+                <span class="input-group-text" style="width: 150px">
+                    @Localizer[nameof(Resource.Zone)]
+                </span>
+                <InputText class="form-control" @bind-Value="Zone.ZoneName" />
+            </div>
+            <ValidationMessage For="@(() => Zone.ZoneName)" />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 mb-2">
+            <div class="input-group">
+                <span class="input-group-text" style="width: 150px">
+                    @Localizer[nameof(Resource.Active)]
+                </span>
+                <div class="d-flex align-items-center ps-3">
+                    <InputCheckbox @bind-Value="Zone.Active" class="form-check-input me-2" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mt-5">
+        <ButtonFormSave IsSaving="IsSaving" />
+        <ButtonFormBack OnClick="ReturnAction" />
+    </div>
+</EditForm>

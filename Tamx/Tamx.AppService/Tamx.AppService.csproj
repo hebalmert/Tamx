@@ -1,9 +1,22 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Localization" Version="10.0.9" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.19.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tamx.AppInfra\Tamx.AppInfra.csproj" />
+    <ProjectReference Include="..\Tamx.DomainLogic\Tamx.DomainLogic.csproj" />
+    <ProjectReference Include="..\Tamx.Domain\Tamx.Domain.csproj" />
+    <ProjectReference Include="..\Tamx.xFiles\Tamx.xFiles.csproj" />
+    <ProjectReference Include="..\Tamx.xNotification\Tamx.xNotification.csproj" />
+  </ItemGroup>
 
 </Project>

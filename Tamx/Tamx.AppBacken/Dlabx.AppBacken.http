@@ -1,0 +1,6 @@
+@Tamx.AppBacken_HostAddress = http://localhost:5117
+
+GET {{Tamx.AppBacken_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

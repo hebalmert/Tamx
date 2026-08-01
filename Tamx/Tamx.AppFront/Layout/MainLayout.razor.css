@@ -1,7 +1,54 @@
+.main-content {
+    position: relative;
+    flex: 1;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f0f0f0, #dcdcdc);
+    overflow: hidden;
+    color: #333;
+}
+
+    .main-content::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url('https://spiximage.blob.core.windows.net/imgwwwroot/bgCenterImg.jpg?v=20260708-2');
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center;
+        opacity: 0.25;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    .main-content > * {
+        position: relative;
+        z-index: 1;
+    }
+
 .page {
     position: relative;
     display: flex;
     flex-direction: column;
+}
+
+/*
+ * Los modales son componentes hijos del layout y Bootstrap los posiciona
+ * respecto al viewport completo. Estas reglas limitan su capa al espacio de
+ * trabajo disponible para evitar que el sidebar cubra formularios anchos.
+ */
+.page.sidebar-layout-expanded ::deep .modal,
+.page.sidebar-layout-collapsed ::deep .modal {
+    right: 0;
+    width: auto !important;
+    transition: left 0.18s ease, width 0.18s ease;
+}
+
+.page.sidebar-layout-expanded ::deep .modal {
+    left: 280px;
+}
+
+.page.sidebar-layout-collapsed ::deep .modal {
+    left: 58px;
 }
 
 main {
@@ -9,8 +56,64 @@ main {
 }
 
 .sidebar {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
+    background: #1f2937;
+    width: 280px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    transition: width 0.18s ease;
+    overflow: visible;
+    z-index: 3500;
 }
+
+.sidebar-collapsed {
+    width: 58px;
+}
+
+.sidebar-toggle {
+    position: absolute;
+    top: 1.15rem;
+    right: -14px;
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 50%;
+    background: #111827;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 7px 16px rgba(0,0,0,0.3);
+    z-index: 5000;
+}
+
+    .sidebar-toggle:hover {
+        background: #263241;
+    }
+
+    .sidebar-toggle i {
+        font-size: 0.82rem;
+    }
+
+.sidebar-collapsed .sidebar-toggle {
+    right: -15px;
+}
+
+.sidebar-collapsed-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 4.25rem;
+    padding: 0.65rem 0.45rem;
+}
+
+    .sidebar-collapsed-logo img {
+        width: 42px;
+        max-height: 42px;
+        object-fit: contain;
+        filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));
+    }
 
 .top-row {
     background-color: #f7f7f7;
@@ -19,6 +122,23 @@ main {
     height: 3.5rem;
     display: flex;
     align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 3000;
+}
+
+.setting-dropdown {
+    display: inline-block;
+    position: relative;
+    z-index: 4000;
+}
+
+.settings-dropdown-menu {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    min-width: 18rem;
+    z-index: 5000;
 }
 
     .top-row ::deep a, .top-row ::deep .btn-link {
@@ -27,23 +147,30 @@ main {
         text-decoration: none;
     }
 
-    .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-        text-decoration: underline;
-    }
+        .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
+            text-decoration: underline;
+        }
 
-    .top-row ::deep a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+        .top-row ::deep a:first-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
 @media (max-width: 640.98px) {
+    .page.sidebar-layout-expanded ::deep .modal,
+    .page.sidebar-layout-collapsed ::deep .modal {
+        left: 0;
+        right: 0;
+        width: 100% !important;
+    }
+
     .top-row {
         justify-content: space-between;
     }
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        margin-left: 0;
-    }
+        .top-row ::deep a, .top-row ::deep .btn-link {
+            margin-left: 0;
+        }
 }
 
 @media (min-width: 641px) {
@@ -52,23 +179,21 @@ main {
     }
 
     .sidebar {
-        width: 250px;
+        width: 280px;
         height: 100vh;
         position: sticky;
         top: 0;
     }
 
-    .top-row {
-        position: sticky;
-        top: 0;
-        z-index: 1;
+    .sidebar.sidebar-collapsed {
+        width: 58px;
     }
 
-    .top-row.auth ::deep a:first-child {
-        flex: 1;
-        text-align: right;
-        width: 0;
-    }
+        .top-row.auth ::deep a:first-child {
+            flex: 1;
+            text-align: right;
+            width: 0;
+        }
 
     .top-row, article {
         padding-left: 2rem !important;

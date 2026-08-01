@@ -1,0 +1,10 @@
+<button type="button" class="@CssClass" @onclick="OnClick" title="@TooTip" aria-label="@TooTip">
+    <i class="@Icon"></i>
+</button>
+
+@code {
+    [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public string CssClass { get; set; } = "btn-close-modal";
+    [Parameter] public string Icon { get; set; } = "fa fa-times";
+    [Parameter] public string TooTip { get; set; } = "Close";
+}

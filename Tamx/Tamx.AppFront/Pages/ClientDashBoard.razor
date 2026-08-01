@@ -1,0 +1,61 @@
+@page "/client-dashboard"
+@attribute [Authorize(Roles = "Client")]
+@layout MainLayout
+
+<PageTitle>Client Dashboard</PageTitle>
+
+<section class="client-dashboard">
+    <div class="client-dashboard__header">
+        <div>
+            <p class="client-dashboard__eyebrow">Portal Cliente</p>
+            <h1>Mi Servicio</h1>
+        </div>
+        <span class="client-dashboard__status">
+            <i class="fa fa-circle-check"></i>
+            Activo
+        </span>
+    </div>
+
+    <div class="client-dashboard__grid">
+        <div class="client-card client-card--service">
+            <a href="/client-workorders" class="client-card__link">
+                <div class="client-card__content">
+                    <span class="client-card__label">Trabajos</span>
+                    <h2>Mis órdenes</h2>
+                    <p>Consulta el estado, paciente y fecha de entrega de tus trabajos.</p>
+                </div>
+                <i class="fa fa-tooth client-card__icon"></i>
+            </a>
+        </div>
+
+        <div class="client-card client-card--billing">
+            <a href="/client-bills" class="client-card__link">
+                <div class="client-card__content">
+                    <span class="client-card__label">Facturación</span>
+                    <h2>Pagos y saldo</h2>
+                    <p>Consulta cuentas pendientes, pagos realizados y su historial.</p>
+                </div>
+                <i class="fa fa-file-invoice-dollar client-card__icon"></i>
+            </a>
+        </div>
+
+        <div class="client-card client-card--support">
+            <a href="/client-workorder-calendar" class="client-card__link">
+            <div class="client-card__content">
+                <span class="client-card__label">Información</span>
+                <h2>Fechas de entrega</h2>
+                <p>Tu información se muestra de forma privada, separada de las demás clínicas.</p>
+            </div>
+            <i class="fa fa-calendar-days client-card__icon"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="client-dashboard__panel">
+        <div>
+            <h2>Actividad reciente</h2>
+            <p>Este bloque queda listo para mostrar notificaciones, mantenimientos, pagos o cambios del servicio.</p>
+        </div>
+        <i class="fa fa-bell"></i>
+    </div>
+</section>

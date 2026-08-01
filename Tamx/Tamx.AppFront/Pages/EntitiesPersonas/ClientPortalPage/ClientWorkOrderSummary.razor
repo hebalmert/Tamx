@@ -1,0 +1,127 @@
+@inherits ComponentBase
+
+<div class="modal fade show d-block"
+     tabindex="-1"
+     style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content modal-create-shadow p-4 position-relative">
+            <div class="modal-header d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">
+                    @Title
+                    @if (WorkOrder != null)
+                    {
+                        <span>#@WorkOrder.WorkOrderNumber</span>
+                    }
+                </h5>
+                <ButtonModalClose OnClick="ReturnAsync" />
+            </div>
+
+            @if (IsLoading || WorkOrder == null)
+            {
+                <div class="loading-overlay">
+                    <Loading />
+                </div>
+            }
+            else
+            {
+                <div class="d-flex justify-content-end mb-3">
+                    <span class="@GetWorkOrderStatusCssClass(WorkOrder.Status)">
+                        @GetWorkOrderStatusName(WorkOrder.Status)
+                    </span>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text" style="width: 150px;">
+                                Vehiculo
+                            </span>
+                            <input class="form-control"
+                                   value="@GetVehicleName()"
+                                   readonly />
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text" style="width: 150px;">
+                                @Localizer[nameof(Resource.WorkOrder_DateCreated)]
+                            </span>
+                            <input class="form-control"
+                                   value="@GetDateCreated()"
+                                   readonly />
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text" style="width: 150px;">
+                                @Localizer[nameof(Resource.WorkOrder_DueDate)]
+                            </span>
+                            <input class="form-control"
+                                   value="@WorkOrder.DueDate.ToString("MM/dd/yyyy")"
+                                   readonly />
+                        </div>
+                    </div>
+                </div>
+
+                <hr />
+
+                <h5>@Localizer[nameof(Resource.Service)]</h5>
+
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>@Localizer[nameof(Resource.Service)]</th>
+                                <th>@Localizer[nameof(Resource.Product)]</th>
+                                <th>@Localizer[nameof(Resource.Shade)]</th>
+                                <th>@Localizer[nameof(Resource.Teeth)]</th>
+                                <th>@Localizer[nameof(Resource.Quantity)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in WorkOrder.Details ?? [])
+                            {
+                                <tr>
+                                    <td>@item.ServiceClient?.ServiceName</td>
+                                    <td>@item.Product?.Name</td>
+                                    <td>@GetShadeName(item)</td>
+                                    <td>@GetTeeth(item)</td>
+                                    <td>@item.Quantity.ToString("N2")</td>
+                                    <td>
+                                        <span class="@GetDetailStatusCssClass(item.Status)">
+                                            @GetDetailStatusName(item.Status)
+                                        </span>
+                                    </td>
+                                </tr>
+
+                                @foreach (var history in item.History ?? [])
+                                {
+                                    <tr class="table-light">
+                                        <td colspan="6">
+                                            <strong>@ToLocalDate(history.DateCreated)</strong>
+                                            <span class="mx-2">|</span>
+                                            <span class="@GetDetailStatusCssClass(history.Status)">
+                                                @GetDetailStatusName(history.Status)
+                                            </span>
+                                            @if (!string.IsNullOrWhiteSpace(history.Comment))
+                                            {
+                                                <span class="ms-2">@history.Comment</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-center mt-4">
+                    <ButtonFormBack OnClick="ReturnAsync" />
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,91 @@
+@inherits ComponentBase
+
+<div class="modal fade show d-block"
+     tabindex="-1"
+     style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content modal-create-shadow p-4 position-relative">
+            <div class="modal-header d-flex justify-content-between align-items-center mb-3">
+                <h5>@Title</h5>
+                <ButtonModalClose OnClick="Return" />
+            </div>
+
+            <GenericList MyList="Payments">
+                <Body>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-text payment-history-label">
+                                    @Localizer["CollectionNumber"]
+                                </span>
+                                <input class="form-control"
+                                       value="@Bill?.CollectionNumber"
+                                       disabled />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-text payment-history-label">
+                                    @Localizer["Client"]
+                                </span>
+                                <input class="form-control"
+                                       value="@Bill?.ClientName"
+                                       disabled />
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="input-group">
+                                <span class="input-group-text payment-history-label">
+                                    @Localizer["CurrentBalance"]
+                                </span>
+                                <input class="form-control"
+                                       value="@Bill?.Balance.ToString("N2")"
+                                       disabled />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>@Localizer["Date"]</th>
+                                    <th>@Localizer["HistoryMethod"]</th>
+                                    <th>@Localizer["HistoryReference"]</th>
+                                    <th class="text-end">@Localizer["HistoryBalance"]</th>
+                                    <th class="text-end">@Localizer["HistoryPayment"]</th>
+                                    <th class="text-end">@Localizer["Discount"]</th>
+                                    <th class="text-end">@Localizer["HistoryRemaining"]</th>
+                                    <th>@Localizer[nameof(Resource.Comment)]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Payments ?? [])
+                                {
+                                    <tr>
+                                        <td>@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</td>
+                                        <td>@GetPaymentMethodName(item.PaymentMethod)</td>
+                                        <td>@item.Reference</td>
+                                        <td class="text-end">@item.PreviousBalance.ToString("N2")</td>
+                                        <td class="text-end fw-bold text-success">
+                                            @item.PaymentAmount.ToString("N2")
+                                        </td>
+                                        <td class="text-end">@item.DiscountAmount.ToString("N2")</td>
+                                        <td class="text-end fw-bold">@item.RemainingBalance.ToString("N2")</td>
+                                        <td>@item.Comment</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
+
+            <div class="d-flex justify-content-center mt-4">
+                <ButtonFormBack OnClick="Return" />
+            </div>
+        </div>
+    </div>
+</div>

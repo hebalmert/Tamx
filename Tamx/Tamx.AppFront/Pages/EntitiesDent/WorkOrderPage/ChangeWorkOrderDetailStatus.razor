@@ -1,0 +1,54 @@
+@inherits ComponentBase
+
+<div class="modal fade show d-block"
+     tabindex="-1"
+     style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-create-shadow p-4 position-relative">
+            <div class="modal-header d-flex justify-content-between align-items-center mb-3">
+                <h5>@Title</h5>
+                <ButtonModalClose OnClick="Return" />
+            </div>
+
+            <GenericSelectWrapper Tmodel="IntItemModel" Items="StatusOptions">
+                <Body>
+                    <div class="input-group">
+                        <span class="input-group-text" style="width:110px">
+                            @Localizer[nameof(Resource.WorkOrder_Status)]
+                        </span>
+                        <select class="form-select"
+                                value="@((int)Model.Status)"
+                                @onchange="StatusChanged">
+                            @foreach (var item in StatusOptions ?? [])
+                            {
+                                <option value="@item.Value">@item.Name</option>
+                            }
+                        </select>
+                    </div>
+                </Body>
+            </GenericSelectWrapper>
+
+            <div class="input-group mt-3">
+                <span class="input-group-text" style="width:110px">
+                    @Localizer[nameof(Resource.Comment)]
+                </span>
+                <InputTextArea class="form-control"
+                               rows="3"
+                               @bind-Value="Model.Comment" />
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(ValidationMessage))
+            {
+                <div class="alert alert-danger mt-3 mb-0" role="alert">
+                    @ValidationMessage
+                </div>
+            }
+
+            <div class="d-flex justify-content-center gap-3 mt-4">
+                <ButtonFormSaveOnClick IsSaving="IsSaving"
+                                       OnClick="SaveAsync" />
+                <ButtonFormBack OnClick="Return" />
+            </div>
+        </div>
+    </div>
+</div>

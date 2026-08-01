@@ -1,0 +1,1689 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+		Microsoft ResX Schema
+
+		Version 1.3
+
+		The primary goals of this format is to allow a simple XML format 
+		that is mostly human readable. The generation and parsing of the 
+		various data types are done through the TypeConverter classes 
+		associated with the data types.
+
+		Example:
+
+		... ado.net/XML headers & schema ...
+		<resheader name="resmimetype">text/microsoft-resx</resheader>
+		<resheader name="version">1.3</resheader>
+		<resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+		<resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+		<data name="Name1">this is my long string</data>
+		<data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+		<data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+			[base64 mime encoded serialized .NET Framework object]
+		</data>
+		<data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+			[base64 mime encoded string representing a byte array form of the .NET Framework object]
+		</data>
+
+		There are any number of "resheader" rows that contain simple 
+		name/value pairs.
+
+		Each data row contains a name, and value. The row also contains a 
+		type or mimetype. Type corresponds to a .NET class that support 
+		text/value conversion through the TypeConverter architecture. 
+		Classes that don't support this are serialized and stored with the 
+		mimetype set.
+
+		The mimetype is used for serialized objects, and tells the 
+		ResXResourceReader how to depersist the object. This is currently not 
+		extensible. For a given mimetype the value must be set accordingly:
+
+		Note - application/x-microsoft.net.object.binary.base64 is the format 
+		that the ResXResourceWriter will generate, however the reader can 
+		read any of the formats listed below.
+
+		mimetype: application/x-microsoft.net.object.binary.base64
+		value   : The object must be serialized with 
+			: System.Serialization.Formatters.Binary.BinaryFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.soap.base64
+		value   : The object must be serialized with 
+			: System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+			: and then encoded with base64 encoding.
+
+		mimetype: application/x-microsoft.net.object.bytearray.base64
+		value   : The object must be serialized into a byte array 
+			: using a System.ComponentModel.TypeConverter
+			: and then encoded with base64 encoding.
+	-->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>1.3</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.3500.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Photo" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="ButtonSend" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="ButtonSending" xml:space="preserve">
+    <value>Sending...</value>
+  </data>
+  <data name="Register_Title" xml:space="preserve">
+    <value>Consecutives</value>
+  </data>
+  <data name="Register_Description" xml:space="preserve">
+    <value>Current automatic numbering for this corporation. Values are controlled by the system.</value>
+  </data>
+  <data name="Register_WorkOrders" xml:space="preserve">
+    <value>Work orders</value>
+  </data>
+  <data name="Register_Invoices" xml:space="preserve">
+    <value>Invoices</value>
+  </data>
+  <data name="Register_AccountsReceivable" xml:space="preserve">
+    <value>Accounts receivable</value>
+  </data>
+  <data name="Register_ClientPayments" xml:space="preserve">
+    <value>Client payments</value>
+  </data>
+  <data name="Register_TechnicianPayments" xml:space="preserve">
+    <value>Technician payments</value>
+  </data>
+  <data name="ButtonSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ButtonLogout" xml:space="preserve">
+    <value>Confirm Logout</value>
+  </data>
+  <data name="ButtonLogin" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="ButtonConfirmEmail" xml:space="preserve">
+    <value>Confirm Email</value>
+  </data>
+  <data name="ButtonCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ButtonBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Context_Begin" xml:space="preserve">
+    <value>A Transaction is already Active</value>
+  </data>
+  <data name="Context_Commit" xml:space="preserve">
+    <value>No Active Transaction to Commit</value>
+  </data>
+  <data name="Context_RollBack" xml:space="preserve">
+    <value>No Active Transaction to Rollback</value>
+  </data>
+  <data name="ControlAccess" xml:space="preserve">
+    <value>Control Access</value>
+  </data>
+  <data name="Corporation" xml:space="preserve">
+    <value>Corporation</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="CreateUser" xml:space="preserve">
+    <value>Create User</value>
+  </data>
+  <data name="Db_Concurrency" xml:space="preserve">
+    <value>Data concurrency conflict</value>
+  </data>
+  <data name="Db_Duplicate" xml:space="preserve">
+    <value>Duplicate value in the database</value>
+  </data>
+  <data name="Db_Error" xml:space="preserve">
+    <value>General database error</value>
+  </data>
+  <data name="Db_Deadlock" xml:space="preserve">
+    <value>The database was busy processing another operation. Please try again</value>
+  </data>
+  <data name="Db_LoginFail" xml:space="preserve">
+    <value>Could not connect to the database</value>
+  </data>
+  <data name="Db_Reference" xml:space="preserve">
+    <value>Reference error, invalid foreign key</value>
+  </data>
+  <data name="EditUser" xml:space="preserve">
+    <value>Edit User</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="EmailConfirmation" xml:space="preserve">
+    <value>Email Confirmation</value>
+  </data>
+  <data name="EmailConfirmationMsg" xml:space="preserve">
+    <value>It's necessary to confirm your email in order to activate your account</value>
+  </data>
+  <data name="EmailConfirmed" xml:space="preserve">
+    <value>Email Confirmed</value>
+  </data>
+  <data name="EmailConfirmedMsg" xml:space="preserve">
+    <value>Your account has been successfully activated</value>
+  </data>
+  <data name="EmailSentMsg" xml:space="preserve">
+    <value>We've sent you instructions to reset your password. Please check your inbox</value>
+  </data>
+  <data name="EmailSentTitle" xml:space="preserve">
+    <value>Email Sent</value>
+  </data>
+  <data name="EmailSubject" xml:space="preserve">
+    <value>Recovery Password</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>End Date</value>
+  </data>
+  <data name="file_CheckMime" xml:space="preserve">
+    <value>The MIME type does not match the file extension. Expected:</value>
+  </data>
+  <data name="File_OnlyFiles" xml:space="preserve">
+    <value>Only Documents files ( .doc .docx .PDF)</value>
+  </data>
+  <data name="File_OnlyImage" xml:space="preserve">
+    <value>Only image files (.jpg, .jpeg, .png) are allowed</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>First Name</value>
+  </data>
+  <data name="FullName" xml:space="preserve">
+    <value>Full Name</value>
+  </data>
+  <data name="Generic_AccessDenied" xml:space="preserve">
+    <value>Sorry, you do not have access to the system</value>
+  </data>
+  <data name="Generic_AuthEmailFail" xml:space="preserve">
+    <value>Failed to retrieve authenticated user's email</value>
+  </data>
+  <data name="Generic_AuthIdFail" xml:space="preserve">
+    <value>Failed to retrieve user identifier</value>
+  </data>
+  <data name="Generic_AuthRequired" xml:space="preserve">
+    <value>You must be logged in to access this resource</value>
+  </data>
+  <data name="Generic_AuthRoleFail" xml:space="preserve">
+    <value>Failed to retrieve user role</value>
+  </data>
+  <data name="Generic_CorporationInactive" xml:space="preserve">
+    <value>The corporation you are trying to access is inactive, Please contact the system administrator</value>
+  </data>
+  <data name="Generic_EmailAlreadyUsed" xml:space="preserve">
+    <value>This email is already associated with another account</value>
+  </data>
+  <data name="Generic_Exception" xml:space="preserve">
+    <value>General exception with no specific cause</value>
+  </data>
+  <data name="Generic_Http_BadRequest" xml:space="preserve">
+    <value>Malformed or invalid request</value>
+  </data>
+  <data name="Generic_IdNotFound" xml:space="preserve">
+    <value>We couldn't find what you were looking for</value>
+  </data>
+  <data name="Generic_InvalidCredentials" xml:space="preserve">
+    <value>Invalid username or password</value>
+  </data>
+  <data name="Generic_InvalidId" xml:space="preserve">
+    <value>There seems to be an issue with the information provided</value>
+  </data>
+  <data name="Generic_InvalidModel" xml:space="preserve">
+    <value>There was a problem with the data submitted</value>
+  </data>
+  <data name="Generic_InvalidOperation" xml:space="preserve">
+    <value>The requested operation cannot be completed in the current state</value>
+  </data>
+  <data name="Generic_NullException" xml:space="preserve">
+    <value>Tried to access a null value</value>
+  </data>
+  <data name="Generic_PlanExpired" xml:space="preserve">
+    <value>Your plan has expired, please renew your account</value>
+  </data>
+  <data name="Generic_RecordDeletedNoImage" xml:space="preserve">
+    <value>The record was deleted, but the image was not removed</value>
+  </data>
+  <data name="Generic_RegisterNotFound" xml:space="preserve">
+    <value>Problems finding the specified record</value>
+  </data>
+  <data name="Generic_RequestCanceled" xml:space="preserve">
+    <value>The request was canceled before it could be completed</value>
+  </data>
+  <data name="Generic_Success" xml:space="preserve">
+    <value>Everything was completed successfully</value>
+  </data>
+  <data name="Generic_Timeout" xml:space="preserve">
+    <value>The operation took too long to respond. Please try again</value>
+  </data>
+  <data name="Generic_UnexpectedError" xml:space="preserve">
+    <value>An unexpected error occurred. Please try again later</value>
+  </data>
+  <data name="Generic_UserBlocked" xml:space="preserve">
+    <value>The account is temporarily blocked</value>
+  </data>
+  <data name="Generic_UserCreationFail" xml:space="preserve">
+    <value>Could not create the user. Please try again</value>
+  </data>
+  <data name="Generic_UserFail" xml:space="preserve">
+    <value>Failed to retrieve user data</value>
+  </data>
+  <data name="Generic_UserInactive" xml:space="preserve">
+    <value>The user is inactive. Please contact the system administrator</value>
+  </data>
+  <data name="Generic_UserNameAlreadyUsed" xml:space="preserve">
+    <value>User Already Used, trye again</value>
+  </data>
+  <data name="Generic_UserNoRoleAssigned" xml:space="preserve">
+    <value>This user is active but has no role assigned</value>
+  </data>
+  <data name="httpCode_BadGatewayMsg" xml:space="preserve">
+    <value>The Gateway received an invalid response</value>
+  </data>
+  <data name="httpCode_BadGatewayTitle" xml:space="preserve">
+    <value>Bad Gateway</value>
+  </data>
+  <data name="HttpCode_BadRequestMsg" xml:space="preserve">
+    <value>Something went wrong</value>
+  </data>
+  <data name="HttpCode_BadRequestTitle" xml:space="preserve">
+    <value>Bad Request</value>
+  </data>
+  <data name="HttpCode_ForbiddenMsg" xml:space="preserve">
+    <value>You don't have permission to access this resource</value>
+  </data>
+  <data name="HttpCode_ForbiddenTile" xml:space="preserve">
+    <value>Forbidden</value>
+  </data>
+  <data name="httpCode_GeteWayTimeMsg" xml:space="preserve">
+    <value>The Server took too long to respond</value>
+  </data>
+  <data name="httpCode_GeteWayTimeTitle" xml:space="preserve">
+    <value>Gateway Timeout</value>
+  </data>
+  <data name="HttpCode_LoginMsg" xml:space="preserve">
+    <value>User Name or Password invalid</value>
+  </data>
+  <data name="HttpCode_LoginTitle" xml:space="preserve">
+    <value>Login Error</value>
+  </data>
+  <data name="HttpCode_NotFoundMsg" xml:space="preserve">
+    <value>The requested resource could not be found</value>
+  </data>
+  <data name="HttpCode_NotFoundTitle" xml:space="preserve">
+    <value>Not Found</value>
+  </data>
+  <data name="HttpCode_ServerErrorMsg" xml:space="preserve">
+    <value>An unexpected error occurred on the Server</value>
+  </data>
+  <data name="HttpCode_ServerErrorTitle" xml:space="preserve">
+    <value>Server Error</value>
+  </data>
+  <data name="httpCode_ServiceMsg" xml:space="preserve">
+    <value>The Server is currently Unavailable</value>
+  </data>
+  <data name="httpCode_ServiceTitle" xml:space="preserve">
+    <value>Service Unavaible</value>
+  </data>
+  <data name="httpCode_TimeoutMsg" xml:space="preserve">
+    <value>The Request timed out</value>
+  </data>
+  <data name="httpCode_TimeoutTitle" xml:space="preserve">
+    <value>Timeout</value>
+  </data>
+  <data name="HttpCode_UnauthorizedDeniedMsg" xml:space="preserve">
+    <value>You are not Authorized to access this resource</value>
+  </data>
+  <data name="HttpCode_UnauthorizedDeniedTitle" xml:space="preserve">
+    <value>Access Denied</value>
+  </data>
+  <data name="HttpCode_UnauthorizedTokenMsg" xml:space="preserve">
+    <value>Your Session has expired.  Please Log In again.</value>
+  </data>
+  <data name="HttpCode_UnauthorizedTokenTitle" xml:space="preserve">
+    <value>Session Expired</value>
+  </data>
+  <data name="httpCode_UnprocessMsg" xml:space="preserve">
+    <value>The Server could not process the submitted data</value>
+  </data>
+  <data name="httpCode_UnprocessTitle" xml:space="preserve">
+    <value>Invalid Data</value>
+  </data>
+  <data name="msg_CreateSuccessMessage" xml:space="preserve">
+    <value>The Record was successfully registered</value>
+  </data>
+  <data name="msg_CreateSuccessTitle" xml:space="preserve">
+    <value>Registered</value>
+  </data>
+  <data name="msg_DeleteConfirmationText" xml:space="preserve">
+    <value>Are you sure you want to delete this record?</value>
+  </data>
+  <data name="msg_DeleteConfirmationTitle" xml:space="preserve">
+    <value>Delete Confirmation</value>
+  </data>
+  <data name="msg_DeleteConfirmButton" xml:space="preserve">
+    <value>Yes, delete it</value>
+  </data>
+  <data name="msg_DeleteMessage" xml:space="preserve">
+    <value>The record was successfully removed</value>
+  </data>
+  <data name="msg_DeleteTitle" xml:space="preserve">
+    <value>Deleted</value>
+  </data>
+  <data name="msg_LoginSuccessTitle" xml:space="preserve">
+    <value>Welcome</value>
+  </data>
+  <data name="msg_LogoutConfirmationText" xml:space="preserve">
+    <value>You will need to log in again to continue.</value>
+  </data>
+  <data name="msg_LogoutConfirmationTitle" xml:space="preserve">
+    <value>Are you sure you want to log out?</value>
+  </data>
+  <data name="msg_LogoutConfirmButton" xml:space="preserve">
+    <value>Log Out</value>
+  </data>
+  <data name="msg_UpdateSuccessMessage" xml:space="preserve">
+    <value>The record was successfully updated</value>
+  </data>
+  <data name="msg_UpdateSuccessTitle" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="msg_ValidationWarningMessage" xml:space="preserve">
+    <value>Please complete all required fields before continuing.</value>
+  </data>
+  <data name="msg_ValidationWarningTitle" xml:space="preserve">
+    <value>Incomplete Form</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="PasswordChangeMsg" xml:space="preserve">
+    <value>Enter your Email, User Name and new password to reset your account</value>
+  </data>
+  <data name="PasswordChangeTitle" xml:space="preserve">
+    <value>Change Password</value>
+  </data>
+  <data name="PasswordConfirm" xml:space="preserve">
+    <value>Confirm Password</value>
+  </data>
+  <data name="PasswordCurrent" xml:space="preserve">
+    <value>Current Password</value>
+  </data>
+  <data name="PasswordNew" xml:space="preserve">
+    <value>New Password</value>
+  </data>
+  <data name="PasswordRecovery" xml:space="preserve">
+    <value>Recovery Password</value>
+  </data>
+  <data name="PasswordUpdateMsg" xml:space="preserve">
+    <value>Your Password has been changed successfully</value>
+  </data>
+  <data name="PasswordUpdateTitle" xml:space="preserve">
+    <value>Password Update</value>
+  </data>
+  <data name="Validation_InvalidEmail" xml:space="preserve">
+    <value>{0} is not a valid email address</value>
+  </data>
+  <data name="Validation_MaxLength" xml:space="preserve">
+    <value>Cannot be longer than {1} characteres</value>
+  </data>
+  <data name="Validation_MinLength" xml:space="preserve">
+    <value>Must be at least {1} characters long</value>
+  </data>
+  <data name="Validation_PasswordMismatch" xml:space="preserve">
+    <value>Passwords do not match</value>
+  </data>
+  <data name="Validation_Range" xml:space="preserve">
+    <value>You must select a valid {0}</value>
+  </data>
+  <data name="Validation_Required" xml:space="preserve">
+    <value>The Field is required</value>
+  </data>
+  <data name="Validation_StringLength" xml:space="preserve">
+    <value>Between {2} and {1}characters long</value>
+  </data>
+  <data name="Validation_UserNameFormat" xml:space="preserve">
+    <value>The username can only contain letters and numbers</value>
+  </data>
+  <data name="Validation_BetweenLength" xml:space="preserve">
+    <value>Between {2} and {1} characters long</value>
+  </data>
+  <data name="Validation_Combo" xml:space="preserve">
+    <value>No item selected</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>Last Name</value>
+  </data>
+  <data name="Origin" xml:space="preserve">
+    <value>Origin</value>
+  </data>
+  <data name="RoleUser" xml:space="preserve">
+    <value>Role User</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="Document" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Logo" xml:space="preserve">
+    <value>Logo</value>
+  </data>
+  <data name="DateStart" xml:space="preserve">
+    <value>Date Start</value>
+  </data>
+  <data name="DateEnd" xml:space="preserve">
+    <value>Date End</value>
+  </data>
+  <data name="States" xml:space="preserve">
+    <value>States</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="UserName" xml:space="preserve">
+    <value>UserName</value>
+  </data>
+  <data name="JobPosition" xml:space="preserve">
+    <value>Job Position</value>
+  </data>
+  <data name="UserType" xml:space="preserve">
+    <value>UserType</value>
+  </data>
+  <data name="Cities" xml:space="preserve">
+    <value>Cities</value>
+  </data>
+  <data name="Select_Country" xml:space="preserve">
+    <value>[Select Country]</value>
+  </data>
+  <data name="Product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Current_Password" xml:space="preserve">
+    <value>Current Password</value>
+  </data>
+  <data name="Fax_Number" xml:space="preserve">
+    <value>Fax Number</value>
+  </data>
+  <data name="Plan" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="Errors_InvalidFileExtension" xml:space="preserve">
+    <value>Errors Invalid File Extension</value>
+  </data>
+  <data name="Errors_InvalidMimeType" xml:space="preserve">
+    <value>Errors_InvalidMimeType</value>
+  </data>
+  <data name="Password_Recovery" xml:space="preserve">
+    <value>Password Recovery</value>
+  </data>
+  <data name="Select_Plan" xml:space="preserve">
+    <value>[Select Plan]</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="Months" xml:space="preserve">
+    <value>Months</value>
+  </data>
+  <data name="Max_Clients" xml:space="preserve">
+    <value>Max Clients</value>
+  </data>
+  <data name="Transaction_AlreadyActive" xml:space="preserve">
+    <value>Transaction Already Active</value>
+  </data>
+  <data name="Transaction_NoActiveToCommit" xml:space="preserve">
+    <value>Transaction No Active To Commit</value>
+  </data>
+  <data name="Transaction_NoActiveToRollback" xml:space="preserve">
+    <value>Transaction No Active To Rollback</value>
+  </data>
+  <data name="Select_Role" xml:space="preserve">
+    <value>[Select Role]</value>
+  </data>
+  <data name="UserTypeDTO_Administrator" xml:space="preserve"><value>Administrator</value></data>
+  <data name="UserTypeDTO_Auxiliar" xml:space="preserve"><value>Assistant</value></data>
+  <data name="UserTypeDTO_Cachier" xml:space="preserve"><value>Cashier</value></data>
+  <data name="UserTypeDTO_Collector" xml:space="preserve"><value>Collector</value></data>
+  <data name="Validation_InvalidFormat" xml:space="preserve">
+    <value>Invalid Format</value>
+  </data>
+  <data name="LogoutTitle" xml:space="preserve">
+    <value>Logout System</value>
+  </data>
+  <data name="LogoutMsg" xml:space="preserve">
+    <value>Do you want logout?</value>
+  </data>
+  <data name="Button_Camara" xml:space="preserve">
+    <value>Camara</value>
+  </data>
+  <data name="Button_Capture" xml:space="preserve">
+    <value>Capture</value>
+  </data>
+  <data name="Button_Disk" xml:space="preserve">
+    <value>Disk</value>
+  </data>
+  <data name="ButtonDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="ButtonDetails" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="ButtonEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="ButtonRoles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="SoftPlan" xml:space="preserve">
+    <value>Software Plan</value>
+  </data>
+  <data name="UserRole" xml:space="preserve">
+    <value>User Role</value>
+  </data>
+  <data name="NewRole" xml:space="preserve">
+    <value>New Role</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Job" xml:space="preserve">
+    <value>Job</value>
+  </data>
+  <data name="NroDocuement" xml:space="preserve">
+    <value>Nro Docuement</value>
+  </data>
+  <data name="Edit_SoftPlan" xml:space="preserve">
+    <value>Edit SoftPlan</value>
+  </data>
+  <data name="Create_SofPlan" xml:space="preserve">
+    <value>Create SoftPlan</value>
+  </data>
+  <data name="Create_Manager" xml:space="preserve">
+    <value>Create Manager</value>
+  </data>
+  <data name="Edit_Manager" xml:space="preserve">
+    <value>Edit Manager</value>
+  </data>
+  <data name="Edit_Corporation" xml:space="preserve">
+    <value>Edit Corporation</value>
+  </data>
+  <data name="Create_Corportation" xml:space="preserve">
+    <value>Create Corporation</value>
+  </data>
+  <data name="Edit_Usuario" xml:space="preserve">
+    <value>Edit Users</value>
+  </data>
+  <data name="Create_Usuario" xml:space="preserve">
+    <value>Create Users</value>
+  </data>
+  <data name="UserSetting" xml:space="preserve">
+    <value>User Setting</value>
+  </data>
+  <data name="Manager" xml:space="preserve">
+    <value>Manager</value>
+  </data>
+  <data name="StartDate" xml:space="preserve">
+    <value>Start Date</value>
+  </data>
+  <data name="Generic_UserNameCanNotChangeIt" xml:space="preserve">
+    <value>The UserName cannot be changed</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Mark" xml:space="preserve">
+    <value>Mark</value>
+  </data>
+  <data name="MarkModels" xml:space="preserve">
+    <value>Models</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Plans" xml:space="preserve">
+    <value>Plans</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Cost_Price" xml:space="preserve">
+    <value>Cost Price</value>
+  </data>
+  <data name="Tax" xml:space="preserve">
+    <value>Tax</value>
+  </data>
+  <data name="Serials" xml:space="preserve">
+    <value>Serials</value>
+  </data>
+  <data name="Products" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="Service" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="Rate" xml:space="preserve">
+    <value>Rate</value>
+  </data>
+  <data name="Zone" xml:space="preserve">
+    <value>Zone</value>
+  </data>
+  <data name="DocumentType" xml:space="preserve">
+    <value>Document Type</value>
+  </data>
+  <data name="Edit_Mark" xml:space="preserve">
+    <value>Edit Mark</value>
+  </data>
+  <data name="Create_Mark" xml:space="preserve">
+    <value>Create Mark</value>
+  </data>
+  <data name="Edit_Plan" xml:space="preserve">
+    <value>Edit Plan</value>
+  </data>
+  <data name="Create_Plan" xml:space="preserve">
+    <value>Create Plan</value>
+  </data>
+  <data name="Edit_Category" xml:space="preserve">
+    <value>Edit Category</value>
+  </data>
+  <data name="Create_Category" xml:space="preserve">
+    <value>Create Category</value>
+  </data>
+  <data name="Edit_Product" xml:space="preserve">
+    <value>Edit Product</value>
+  </data>
+  <data name="Create_Product" xml:space="preserve">
+    <value>Create Product</value>
+  </data>
+  <data name="Edit_Register" xml:space="preserve">
+    <value>Edit Register</value>
+  </data>
+  <data name="Create_Register" xml:space="preserve">
+    <value>Create Register</value>
+  </data>
+  <data name="Edit_Service" xml:space="preserve">
+    <value>Edit Service</value>
+  </data>
+  <data name="Create_Service" xml:space="preserve">
+    <value>Create Service</value>
+  </data>
+  <data name="Edit_Tax" xml:space="preserve">
+    <value>Edit Tax</value>
+  </data>
+  <data name="Create_Tax" xml:space="preserve">
+    <value>Create Tax</value>
+  </data>
+  <data name="Edit_Zone" xml:space="preserve">
+    <value>Edit Zone</value>
+  </data>
+  <data name="Create_Zone" xml:space="preserve">
+    <value>Create Zone</value>
+  </data>
+  <data name="Edit_DocumentType" xml:space="preserve">
+    <value>Edit Document Type</value>
+  </data>
+  <data name="Create_DocumentType" xml:space="preserve">
+    <value>Create Document Type</value>
+  </data>
+  <data name="Edit_Models" xml:space="preserve">
+    <value>Edit Models</value>
+  </data>
+  <data name="Create_Model" xml:space="preserve">
+    <value>Create Model</value>
+  </data>
+  <data name="CargueNro" xml:space="preserve">
+    <value>CargueNro</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Invoice" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Comment" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="Cargue" xml:space="preserve">
+    <value>Cargue</value>
+  </data>
+  <data name="Storage" xml:space="preserve">
+    <value>Storage</value>
+  </data>
+  <data name="PurchaseDate" xml:space="preserve">
+    <value>Purchase Date</value>
+  </data>
+  <data name="PurchaseNumber" xml:space="preserve">
+    <value>Purchase Number</value>
+  </data>
+  <data name="Supplier" xml:space="preserve">
+    <value>Supplier</value>
+  </data>
+  <data name="InvoiceDate" xml:space="preserve">
+    <value>Invoice Date</value>
+  </data>
+  <data name="InvoiceNumber" xml:space="preserve">
+    <value>Invoice Number</value>
+  </data>
+  <data name="Subtotal" xml:space="preserve">
+    <value>Sub total</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Purchase" xml:space="preserve">
+    <value>Purchase</value>
+  </data>
+  <data name="UnitCost" xml:space="preserve">
+    <value>Unit Cost</value>
+  </data>
+  <data name="Contact" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="SupplierName" xml:space="preserve">
+    <value>Supplier</value>
+  </data>
+  <data name="TransferDate" xml:space="preserve">
+    <value>Transfer Date</value>
+  </data>
+  <data name="TransferNumber" xml:space="preserve">
+    <value>Transfer N</value>
+  </data>
+  <data name="FromStorage" xml:space="preserve">
+    <value>From Storage</value>
+  </data>
+  <data name="ToStorage" xml:space="preserve">
+    <value>To Storage</value>
+  </data>
+  <data name="Transfer" xml:space="preserve">
+    <value>Transfer</value>
+  </data>
+  <data name="MAC" xml:space="preserve">
+    <value>MAC</value>
+  </data>
+  <data name="Detail" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Assigned" xml:space="preserve">
+    <value>Assigned</value>
+  </data>
+  <data name="Excluded" xml:space="preserve">
+    <value>Excluded</value>
+  </data>
+  <data name="IPAddress" xml:space="preserve">
+    <value>IP Address</value>
+  </data>
+  <data name="Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="Latitude" xml:space="preserve">
+    <value>Latitude</value>
+  </data>
+  <data name="Longitude" xml:space="preserve">
+    <value>Longitude</value>
+  </data>
+  <data name="FrequencyType" xml:space="preserve">
+    <value>Frequency Type</value>
+  </data>
+  <data name="Frequency" xml:space="preserve">
+    <value>Frequency</value>
+  </data>
+  <data name="Channel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="Security" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="SecurityPhrase" xml:space="preserve">
+    <value>Security Phrase</value>
+  </data>
+  <data name="Server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="IpNetwork" xml:space="preserve">
+    <value>Ip Network</value>
+  </data>
+  <data name="WanName" xml:space="preserve">
+    <value>Wan Name</value>
+  </data>
+  <data name="ApiPort" xml:space="preserve">
+    <value>Api Port</value>
+  </data>
+  <data name="SecurityType" xml:space="preserve">
+    <value>Security Type</value>
+  </data>
+  <data name="OperationType" xml:space="preserve">
+    <value>Operation Type</value>
+  </data>
+  <data name="HotSpotType" xml:space="preserve">
+    <value>HotSpot Type</value>
+  </data>
+  <data name="Frequencies" xml:space="preserve">
+    <value>Frequencies</value>
+  </data>
+  <data name="WirelessChannel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="ChainType" xml:space="preserve">
+    <value>Chain Type</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Created" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="Client" xml:space="preserve">
+    <value>Client</value>
+  </data>
+  <data name="UseHotSpotControl" xml:space="preserve">
+    <value>Use HotSpot Control</value>
+  </data>
+  <data name="CompanyAntenna" xml:space="preserve">
+    <value>Company Antenna</value>
+  </data>
+  <data name="Contractor" xml:space="preserve">
+    <value>Contractor</value>
+  </data>
+  <data name="ContractNumber" xml:space="preserve">
+    <value>Contract Number</value>
+  </data>
+  <data name="SavePayment" xml:space="preserve">
+    <value>Save Payment</value>
+  </data>
+  <data name="ServiceCategory" xml:space="preserve">
+    <value>Service Category</value>
+  </data>
+  <data name="ClientService" xml:space="preserve">
+    <value>Client Service</value>
+  </data>
+  <data name="Contract" xml:space="preserve">
+    <value>Contract</value>
+  </data>
+  <data name="ClientIp" xml:space="preserve">
+    <value>Client Ip</value>
+  </data>
+  <data name="ClientAP" xml:space="preserve">
+    <value>Client AP</value>
+  </data>
+  <data name="ClientPlan" xml:space="preserve">
+    <value>Client Plan</value>
+  </data>
+  <data name="Operation" xml:space="preserve">
+    <value>Operation</value>
+  </data>
+  <data name="NodeSSID" xml:space="preserve">
+    <value>SSID Name</value>
+  </data>
+  <data name="Generic_Error_Ip_Update" xml:space="preserve">
+    <value>Error to Update the IP Address</value>
+  </data>
+  <data name="Generic_Error_Ip_Add" xml:space="preserve">
+    <value>Error to Add IP Address</value>
+  </data>
+  <data name="Generic_Error_Ip_Delete" xml:space="preserve">
+    <value>Error to Delete IP Address</value>
+  </data>
+  <data name="ContractorPay" xml:space="preserve">
+    <value>Contractor Pay</value>
+  </data>
+  <data name="Contracts" xml:space="preserve">
+    <value>Contracts</value>
+  </data>
+  <data name="Create_Mac" xml:space="preserve">
+    <value>Create Mac</value>
+  </data>
+  <data name="Create_Items" xml:space="preserve">
+    <value>Create Item</value>
+  </data>
+  <data name="Create_Hotspot" xml:space="preserve">
+    <value>Create HotSpot</value>
+  </data>
+  <data name="Create_FrecuencyType" xml:space="preserve">
+    <value>Create_FrecuencyType</value>
+  </data>
+  <data name="Create_Frecuency" xml:space="preserve">
+    <value>Create Frecuency</value>
+  </data>
+  <data name="Create_Charge" xml:space="preserve">
+    <value>Cheate Charge</value>
+  </data>
+  <data name="Create_Channel" xml:space="preserve">
+    <value>Create Channel</value>
+  </data>
+  <data name="Create_ChainType" xml:space="preserve">
+    <value>Create ChainType</value>
+  </data>
+  <data name="Create_Transfer" xml:space="preserve">
+    <value>Create Transfer</value>
+  </data>
+  <data name="Create_Supplier" xml:space="preserve">
+    <value>Create Supplier</value>
+  </data>
+  <data name="Create_Storage" xml:space="preserve">
+    <value>Create Storage</value>
+  </data>
+  <data name="Create_Serial" xml:space="preserve">
+    <value>Create Serial</value>
+  </data>
+  <data name="Create_Security" xml:space="preserve">
+    <value>Create Security</value>
+  </data>
+  <data name="Create_Purchase" xml:space="preserve">
+    <value>Create Purchase</value>
+  </data>
+  <data name="Create_Operation" xml:space="preserve">
+    <value>Create Operation</value>
+  </data>
+  <data name="Edit_Transfer" xml:space="preserve">
+    <value>Edit Transfer</value>
+  </data>
+  <data name="Edit_Supplier" xml:space="preserve">
+    <value>Edit Supplier</value>
+  </data>
+  <data name="Edit_Storage" xml:space="preserve">
+    <value>Edit Storage</value>
+  </data>
+  <data name="Edit_Serial" xml:space="preserve">
+    <value>Edit Serial</value>
+  </data>
+  <data name="Edit_Security" xml:space="preserve">
+    <value>Edit Security</value>
+  </data>
+  <data name="Edit_Purchase" xml:space="preserve">
+    <value>Edit Purchase</value>
+  </data>
+  <data name="Edit_Operation" xml:space="preserve">
+    <value>Edit Operation</value>
+  </data>
+  <data name="Edit_Mac" xml:space="preserve">
+    <value>Edit Mac</value>
+  </data>
+  <data name="Edit_Items" xml:space="preserve">
+    <value>Edit Items</value>
+  </data>
+  <data name="Edit_Hotspot" xml:space="preserve">
+    <value>Edit Hotspot</value>
+  </data>
+  <data name="Edit_Frecuency" xml:space="preserve">
+    <value>Edit Frecuency</value>
+  </data>
+  <data name="Edit_Charge" xml:space="preserve">
+    <value>Edit Charge</value>
+  </data>
+  <data name="Edit_Channel" xml:space="preserve">
+    <value>Edit Channel</value>
+  </data>
+  <data name="Edit_ChainType" xml:space="preserve">
+    <value>Edit ChainType</value>
+  </data>
+  <data name="Edit_FrecuencyType" xml:space="preserve">
+    <value>Edit Frecuency Type</value>
+  </data>
+  <data name="Frecuencies" xml:space="preserve">
+    <value>Frecuencies</value>
+  </data>
+  <data name="Frecuency" xml:space="preserve">
+    <value>Frecuency</value>
+  </data>
+  <data name="FrecuencyType" xml:space="preserve">
+    <value>Frecuency Type</value>
+  </data>
+  <data name="FromProductStorage" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="InvoiceNote" xml:space="preserve">
+    <value>Invoice Note</value>
+  </data>
+  <data name="ItSupport" xml:space="preserve">
+    <value>Supports</value>
+  </data>
+  <data name="Models" xml:space="preserve">
+    <value>Models</value>
+  </data>
+  <data name="Select_B_Corporation" xml:space="preserve">
+    <value>[Select Corporation]</value>
+  </data>
+  <data name="Select_B_Country" xml:space="preserve">
+    <value>[Select Country]</value>
+  </data>
+  <data name="Select_B_Document" xml:space="preserve">
+    <value>[Select Document]</value>
+  </data>
+  <data name="Select_B_Down" xml:space="preserve">
+    <value>[-- Down --]</value>
+  </data>
+  <data name="Select_B_Frecuency" xml:space="preserve">
+    <value>[Select Frecuency]</value>
+  </data>
+  <data name="Select_B_FrecuencyType" xml:space="preserve">
+    <value>[Select Frecuency Type]</value>
+  </data>
+  <data name="Select_B_HotSpot" xml:space="preserve">
+    <value>[Select HotSpot]</value>
+  </data>
+  <data name="Select_B_Plan" xml:space="preserve">
+    <value>[Select Plan]</value>
+  </data>
+  <data name="Select_B_Operation" xml:space="preserve">
+    <value>[select Operation]</value>
+  </data>
+  <data name="Select_B_Role" xml:space="preserve">
+    <value>[Select Role]</value>
+  </data>
+  <data name="Select_B_Secutiry" xml:space="preserve">
+    <value>[Select Secutirty]</value>
+  </data>
+  <data name="Select_B_Up" xml:space="preserve">
+    <value>[-- Up --]</value>
+  </data>
+  <data name="Select_F_Role" xml:space="preserve">
+    <value>Select Role</value>
+  </data>
+  <data name="Select_F_Plan" xml:space="preserve">
+    <value>Select Plan</value>
+  </data>
+  <data name="Select_F_Corporation" xml:space="preserve">
+    <value>Select Corporation</value>
+  </data>
+  <data name="StockLoad" xml:space="preserve">
+    <value>Stock Load</value>
+  </data>
+  <data name="Stock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="TasaRehuso" xml:space="preserve">
+    <value>Reuse Rate</value>
+  </data>
+  <data name="ToProductStorage" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="WithSerials" xml:space="preserve">
+    <value>With Serials</value>
+  </data>
+  <data name="TypeDocument" xml:space="preserve">
+    <value>Type Document</value>
+  </data>
+  <data name="MarkEquipment" xml:space="preserve">
+    <value>Mark</value>
+  </data>
+  <data name="PlanCategory" xml:space="preserve">
+    <value>Plan Category</value>
+  </data>
+  <data name="ProductCategory" xml:space="preserve">
+    <value>Product Category</value>
+  </data>
+  <data name="Cost" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="ServerIp" xml:space="preserve">
+    <value>Server Ip</value>
+  </data>
+  <data name="DownUp" xml:space="preserve">
+    <value>Speed</value>
+  </data>
+  <data name="MikrotikId" xml:space="preserve">
+    <value>Mikrotik Id</value>
+  </data>
+  <data name="Hotspot" xml:space="preserve">
+    <value>Hotspot</value>
+  </data>
+  <data name="CashOut" xml:space="preserve">
+    <value>CashOut</value>
+  </data>
+  <data name="Prepayment" xml:space="preserve">
+    <value>Prepayment</value>
+  </data>
+  <data name="Exempt" xml:space="preserve">
+    <value>Exempt</value>
+  </data>
+  <data name="Provider" xml:space="preserve">
+    <value>Provider</value>
+  </data>
+  <data name="Button_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="msg_SuccessTitle" xml:space="preserve">
+    <value>Success</value>
+  </data>
+  <data name="msg_SuccessMessage" xml:space="preserve">
+    <value>The record was saved successfully</value>
+  </data>
+  <data name="Edit_Ip" xml:space="preserve">
+    <value>Edit IP</value>
+  </data>
+  <data name="Create_Ip" xml:space="preserve">
+    <value>Create IP</value>
+  </data>
+  <data name="Clave" xml:space="preserve">
+    <value>Pass</value>
+  </data>
+  <data name="Edit_Node" xml:space="preserve">
+    <value>Edit Node</value>
+  </data>
+  <data name="Create_Node" xml:space="preserve">
+    <value>Create Node</value>
+  </data>
+  <data name="Select_Chaint" xml:space="preserve">
+    <value>[Select Chain]</value>
+  </data>
+  <data name="Select_Channel" xml:space="preserve">
+    <value>[Select Channel]</value>
+  </data>
+  <data name="Select_Mark" xml:space="preserve">
+    <value>[Select Mark]</value>
+  </data>
+  <data name="Select_IP" xml:space="preserve">
+    <value>[Select IP]</value>
+  </data>
+  <data name="Select_MAC" xml:space="preserve">
+    <value>[Select MAC]</value>
+  </data>
+  <data name="Select_Server" xml:space="preserve">
+    <value>[Select Server]</value>
+  </data>
+  <data name="Select_Node" xml:space="preserve">
+    <value>[Select Node]</value>
+  </data>
+  <data name="Select_PlanCategory" xml:space="preserve">
+    <value>[Select Plan Category]</value>
+  </data>
+  <data name="Select_Zone" xml:space="preserve">
+    <value>[Select Zone]</value>
+  </data>
+  <data name="Edit_Server" xml:space="preserve">
+    <value>Edit Server</value>
+  </data>
+  <data name="Create_Server" xml:space="preserve">
+    <value>Create Server</value>
+  </data>
+  <data name="Ping_System" xml:space="preserve">
+    <value>Ping System</value>
+  </data>
+  <data name="Server_Not_Found" xml:space="preserve">
+    <value>Server Not Founf</value>
+  </data>
+  <data name="Mikrotik_Connection_Error" xml:space="preserve">
+    <value>Mikrotik Connection Error</value>
+  </data>
+  <data name="Connetion_Mikrotik" xml:space="preserve">
+    <value>Connection Mikrotik</value>
+  </data>
+  <data name="Taxes" xml:space="preserve">
+    <value>Taxes</value>
+  </data>
+  <data name="Edit_Client" xml:space="preserve">
+    <value>Edit Client</value>
+  </data>
+  <data name="Create_Client" xml:space="preserve">
+    <value>Create Client</value>
+  </data>
+  <data name="Control_Client" xml:space="preserve">
+    <value>Control Client</value>
+  </data>
+  <data name="Create_Account" xml:space="preserve">
+    <value>Create Account</value>
+  </data>
+  <data name="Generic_AuthUserNameFail" xml:space="preserve">
+    <value>Failed to retrieve the username</value>
+  </data>
+  <data name="Control_Contractor" xml:space="preserve">
+    <value>Control Contractos</value>
+  </data>
+  <data name="PlatForm_Setup" xml:space="preserve">
+    <value>Platform Setup</value>
+  </data>
+  <data name="Menu_Setup" xml:space="preserve">
+    <value>Setup</value>
+  </data>
+  <data name="Menu_Inventory" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="Menu_Network" xml:space="preserve">
+    <value>Network</value>
+  </data>
+  <data name="Menu_Operation" xml:space="preserve">
+    <value>Operations</value>
+  </data>
+  <data name="ContractState_Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="ContractState_PendingApproval" xml:space="preserve">
+    <value>Pending approval</value>
+  </data>
+  <data name="ContractState_Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="ContractState_Exempt" xml:space="preserve">
+    <value>Exempt</value>
+  </data>
+  <data name="ContractState_Suspended" xml:space="preserve">
+    <value>Suspended</value>
+  </data>
+  <data name="ContractState_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="ContractState_Terminated" xml:space="preserve">
+    <value>Terminated</value>
+  </data>
+  <data name="Select_Contractor" xml:space="preserve">
+    <value>[Select Contractor]</value>
+  </data>
+  <data name="Select_Client" xml:space="preserve">
+    <value>[Select Client]</value>
+  </data>
+  <data name="Equipment_Compnay" xml:space="preserve">
+    <value>Equipment Company</value>
+  </data>
+  <data name="Invoice_Client" xml:space="preserve">
+    <value>Invoice Client</value>
+  </data>
+  <data name="Edit_ContractClient" xml:space="preserve">
+    <value>Edit Contract Client</value>
+  </data>
+  <data name="Create_ContractClient" xml:space="preserve">
+    <value>Create Contract Client</value>
+  </data>
+  <data name="Select_Technician" xml:space="preserve">
+    <value>[Select Technitian]</value>
+  </data>
+  <data name="Edit_Technitian" xml:space="preserve">
+    <value>Edit Technian</value>
+  </data>
+  <data name="Create_Technitian" xml:space="preserve">
+    <value>Create Technitian</value>
+  </data>
+  <data name="Control_Contracts" xml:space="preserve">
+    <value>Control Contracts</value>
+  </data>
+  <data name="Edit_Contractor" xml:space="preserve">
+    <value>Edit Contractor</value>
+  </data>
+  <data name="Create_Contractor" xml:space="preserve">
+    <value>Create Contractor</value>
+  </data>
+  <data name="Phone2" xml:space="preserve">
+    <value>Phone 2</value>
+  </data>
+  <data name="Picture_ID" xml:space="preserve">
+    <value>Picture ID</value>
+  </data>
+  <data name="Edit_IDPics" xml:space="preserve">
+    <value>Edit ID Pic</value>
+  </data>
+  <data name="Create_IDPics" xml:space="preserve">
+    <value>Create ID Pic</value>
+  </data>
+  <data name="Control_Technitian" xml:space="preserve">
+    <value>Control Technictian</value>
+  </data>
+  <data name="Equipment" xml:space="preserve">
+    <value>Equipment</value>
+  </data>
+  <data name="Select_Status" xml:space="preserve">
+    <value>[Select Status]</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Create_Schedule" xml:space="preserve">
+    <value>Create Schedule</value>
+  </data>
+  <data name="Edit_Schedule" xml:space="preserve">
+    <value>Edit Schedule</value>
+  </data>
+  <data name="Select_Usuario" xml:space="preserve">
+    <value>[Select Usuario]</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="AssignTo" xml:space="preserve">
+    <value>Assign To</value>
+  </data>
+  <data name="GoTo" xml:space="preserve">
+    <value>Go To...</value>
+  </data>
+  <data name="Node" xml:space="preserve">
+    <value>Nodes</value>
+  </data>
+  <data name="PurchaseStatus_Pendiente" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="PurchaseStatus_Completado" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="ScheduleStatus_Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="ScheduleStatus_InProgress" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="ScheduleStatus_OnHold" xml:space="preserve">
+    <value>On hold</value>
+  </data>
+  <data name="ScheduleStatus_Rescheduled" xml:space="preserve">
+    <value>Rescheduled</value>
+  </data>
+  <data name="ScheduleStatus_Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="ScheduleStatus_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Select_Month" xml:space="preserve">
+    <value>[Select Month]</value>
+  </data>
+  <data name="MonthType_January" xml:space="preserve">
+    <value>January</value>
+  </data>
+  <data name="MonthType_February" xml:space="preserve">
+    <value>February</value>
+  </data>
+  <data name="MonthType_March" xml:space="preserve">
+    <value>March</value>
+  </data>
+  <data name="MonthType_April" xml:space="preserve">
+    <value>April</value>
+  </data>
+  <data name="MonthType_May" xml:space="preserve">
+    <value>May</value>
+  </data>
+  <data name="MonthType_June" xml:space="preserve">
+    <value>June</value>
+  </data>
+  <data name="MonthType_July" xml:space="preserve">
+    <value>July</value>
+  </data>
+  <data name="MonthType_August" xml:space="preserve">
+    <value>August</value>
+  </data>
+  <data name="MonthType_September" xml:space="preserve">
+    <value>September</value>
+  </data>
+  <data name="MonthType_October" xml:space="preserve">
+    <value>October</value>
+  </data>
+  <data name="MonthType_November" xml:space="preserve">
+    <value>November</value>
+  </data>
+  <data name="MonthType_December" xml:space="preserve">
+    <value>December</value>
+  </data>
+  <data name="Generic_CorporationEmailProviderRequired" xml:space="preserve">
+    <value>Before creating users, configure a valid and active default email provider for the corporation.</value>
+  </data>
+  <data name="Patient" xml:space="preserve">
+    <value>Patient</value>
+  </data>
+  <data name="Create_Patient" xml:space="preserve">
+    <value>Create Patient</value>
+  </data>
+  <data name="Edit_Patient" xml:space="preserve">
+    <value>Edit Patient</value>
+  </data>
+  <data name="Control_Patient" xml:space="preserve">
+    <value>Patient Control</value>
+  </data>
+  <data name="Select_Patient" xml:space="preserve">
+    <value>[Select Patient]</value>
+  </data>
+  <data name="EmailProviderTest_Subject" xml:space="preserve">
+    <value>Email Provider Test</value>
+  </data>
+  <data name="EmailProviderTest_Title" xml:space="preserve">
+    <value>Email Provider Test</value>
+  </data>
+  <data name="EmailProviderTest_Provider" xml:space="preserve">
+    <value>Email provider</value>
+  </data>
+  <data name="EmailProviderTest_SuccessMessage" xml:space="preserve">
+    <value>If you received this email, the email provider is configured correctly.</value>
+  </data>
+  <data name="EmailProviderTest_Result" xml:space="preserve">
+    <value>Configuration verified successfully</value>
+  </data>
+  <data name="EmailProviderTest_Footer" xml:space="preserve">
+    <value>This is an automated email sent to verify the email provider configuration.</value>
+  </data>
+  <data name="AccountActivation_Subject" xml:space="preserve"><value>Activate your account</value></data>
+  <data name="AccountActivation_Title" xml:space="preserve"><value>Welcome! Activate your account</value></data>
+  <data name="AccountActivation_Hello" xml:space="preserve"><value>Hello</value></data>
+  <data name="AccountActivation_Welcome" xml:space="preserve"><value>Your account has been created successfully. Complete the activation to access the system.</value></data>
+  <data name="AccountActivation_TemporaryPassword" xml:space="preserve"><value>Temporary password</value></data>
+  <data name="AccountActivation_Instruction" xml:space="preserve"><value>Use the button below to confirm your email and activate your account.</value></data>
+  <data name="AccountActivation_Button" xml:space="preserve"><value>Confirm email</value></data>
+  <data name="AccountActivation_SecurityNotice" xml:space="preserve"><value>For your security, change the temporary password after signing in. If you did not expect this account, ignore this email.</value></data>
+  <data name="AccountActivation_Footer" xml:space="preserve"><value>This is an automated account activation email. Please do not reply.</value></data>
+  <data name="PasswordRecovery_Subject" xml:space="preserve"><value>Reset your password</value></data>
+  <data name="PasswordRecovery_Eyebrow" xml:space="preserve"><value>Account security</value></data>
+  <data name="PasswordRecovery_Title" xml:space="preserve"><value>Password recovery</value></data>
+  <data name="PasswordRecovery_Hello" xml:space="preserve"><value>Hello</value></data>
+  <data name="PasswordRecovery_Introduction" xml:space="preserve"><value>We received a request to reset the password for your account.</value></data>
+  <data name="PasswordRecovery_Instruction" xml:space="preserve"><value>Use the button below to create a new password and regain access.</value></data>
+  <data name="PasswordRecovery_Button" xml:space="preserve"><value>Reset password</value></data>
+  <data name="PasswordRecovery_SecurityNotice" xml:space="preserve"><value>If you did not request a password reset, ignore this email. Your current password will remain unchanged.</value></data>
+  <data name="PasswordRecovery_Footer" xml:space="preserve"><value>This is an automated password recovery email. Please do not reply.</value></data>
+  <data name="TecPaymentConfig_Title" xml:space="preserve"><value>Technician payment configuration</value></data>
+  <data name="TecPaymentConfig_Method" xml:space="preserve"><value>Payment method</value></data>
+  <data name="TecPaymentConfig_Value" xml:space="preserve"><value>Payment value</value></data>
+  <data name="TecPaymentMethod_PercentagePerWork" xml:space="preserve"><value>Percentage per work</value></data>
+  <data name="TecPaymentMethod_FixedAmountPerWork" xml:space="preserve"><value>Fixed amount per work</value></data>
+  <data name="TecPaymentMethod_MonthlySalary" xml:space="preserve"><value>Monthly salary</value></data>
+  <data name="TecPaymentConfig_AlreadyExists" xml:space="preserve"><value>This technician already has a payment configuration.</value></data>
+  <data name="TecPaymentConfig_SaveSuccessTitle" xml:space="preserve"><value>Payment configuration</value></data>
+  <data name="TecPaymentConfig_SaveSuccessMessage" xml:space="preserve"><value>The payment configuration was saved successfully.</value></data>
+  <data name="ServiceRequirements" xml:space="preserve"><value>Requires</value></data>
+  <data name="RequiresToothSelection" xml:space="preserve"><value>Tooth selection</value></data>
+  <data name="RequiresShade" xml:space="preserve"><value>Shade selection</value></data>
+  <data name="RequiresProduct" xml:space="preserve"><value>Product selection</value></data>
+  <data name="TurnaroundDays" xml:space="preserve"><value>Delivery days</value></data>
+  <data name="WorkOrderStatus_Received" xml:space="preserve"><value>Received</value></data>
+  <data name="WorkOrderStatus_Validation" xml:space="preserve"><value>Validation</value></data>
+  <data name="WorkOrderStatus_InProduction" xml:space="preserve"><value>In production</value></data>
+  <data name="WorkOrderStatus_QualityControl" xml:space="preserve"><value>Quality control</value></data>
+  <data name="WorkOrderStatus_ReadyForDelivery" xml:space="preserve"><value>Ready for delivery</value></data>
+  <data name="WorkOrderStatus_Delivered" xml:space="preserve"><value>Delivered</value></data>
+  <data name="WorkOrderStatus_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="WorkOrderStatus_Rework" xml:space="preserve"><value>Rework</value></data>
+  <data name="WorkOrderPriority_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="WorkOrderPriority_Urgent" xml:space="preserve"><value>Urgent</value></data>
+  <data name="WorkOrder_Title" xml:space="preserve"><value>Work orders</value></data>
+  <data name="WorkOrder_CreateTitle" xml:space="preserve"><value>Create work order</value></data>
+  <data name="WorkOrder_EditTitle" xml:space="preserve"><value>Edit work order</value></data>
+  <data name="WorkOrder_Number" xml:space="preserve"><value>Number</value></data>
+  <data name="WorkOrder_Client" xml:space="preserve"><value>Client</value></data>
+  <data name="WorkOrder_Patient" xml:space="preserve"><value>Patient</value></data>
+  <data name="WorkOrder_Technician" xml:space="preserve"><value>Technician</value></data>
+  <data name="WorkOrder_DueDate" xml:space="preserve"><value>Due date</value></data>
+  <data name="WorkOrder_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="WorkOrder_Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="WorkOrder_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="WorkOrder_Notes" xml:space="preserve"><value>Notes</value></data>
+  <data name="WorkOrder_Services" xml:space="preserve"><value>Services</value></data>
+  <data name="WorkOrder_Service" xml:space="preserve"><value>Service</value></data>
+  <data name="WorkOrder_AddService" xml:space="preserve"><value>Add service</value></data>
+  <data name="WorkOrder_Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="WorkOrder_Product" xml:space="preserve"><value>Product</value></data>
+  <data name="WorkOrder_Shade" xml:space="preserve"><value>Shade</value></data>
+  <data name="WorkOrder_Teeth" xml:space="preserve"><value>Teeth</value></data>
+  <data name="WorkOrder_Instructions" xml:space="preserve"><value>Instructions</value></data>
+  <data name="WorkOrder_Select" xml:space="preserve"><value>Select</value></data>
+  <data name="WorkOrder_Unassigned" xml:space="preserve"><value>Unassigned</value></data>
+  <data name="Select_Priority" xml:space="preserve"><value>[Select Priority]</value></data>
+  <data name="Select_Service" xml:space="preserve"><value>[Select Service]</value></data>
+  <data name="Select_Product" xml:space="preserve"><value>[Select Product]</value></data>
+  <data name="Select_Shade" xml:space="preserve"><value>[Select Shade]</value></data>
+  <data name="WorkOrder_DateCreated" xml:space="preserve"><value>Date created</value></data>
+  <data name="WorkOrder_AssignedByBackend" xml:space="preserve"><value>Assigned when saved</value></data>
+  <data name="WorkOrderStatus_Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="WorkOrder_DetailsTitle" xml:space="preserve"><value>Work order details</value></data>
+  <data name="WorkOrder_EditService" xml:space="preserve"><value>Edit service</value></data>
+  <data name="WorkOrder_Receive" xml:space="preserve"><value>Receive order</value></data>
+  <data name="WorkOrder_ReceivedSuccess" xml:space="preserve"><value>The work order was received successfully.</value></data>
+  <data name="WorkOrder_ChangeStatus" xml:space="preserve"><value>Change status</value></data>
+  <data name="WorkOrder_HistoryCreated" xml:space="preserve"><value>Work order draft created.</value></data>
+  <data name="WorkOrder_HistoryUpdated" xml:space="preserve"><value>Work order information updated.</value></data>
+  <data name="WorkOrder_HistoryReceived" xml:space="preserve"><value>Work order received.</value></data>
+  <data name="WorkOrderDetail_HistoryCreated" xml:space="preserve"><value>Service added to the work order.</value></data>
+  <data name="WorkOrder_AssignAllTechnicians" xml:space="preserve"><value>Assign a technician to every service before validating the work order.</value></data>
+  <data name="WorkOrder_AutoDevolution" xml:space="preserve"><value>The work order entered devolution because one of its services was returned.</value></data>
+  <data name="WorkOrder_AutoDelivery" xml:space="preserve"><value>All services are complete. The work order is ready for delivery.</value></data>
+  <data name="WorkOrder_AutoInProgress" xml:space="preserve"><value>The work order entered in progress because technical work started.</value></data>
+  <data name="WorkOrder_AutoValidation" xml:space="preserve"><value>All services are pending technical work.</value></data>
+  <data name="WorkOrderStatus_InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="WorkOrderStatus_Delivery" xml:space="preserve"><value>Delivery</value></data>
+  <data name="WorkOrderStatus_Devolution" xml:space="preserve"><value>Devolution</value></data>
+  <data name="WorkOrderStatus_Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="WorkOrderDetailStatus_Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="WorkOrderDetailStatus_InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="WorkOrderDetailStatus_Testing" xml:space="preserve"><value>Testing</value></data>
+  <data name="WorkOrderDetailStatus_Devolution" xml:space="preserve"><value>Devolution</value></data>
+  <data name="WorkOrderDetailStatus_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="History" xml:space="preserve"><value>History</value></data>
+  <data name="WorkOrder_History" xml:space="preserve"><value>Work order history</value></data>
+  <data name="WorkOrderDetail_History" xml:space="preserve"><value>Service history</value></data>
+  <data name="WorkOrderDetail_MyJobs" xml:space="preserve"><value>My jobs</value></data>
+  <data name="WorkOrder_DeliveryRequiresDoneDetails" xml:space="preserve"><value>The work order can only move to Delivery when all services are Done.</value></data>
+  <data name="WorkOrderCalendar" xml:space="preserve"><value>Work order calendar</value></data>
+  <data name="TechnicianCalendar" xml:space="preserve"><value>Technician calendar</value></data>
+  <data name="WorkOrder_DeleteHasDetails" xml:space="preserve"><value>The work order cannot be deleted because it contains services. Delete the associated services first.</value></data>
+  <data name="WorkOrderDetail_JobHistory" xml:space="preserve"><value>Completed job history</value></data>
+  <data name="WorkOrderDetail_CompletedDate" xml:space="preserve"><value>Completed date</value></data>
+  <data name="Button_Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Button_Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="CxCBill_Title" xml:space="preserve"><value>Accounts receivable</value></data>
+  <data name="Sell_Title" xml:space="preserve"><value>Sales</value></data>
+  <data name="CollectionNumber" xml:space="preserve"><value>Collection number</value></data>
+  <data name="Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="Balance" xml:space="preserve"><value>Balance</value></data>
+  <data name="Discount" xml:space="preserve"><value>Discount</value></data>
+  <data name="Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="PartialPayment" xml:space="preserve"><value>Partial payment</value></data>
+  <data name="RegisterPayment" xml:space="preserve"><value>Register payment</value></data>
+  <data name="CurrentBalance" xml:space="preserve"><value>Current balance</value></data>
+  <data name="RemainingBalance" xml:space="preserve"><value>Remaining balance</value></data>
+  <data name="PaymentAmount" xml:space="preserve"><value>Payment amount</value></data>
+  <data name="PaymentMethod" xml:space="preserve"><value>Payment method</value></data>
+  <data name="Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="PaymentMethod_Cash" xml:space="preserve"><value>Cash</value></data>
+  <data name="PaymentMethod_Card" xml:space="preserve"><value>Card</value></data>
+  <data name="PaymentMethod_Transfer" xml:space="preserve"><value>Transfer</value></data>
+  <data name="PaymentMethod_Check" xml:space="preserve"><value>Check</value></data>
+  <data name="PaymentMethod_Other" xml:space="preserve"><value>Other</value></data>
+  <data name="Status_CommentRequired" xml:space="preserve"><value>You must enter a comment before changing the status.</value></data>
+  <data name="RegisteredBy" xml:space="preserve"><value>Registered by</value></data>
+  <data name="Shade" xml:space="preserve"><value>Shade</value></data>
+  <data name="Teeth" xml:space="preserve"><value>Teeth</value></data>
+  <data name="UnitPrice" xml:space="preserve"><value>Unit price</value></data>
+  <data name="TaxRate" xml:space="preserve"><value>Tax rate</value></data>
+  <data name="Instructions" xml:space="preserve"><value>Instructions</value></data>
+  <data name="Sell_DetailsTitle" xml:space="preserve"><value>Sale details</value></data>
+  <data name="SellDetails" xml:space="preserve"><value>Sale items</value></data>
+  <data name="PaymentHistory" xml:space="preserve"><value>Payment history</value></data>
+  <data name="PreviousBalance" xml:space="preserve"><value>Previous balance</value></data>
+  <data name="PaymentStatus" xml:space="preserve"><value>Payment status</value></data>
+  <data name="PendingPayment" xml:space="preserve"><value>Pending payment</value></data>
+  <data name="MethodReference" xml:space="preserve"><value># Method Ref.</value></data>
+  <data name="HistoryMethod" xml:space="preserve"><value>Method</value></data>
+  <data name="HistoryReference" xml:space="preserve"><value>Ref.</value></data>
+  <data name="HistoryBalance" xml:space="preserve"><value>Balance</value></data>
+  <data name="HistoryPayment" xml:space="preserve"><value>Payment</value></data>
+  <data name="HistoryRemaining" xml:space="preserve"><value>Remaining</value></data>
+  <data name="PayInFull" xml:space="preserve"><value>Full</value></data>
+  <data name="PayDiscount10" xml:space="preserve"><value>-10%</value></data>
+  <data name="PayDiscount20" xml:space="preserve"><value>-20%</value></data>
+  <data name="PayDiscount30" xml:space="preserve"><value>-30%</value></data>
+  <data name="CxPBill_Title" xml:space="preserve"><value>Accounts payable</value></data>
+  <data name="CxPBill_Number" xml:space="preserve"><value>Payable number</value></data>
+  <data name="CxPBill_MissingPaymentConfiguration" xml:space="preserve"><value>Every assigned technician must have an active payment configuration before closing the work order.</value></data>
+  <data name="CxPBill_InvalidPaymentConfiguration" xml:space="preserve"><value>The technician payment configuration must generate an amount greater than zero.</value></data>
+  <data name="Manager_ResendActivation" xml:space="preserve">
+    <value>Resend activation</value>
+  </data>
+  <data name="Manager_ResendSuccess" xml:space="preserve">
+    <value>The activation email was sent successfully.</value>
+  </data>
+  <data name="Manager_ResendInactive" xml:space="preserve">
+    <value>The manager must be active before resending the activation email.</value>
+  </data>
+  <data name="Manager_ResendUserNotFound" xml:space="preserve">
+    <value>No user account exists for this manager.</value>
+  </data>
+  <data name="Manager_ResendAlreadyConfirmed" xml:space="preserve">
+    <value>This manager account has already been confirmed.</value>
+  </data>
+  <data name="Manager_ResendPasswordFailed" xml:space="preserve">
+    <value>A new temporary password could not be generated.</value>
+  </data>
+  <data name="Manager_ResendActivationFailed" xml:space="preserve">
+    <value>The user could not be activated before resending the email.</value>
+  </data>
+  <data name="Manager_ResendEmailFailed" xml:space="preserve">
+    <value>The activation email could not be sent.</value>
+  </data>
+</root>
+

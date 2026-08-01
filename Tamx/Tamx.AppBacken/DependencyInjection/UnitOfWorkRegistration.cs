@@ -1,0 +1,150 @@
+using Tamx.AppServiceX.InterfacesSecure;
+using Tamx.UnitOfWork.ImplementSecure;
+using Tamx.AppServiceX.InterfaceEntities;
+using Tamx.Services.ImplementSecure;
+using Tamx.ServiceX.ImplementSecure;
+using Tamx.UnitOfWork.ImplementEntities;
+using Tamx.AppService.InterfaceEntities;
+using Tamx.AppService.InterfacesSecure;
+using Tamx.Services.ImplementEntties;
+using Tamx.AppService.InterfacesDashboard;
+using Tamx.AppService.ImplementDashboard;
+using Tamx.AppServiceX.InterfacesDashboard;
+using Tamx.AppServiceX.ImplementDashboard;
+using Tamx.AppService.InterfacesEmails;
+using Tamx.AppService.ImplementEmails;
+using Tamx.AppServiceX.InterfacesEmails;
+using Tamx.AppServiceX.ImplementEmails;
+using Tamx.AppService.InterfacesEntitiesGen;
+using Tamx.AppService.ImplementEntitiesGen;
+using Tamx.AppServiceX.InterfaceEntitiesGen;
+using Tamx.AppServiceX.ImplementEntitiesGen;
+using Tamx.AppService.InterfacePersonas;
+using Tamx.AppService.ImplementPersonas;
+using Tamx.AppServiceX.InterfacePersonas;
+using Tamx.AppServiceX.ImplementPersonas;
+using Tamx.AppService.InterfaceTechnical;
+using Tamx.AppService.ImplementTechnical;
+using Tamx.AppServiceX.InterfaceTechnical;
+using Tamx.AppServiceX.ImplementTechnical;
+using Tamx.AppService.InterfacesEntitiesDent;
+using Tamx.AppService.ImplementEntitiesDent;
+using Tamx.AppServiceX.InterfaceEntitiesDent;
+using Tamx.AppServiceX.ImplementEntitiesDent;
+using Tamx.AppService.InterfaceSchedule;
+using Tamx.AppService.ImplementSchedule;
+using Tamx.AppServiceX.InterfaceSchedule;
+using Tamx.AppServiceX.ImplementSchedule;
+using Tamx.AppService.InterfacesBilling;
+using Tamx.AppService.ImplementBilling;
+using Tamx.AppServiceX.InterfaceBilling;
+using Tamx.AppServiceX.ImplementBilling;
+using Tamx.AppService.InterfacesPayment;
+using Tamx.AppService.ImplementPayment;
+using Tamx.AppServiceX.InterfacePayment;
+using Tamx.AppServiceX.ImplementPayment;
+using Tamx.AppService.InterfacesInven;
+using Tamx.AppService.ImplementInven;
+using Tamx.AppServiceX.InterfaceInven;
+using Tamx.AppServiceX.ImplementInven;
+
+namespace Tamx.AppBack.DependencyInjection
+{
+    public class UnitOfWorkRegistration
+    {
+        public static void AddUnitOfWorkRegistration(IServiceCollection services)
+        {
+            //EntitiesSecurities Software
+            services.AddScoped<IAccountServiceX, AccountServiceX>();
+            services.AddScoped<IAccountService, AccountService>();
+            services.AddScoped<IUsuarioServiceX, UsuarioServiceX>();
+            services.AddScoped<IUsuarioService, UsuarioService>();
+            services.AddScoped<IUsuarioRoleServiceX, UsuarioRoleServiceX>();
+            services.AddScoped<IUsuarioRoleService, UsuarioRoleService>();
+
+            //Entities
+            services.AddScoped<ICountryServiceX, CountryServiceX>();
+            services.AddScoped<ICountryService, CountryService>();
+            services.AddScoped<IStateServiceX, StateServiceX>();
+            services.AddScoped<IStateService, StateService>();
+            services.AddScoped<ICityServiceX, CityServiceX>();
+            services.AddScoped<ICityService, CityService>();
+            services.AddScoped<IZoneServiceX, ZoneServiceX>();
+            services.AddScoped<IZoneService, ZoneService>();
+            services.AddScoped<ICorporationServiceX, CorporationServiceX>();
+            services.AddScoped<ICorporationService, CorporationService>();
+            services.AddScoped<IManagerServiceX, ManagerServiceX>();
+            services.AddScoped<IManagerService, ManagerService>();
+            services.AddScoped<ISoftPlanServiceX, SoftPlanServiceX>();
+            services.AddScoped<ISoftPlanService, SoftPlanService>();
+            services.AddScoped<ITaxServiceX, TaxServiceX>();
+            services.AddScoped<ITaxService, TaxService>();
+            services.AddScoped<IRegisterServiceX, RegisterServiceX>();
+            services.AddScoped<IRegisterService, RegisterService>();
+            services.AddScoped<IServiceCategoryServiceX, ServiceCategoryServiceX>();
+            services.AddScoped<IServiceCategoryService, ServiceCategoryService>();
+            services.AddScoped<IServiceClientServiceX, ServiceClientServiceX>();
+            services.AddScoped<IServiceClientService, ServiceClientService>();
+            services.AddScoped<IProductCategoryServiceX, ProductCategoryServiceX>();
+            services.AddScoped<IProductCategoryService, ProductCategoryService>();
+            services.AddScoped<IProductServiceX, ProductServiceX>();
+            services.AddScoped<IProductService, ProductService>();
+            services.AddScoped<IShadeScaleServiceX, ShadeScaleServiceX>();
+            services.AddScoped<IShadeScaleService, ShadeScaleService>();
+            services.AddScoped<IShadeOptionServiceX, ShadeOptionServiceX>();
+            services.AddScoped<IShadeOptionService, ShadeOptionService>();
+            services.AddScoped<IWorkOrderServiceX, WorkOrderServiceX>();
+            services.AddScoped<IWorkOrderService, WorkOrderService>();
+            services.AddScoped<IWorkOrderDetailServiceX, WorkOrderDetailServiceX>();
+            services.AddScoped<IWorkOrderDetailService, WorkOrderDetailService>();
+            services.AddScoped<IWorkOrderAcceptanceServiceX, WorkOrderAcceptanceServiceX>();
+            services.AddScoped<IWorkOrderAcceptanceService, WorkOrderAcceptanceService>();
+            services.AddScoped<IPurchaseServiceX, PurchaseServiceX>();
+            services.AddScoped<IPurchaseService, PurchaseService>();
+            services.AddScoped<IInventoryQueryServiceX, InventoryQueryServiceX>();
+            services.AddScoped<IInventoryQueryService, InventoryQueryService>();
+            services.AddScoped<IProductStorageServiceX, ProductStorageServiceX>();
+            services.AddScoped<IProductStorageService, ProductStorageService>();
+
+            // EntitiesSchedule
+            services.AddScoped<IScheduleServiceX, ScheduleServiceX>();
+            services.AddScoped<IScheduleService, ScheduleService>();
+            services.AddScoped<IScheduleSyncService, ScheduleSyncService>();
+
+            // EntitiesBilling
+            services.AddScoped<IBillingServiceX, BillingServiceX>();
+            services.AddScoped<IBillingService, BillingService>();
+
+            // EntitiesPayment
+            services.AddScoped<ICxCBillServiceX, CxCBillServiceX>();
+            services.AddScoped<ICxCBillService, CxCBillService>();
+            services.AddScoped<ICxPBillServiceX, CxPBillServiceX>();
+            services.AddScoped<ICxPBillService, CxPBillService>();
+
+            // Dashboard administrativo del SaaS
+            services.AddScoped<ISaasDashboardServiceX, SaasDashboardServiceX>();
+            services.AddScoped<ISaasDashboardService, SaasDashboardService>();
+
+            // Configuracion de proveedores de correo por Corporation
+            services.AddScoped<IEmailProviderSettingServiceX, EmailProviderSettingServiceX>();
+            services.AddScoped<IEmailProviderSettingService, EmailProviderSettingService>();
+
+            // EntitiesPersonas
+            services.AddScoped<ITechnicianServiceX, TechnicianServiceX>();
+            services.AddScoped<ITechnicianService, TechnicianService>();
+            services.AddScoped<IClientServiceX, ClientServiceX>();
+            services.AddScoped<IClientService, ClientService>();
+            services.AddScoped<IClientPortalServiceX, ClientPortalServiceX>();
+            services.AddScoped<IClientPortalService, ClientPortalService>();
+            services.AddScoped<IPatientServiceX, PatientServiceX>();
+            services.AddScoped<IPatientService, PatientService>();
+            services.AddScoped<IVehicleServiceX, VehicleServiceX>();
+            services.AddScoped<IVehicleService, VehicleService>();
+
+            // EntitiesTechnical
+            services.AddScoped<ITecPaymentConfigServiceX, TecPaymentConfigServiceX>();
+            services.AddScoped<ITecPaymentConfigService, TecPaymentConfigService>();
+        }
+    }
+}
+

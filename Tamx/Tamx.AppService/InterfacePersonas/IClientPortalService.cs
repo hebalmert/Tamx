@@ -1,0 +1,23 @@
+using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesPayment;
+using Tamx.DomainLogic.ModelUtility;
+using Tamx.DomainLogic.Pagination;
+
+namespace Tamx.AppService.InterfacePersonas;
+
+public interface IClientPortalService
+{
+    Task<ActionResponse<IEnumerable<CxCBill>>> GetBillsAsync(
+        PaginationDTO pagination,
+        string username);
+
+    Task<ActionResponse<CxCBill>> GetBillAsync(Guid id, string username);
+
+    Task<ActionResponse<ClientPortalSummaryDTO>> GetSummaryAsync(string username);
+
+    Task<ActionResponse<IEnumerable<WorkOrder>>> GetWorkOrdersAsync(
+        PaginationDTO pagination,
+        string username);
+
+    Task<ActionResponse<WorkOrder>> GetWorkOrderAsync(Guid id, string username);
+}
