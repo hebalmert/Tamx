@@ -239,6 +239,23 @@ public partial class DetailsWorkOrder
         return Modal.ShowAsync<WorkOrderHistoryViewer>(parameters);
     }
 
+    private Task ShowPartsModalAsync(Guid id)
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            { "WorkOrderDetailId", id },
+            { "Title", "Repuestos" }
+        };
+
+        return Modal.ShowAsync<WorkOrderDetailParts>(parameters, async result =>
+        {
+            if (result.Succeeded)
+            {
+                await LoadAsync(CurrentPage);
+            }
+        });
+    }
+
     private async Task ReceiveAsync()
     {
         if (IsReceiving)
@@ -338,31 +355,16 @@ public partial class DetailsWorkOrder
             ?? string.Empty;
     }
 
-    private static string GetShadeName(WorkOrderDetail detail)
-    {
-        if (detail.ShadeOption == null)
-        {
-            return string.Empty;
-        }
-
-        return string.IsNullOrWhiteSpace(detail.ShadeOption.Code)
-            ? detail.ShadeOption.Name
-            : $"{detail.ShadeOption.Code} - {detail.ShadeOption.Name}";
-    }
-
-    private static string GetTeeth(WorkOrderDetail detail)
-    {
-        return string.Join(
-            ", ",
-            detail.Teeth?.Select(item => item.ToothNumber) ?? []);
-    }
-
     private static decimal GetDetailTotal(WorkOrderDetail detail)
     {
         return decimal.Round(
             detail.Quantity
             * detail.UnitPrice
-            * (1 + detail.TaxRate / 100),
+            * (1 + detail.TaxRate / 100)
+            + (detail.Parts?.Sum(item => item.Quantity * item.UnitPrice * (1 + item.TaxRate / 100))
+                ?? (detail.ProductId.HasValue
+                    ? detail.ProductQuantity * detail.ProductUnitPrice * (1 + detail.ProductTaxRate / 100)
+                    : 0)),
             2);
     }
 }

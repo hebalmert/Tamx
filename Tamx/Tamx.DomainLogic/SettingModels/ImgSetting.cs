@@ -18,13 +18,16 @@ public class ImgSetting
 
     public string ImgTechnicians { get; set; } = null!;
 
-    public string ImgPatients { get; set; } = null!;
 
     public string ImgContractIDPic { get; set; } = null!;
 
     public string ContractConsent { get; set; } = null!;
 
     public string ImgWorkOrders { get; set; } = null!;
+
+    public string ImgDamages { get; set; } = null!;
+
+    public string ImgSpareParts { get; set; } = null!;
 
     public string LogoSoftware { get; set; } = null!;
 

@@ -44,7 +44,7 @@ public class TaxService : ITaxService
             if (user == null) return Fail<IEnumerable<GuidItemModel>>(nameof(Resource.Generic_AuthIdFail));
             var result = await _context.Taxes.AsNoTracking().Where(x => x.CorporationId == user.CorporationId && x.Active)
                 .OrderBy(x => x.TaxName).Select(x => new GuidItemModel { Value = x.TaxId, Name = x.TaxName }).ToListAsync();
-            result.Insert(0, new GuidItemModel { Value = Guid.Empty, Name = _localizer[nameof(Resource.Tax)] });
+            result.Insert(0, new GuidItemModel { Value = Guid.Empty, Name = "[Seleccione impuesto]" });
             return Success<IEnumerable<GuidItemModel>>(result);
         }
         catch (Exception ex)

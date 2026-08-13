@@ -59,7 +59,7 @@
                 </div>
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="/client-workorders">
-                        <span class="fa fa-tooth"></span>
+                        <span class="fa fa-car"></span>
                         @Localizer[nameof(Resource.WorkOrder_Title)]
                     </NavLink>
                 </div>
@@ -174,19 +174,16 @@
                             <span class="fa fa-concierge-bell nav-subicon me-2"></span> Categoria/Servicios
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/productcategories">
-                            <span class="fa fa-cubes nav-subicon me-2"></span> Categorías y productos
-                        </NavLink>
-                        <NavLink class="nav-link text-white nav-subitem" href="/inventory">
-                            <span class="fa fa-warehouse nav-subicon me-2"></span> Inventario y auditoría
+                            <span class="fa fa-cubes nav-subicon me-2"></span> Categorías/Productos
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/productstorages">
                             <span class="fa fa-building nav-subicon me-2"></span> Bodegas
                         </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/inventory">
+                            <span class="fa fa-warehouse nav-subicon me-2"></span> Inventario y auditoría
+                        </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/purchases">
                             <span class="fa fa-shopping-cart nav-subicon me-2"></span> Compras
-                        </NavLink>
-                        <NavLink class="nav-link text-white nav-subitem" href="/shadescales">
-                            <span class="fa fa-palette nav-subicon me-2"></span> Escalas/Tonos
                         </NavLink>
                     }
                 </div>
@@ -194,7 +191,7 @@
         </AuthorizeView>
 
         <!-- OPERATIONS -->
-        <AuthorizeView Roles="Administrator">
+        <AuthorizeView Roles="Administrator,Auxiliar">
             <Authorized>
                 <div class="nav-item px-3">
                     <button class="nav-link text-white d-flex align-items-center gap-2 w-100 nav-group"
@@ -207,7 +204,7 @@
                     @if (expandSubMenu6)
                     {
                         <NavLink class="nav-link text-white nav-subitem" href="/workorders">
-                            <span class="fa fa-tooth nav-subicon me-2"></span>
+                            <span class="fa fa-car nav-subicon me-2"></span>
                             @Localizer["WorkOrder_Title"]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/workorder-calendar">
@@ -229,13 +226,16 @@
                         <NavLink class="nav-link text-white nav-subitem" href="/vehicles">
                             <span class="fa fa-car nav-subicon me-2"></span> Vehiculos
                         </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/vehicle-history">
+                            <span class="fa fa-clock-rotate-left nav-subicon me-2"></span> Historial de vehiculo
+                        </NavLink>
                     }
                 </div>
             </Authorized>
         </AuthorizeView>
 
         <!-- BILLING & PAYMENTS -->
-        <AuthorizeView Roles="Administrator">
+        <AuthorizeView Roles="Administrator,Auxiliar,Cachier,Collector">
             <Authorized>
                 <div class="nav-item px-3">
                     <button class="nav-link text-white d-flex align-items-center gap-2 w-100 nav-group"
@@ -253,9 +253,22 @@
                         <NavLink class="nav-link text-white nav-subitem" href="/cxcbills">
                             <span class="fa fa-cash-register nav-subicon me-2"></span> Cuentas por Cobrar
                         </NavLink>
-                        <NavLink class="nav-link text-white nav-subitem" href="/cxpbills">
-                            <span class="fa fa-money-check-dollar nav-subicon me-2"></span> Cuentas por Pagar
-                        </NavLink>
+                        <AuthorizeView Roles="Administrator,Auxiliar,Cachier" Context="paymentAuthorizationState">
+                            <NavLink class="nav-link text-white nav-subitem" href="/cxpbills">
+                                <span class="fa fa-money-check-dollar nav-subicon me-2"></span> Cuentas por Pagar
+                            </NavLink>
+                        </AuthorizeView>
+
+                        <AuthorizeView Roles="Administrator" Context="payrollAuthorizationState">
+                            <hr class="border-top border-light opacity-50 my-2" />
+
+                            <NavLink class="nav-link text-white nav-subitem" href="/employees">
+                                <span class="fa fa-id-badge nav-subicon me-2"></span> Empleados
+                            </NavLink>
+                            <NavLink class="nav-link text-white nav-subitem" href="/payroll">
+                                <span class="fa fa-money-bill-wave nav-subicon me-2"></span> Nomina
+                            </NavLink>
+                        </AuthorizeView>
                     }
                 </div>
             </Authorized>

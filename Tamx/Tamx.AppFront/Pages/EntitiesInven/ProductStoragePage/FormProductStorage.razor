@@ -1,0 +1,25 @@
+<EditForm Model="ProductStorage" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">Bodega</span>
+            <InputText class="form-control" @bind-Value="ProductStorage.StorageName" />
+        </div>
+        <ValidationMessage For="@(() => ProductStorage.StorageName)" />
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">Activa</span>
+            <div class="d-flex align-items-center ps-3">
+                <InputCheckbox @bind-Value="ProductStorage.Active" class="form-check-input" />
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mt-5">
+        <ButtonFormSave IsSaving="IsSaving" />
+        <ButtonFormBack OnClick="ReturnAction" />
+    </div>
+</EditForm>

@@ -122,8 +122,6 @@ public class WorkOrderService : IWorkOrderService
                 .Include(x => x.Client)
                 .Include(x => x.Vehicle)
                 .Include(x => x.Details!)
-                    .ThenInclude(x => x.Teeth)
-                .Include(x => x.Details!)
                     .ThenInclude(x => x.ServiceClient)
                 .Include(x => x.History)
                 .FirstOrDefaultAsync(x =>
@@ -357,7 +355,6 @@ public class WorkOrderService : IWorkOrderService
 
         var current = await _context.WorkOrders
             .Include(x => x.Details!)
-                .ThenInclude(x => x.Teeth)
             .FirstOrDefaultAsync(x =>
                 x.WorkOrderId == model.WorkOrderId
                 && x.CorporationId == user.CorporationId);
@@ -510,7 +507,7 @@ public class WorkOrderService : IWorkOrderService
                 || order.Details.Any(item =>
                     item.Status != WorkOrderDetailStatus.Done)))
         {
-            return Fail<WorkOrder>(nameof(Resource.WorkOrder_DeliveryRequiresDoneDetails));
+            return Fail<WorkOrder>(_localizer["WorkOrder_DoneRequiresDoneDetails"]);
         }
 
         if (string.IsNullOrWhiteSpace(model.Comment))

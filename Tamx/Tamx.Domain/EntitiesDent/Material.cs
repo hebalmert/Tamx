@@ -29,6 +29,12 @@ public class Product
 
     public Guid? TaxId { get; set; }
 
+    [MaxLength(150)]
+    public string? Imagen1 { get; set; }
+
+    [MaxLength(150)]
+    public string? Imagen2 { get; set; }
+
     public bool Active { get; set; }
 
     public int CorporationId { get; set; }
@@ -37,4 +43,12 @@ public class Product
     public ProductCategory? ProductCategory { get; set; }
     public Tax? Tax { get; set; }
     public ICollection<WorkOrderDetail>? WorkOrderDetails { get; set; }
+
+    [NotMapped] public string? ImageFullPath1 { get; set; }
+
+    [NotMapped] public string? ImageFullPath2 { get; set; }
+
+    [NotMapped] public string? ImgBase64_1 { get; set; }
+
+    [NotMapped] public string? ImgBase64_2 { get; set; }
 }

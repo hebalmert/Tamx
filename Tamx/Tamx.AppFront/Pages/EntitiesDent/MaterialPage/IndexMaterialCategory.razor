@@ -4,11 +4,13 @@
 
 <div class="container pt-4">
     <div class="card shadow-lg p-4 mb-5" style="border-radius:12px">
-        <h3>Product Categories</h3>
+        <h3>Categorías de productos</h3>
 
         <div class="row align-items-center mb-3">
             <div class="col-md-3 d-flex justify-content-start">
-                <ButtonFormNew Style="width:130px" OnClick="() => ShowModalAsync()" />
+                <ButtonFormNew Style="width:140px"
+                               TooTip="Categoría"
+                               OnClick="() => ShowCategoryModalAsync()" />
             </div>
             <div class="col-md-9 d-flex justify-content-end">
                 <FilterComponent ApplyFilter="SetFilterValue" />
@@ -20,41 +22,98 @@
         <GenericList MyList="ProductCategories">
             <Body>
                 <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
+                    <table class="table table-hover table-striped align-middle product-category-table">
                         <thead class="table-dark">
                             <tr>
-                                <th>Category</th>
-                                <th>Products</th>
-                                <th>Active</th>
-                                <th></th>
+                                <th style="width:1px"></th>
+                                <th>Categoría</th>
+                                <th>Productos</th>
+                                <th>Activo</th>
                                 <th></th>
                                 <th></th>
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var item in ProductCategories!)
+                            @foreach (ProductCategory item in ProductCategories!)
                             {
-                                <tr>
-                                    <td>@item.Name</td>
+                                <tr class="product-category-row @(ExpandedCategoryId == item.ProductCategoryId ? "is-expanded" : null)">
+                                    <td>
+                                        <ButtonGeneric Icon="@(ExpandedCategoryId == item.ProductCategoryId ? "fa fa-chevron-down" : "fa fa-chevron-right")"
+                                                       TooTip="@(ExpandedCategoryId == item.ProductCategoryId ? "Ocultar productos" : "Ver productos")"
+                                                       OnClick="() => ToggleExpandedCategoryAsync(item.ProductCategoryId)" />
+                                    </td>
+                                    <td class="product-category-name">@item.Name</td>
                                     <td>@item.ProductsNumber</td>
                                     <td>
-                                        <input type="checkbox"
-                                               class="form-check-input"
-                                               checked="@item.Active"
-                                               disabled />
+                                        <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
                                     </td>
                                     <td style="width:1px">
-                                        <ButtonGeneric OnClick="() => OpenProducts(item.ProductCategoryId)"
-                                                       TooTip="Products"
-                                                       Icon="fa fa-list" />
+                                        <ButtonEdit OnClick="() => ShowCategoryModalAsync(item.ProductCategoryId, true)" />
                                     </td>
                                     <td style="width:1px">
-                                        <ButtonEdit OnClick="() => ShowModalAsync(item.ProductCategoryId, true)" />
-                                    </td>
-                                    <td style="width:1px">
-                                        <ButtonDelete OnClick="() => DeleteAsync(item.ProductCategoryId)" />
+                                        <ButtonDelete OnClick="() => DeleteCategoryAsync(item.ProductCategoryId)" />
                                     </td>
                                 </tr>
+
+                                @if (ExpandedCategoryId == item.ProductCategoryId)
+                                {
+                                    <tr class="products-expanded-row">
+                                        <td colspan="6">
+                                            <section class="products-panel">
+                                                <div class="products-panel-header">
+                                                    <h5>Productos de @item.Name</h5>
+                                                    <ButtonFormNew Style="width:160px"
+                                                                   TooTip="Producto"
+                                                                   OnClick="() => ShowProductModalAsync(item.ProductCategoryId)" />
+                                                </div>
+
+                                                @if (LoadingCategoryIds.Contains(item.ProductCategoryId))
+                                                {
+                                                    <div class="products-empty-state">
+                                                        <Loading />
+                                                    </div>
+                                                }
+                                                else if (ProductsByCategoryId.TryGetValue(item.ProductCategoryId, out List<Product>? products) && products.Any())
+                                                {
+                                                    <div class="products-list">
+                                                        <div class="products-list-header">
+                                                            <span>Producto</span>
+                                                            <span>Costo</span>
+                                                            <span>Precio</span>
+                                                            <span>Impuesto</span>
+                                                            <span>Activo</span>
+                                                            <span>Acciones</span>
+                                                        </div>
+
+                                                        @foreach (Product product in products)
+                                                        {
+                                                            <div class="products-list-row">
+                                                                <span>@product.Name</span>
+                                                                <span>@product.Cost.ToString("C2")</span>
+                                                                <span>@product.Price.ToString("C2")</span>
+                                                                <span>@product.Tax?.TaxName</span>
+                                                                <span class="text-center">
+                                                                    <input type="checkbox" class="form-check-input" checked="@product.Active" disabled />
+                                                                </span>
+                                                                <span class="product-actions">
+                                                                    <ButtonEdit OnClick="() => ShowProductModalAsync(item.ProductCategoryId, product.ProductId)" />
+                                                                    <ButtonDelete OnClick="() => DeleteProductAsync(item.ProductCategoryId, product.ProductId)" />
+                                                                </span>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="products-empty-state">
+                                                        <i class="fa fa-info-circle"></i>
+                                                        <span>No hay productos registrados en esta categoría.</span>
+                                                    </div>
+                                                }
+                                            </section>
+                                        </td>
+                                    </tr>
+                                }
                             }
                         </tbody>
                     </table>
@@ -63,7 +122,6 @@
         </GenericList>
 
         <hr />
-
         <Pagination CurrentPage="CurrentPage"
                     SelectedPage="SelectedPage"
                     TotalPages="TotalPages" />

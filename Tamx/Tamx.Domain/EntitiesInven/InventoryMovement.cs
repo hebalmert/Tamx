@@ -13,6 +13,7 @@ public class InventoryMovement
     public Guid ProductStorageId { get; set; }
     public Guid? WorkOrderId { get; set; }
     public Guid? WorkOrderDetailId { get; set; }
+    public Guid? WorkOrderDetailPartId { get; set; }
 
     public decimal Quantity { get; set; }
     public decimal StockBefore { get; set; }
@@ -35,5 +36,6 @@ public class InventoryMovement
     public ProductStorage? ProductStorage { get; set; }
     public WorkOrder? WorkOrder { get; set; }
     public WorkOrderDetail? WorkOrderDetail { get; set; }
+    public WorkOrderDetailPart? WorkOrderDetailPart { get; set; }
     public Corporation? Corporation { get; set; }
 }

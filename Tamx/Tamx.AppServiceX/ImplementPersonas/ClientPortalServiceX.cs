@@ -2,6 +2,7 @@ using Tamx.AppService.InterfacePersonas;
 using Tamx.AppServiceX.InterfacePersonas;
 using Tamx.Domain.EntitiesDent;
 using Tamx.Domain.EntitiesPayment;
+using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.Pagination;
 
@@ -43,5 +44,13 @@ public class ClientPortalServiceX : IClientPortalServiceX
     public Task<ActionResponse<WorkOrder>> GetWorkOrderAsync(Guid id, string username)
     {
         return _service.GetWorkOrderAsync(id, username);
+    }
+
+    public Task<ActionResponse<IEnumerable<WorkOrderDetailImage>>> GetDetailImagesAsync(
+        Guid workOrderDetailId,
+        WorkOrderImageType imageType,
+        string username)
+    {
+        return _service.GetDetailImagesAsync(workOrderDetailId, imageType, username);
     }
 }

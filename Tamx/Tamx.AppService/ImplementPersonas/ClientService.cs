@@ -120,6 +120,8 @@ public class ClientService : IClientService
     {
         var owner = await GetCorporateUserAsync(username);
         if (owner?.CorporationId is not int corporationId) return Fail<Client>(nameof(Resource.Generic_AuthIdFail));
+        if (!await IsValidDocumentTypeAsync(model.DocumentTypeId, corporationId))
+            return new ActionResponse<Client> { WasSuccess = false, Message = "Debe seleccionar un tipo de documento válido." };
         var uniqueError = await ValidateUniqueAccountAsync(model.UserName, model.Email, null);
         if (uniqueError != null) return uniqueError;
         if (model.CreateAccount && !await HasEmailProviderAsync(owner.CorporationId!.Value))
@@ -161,6 +163,8 @@ public class ClientService : IClientService
     {
         var owner = await GetCorporateUserAsync(username);
         if (owner?.CorporationId is not int corporationId) return Fail<Client>(nameof(Resource.Generic_AuthIdFail));
+        if (!await IsValidDocumentTypeAsync(model.DocumentTypeId, corporationId))
+            return new ActionResponse<Client> { WasSuccess = false, Message = "Debe seleccionar un tipo de documento válido." };
         var current = await _context.Clients.AsNoTracking().FirstOrDefaultAsync(x => x.ClientId == model.ClientId && x.CorporationId == owner.CorporationId);
         if (current == null) return Fail<Client>(nameof(Resource.Generic_IdNotFound));
         model.UserName = current.UserName;
@@ -272,6 +276,13 @@ public class ClientService : IClientService
     {
         var user = await _users.GetUserByUserNameAsync(username);
         return user?.CorporationId == null ? null : user;
+    }
+    private async Task<bool> IsValidDocumentTypeAsync(Guid? documentTypeId, int corporationId)
+    {
+        return documentTypeId.HasValue
+            && await _context.DocumentTypes.AsNoTracking().AnyAsync(x =>
+                x.DocumentTypeId == documentTypeId.Value &&
+                x.CorporationId == corporationId);
     }
     private async Task<ActionResponse<Client>?> ValidateUniqueAccountAsync(string username, string email, Guid? currentId)
     {

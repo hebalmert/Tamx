@@ -10,7 +10,13 @@ public class SellDetailConfig : IEntityTypeConfiguration<SellDetail>
     {
         builder.HasKey(item => item.SellDetailId);
         builder.Property(item => item.SellDetailId).HasDefaultValueSql("NEWSEQUENTIALID()");
-        builder.HasIndex(item => new { item.CorporationId, item.WorkOrderDetailId }).IsUnique();
+        builder.HasIndex(item => new { item.CorporationId, item.WorkOrderDetailId, item.DetailType })
+            .IsUnique()
+            .HasFilter("[DetailType] = 0");
+        builder.HasIndex(item => new { item.CorporationId, item.WorkOrderDetailPartId })
+            .IsUnique()
+            .HasFilter("[WorkOrderDetailPartId] IS NOT NULL");
+        builder.Property(item => item.DetailType).IsRequired();
         builder.Property(item => item.Quantity).HasPrecision(18, 2);
         builder.Property(item => item.TaxRate).HasPrecision(5, 2);
         builder.Property(item => item.UnitPrice).HasPrecision(18, 2);
@@ -31,6 +37,10 @@ public class SellDetailConfig : IEntityTypeConfiguration<SellDetail>
         builder.HasOne(item => item.WorkOrderDetail)
             .WithMany()
             .HasForeignKey(item => item.WorkOrderDetailId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(item => item.WorkOrderDetailPart)
+            .WithMany()
+            .HasForeignKey(item => item.WorkOrderDetailPartId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

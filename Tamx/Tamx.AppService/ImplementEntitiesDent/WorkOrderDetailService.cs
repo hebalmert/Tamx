@@ -81,9 +81,9 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 .AsNoTracking()
                 .Include(item => item.ServiceClient)
                 .Include(item => item.Product)
-                .Include(item => item.ShadeOption)
+                .Include(item => item.Parts!)
+                    .ThenInclude(item => item.Product)
                 .Include(item => item.Technician)
-                .Include(item => item.Teeth)
                 .Where(item =>
                     item.WorkOrderId == workOrderId
                     && item.CorporationId == user.CorporationId);
@@ -128,13 +128,13 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 .AsNoTracking()
                 .Include(item => item.ServiceClient)
                 .Include(item => item.Product)
-                .Include(item => item.ShadeOption)
+                .Include(item => item.Parts!)
+                    .ThenInclude(item => item.Product)
                 .Include(item => item.Technician)
                 .Include(item => item.WorkOrder)
                     .ThenInclude(order => order!.Client)
                 .Include(item => item.WorkOrder)
                     .ThenInclude(order => order!.Vehicle)
-                .Include(item => item.Teeth)
                 .FirstOrDefaultAsync(item =>
                     item.WorkOrderDetailId == id
                     && item.CorporationId == user.CorporationId);
@@ -175,7 +175,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             Guid currentServiceId = current?.ServiceClientId ?? Guid.Empty;
             Guid? currentProductId = current?.ProductId;
             Guid? currentProductStorageId = current?.ProductStorageId;
-            Guid? currentShadeId = current?.ShadeOptionId;
             Guid? currentTechnicianId = current?.TechnicianId;
 
             var services = await _context.ServiceClients
@@ -189,17 +188,10 @@ public class WorkOrderDetailService : IWorkOrderDetailService
 
             var products = await _context.Products
                 .AsNoTracking()
+                .Include(item => item.Tax)
                 .Where(item =>
                     item.CorporationId == corporationId
                     && (item.Active || item.ProductId == currentProductId))
-                .OrderBy(item => item.Name)
-                .ToListAsync();
-
-            var shadeOptions = await _context.ShadeOptions
-                .AsNoTracking()
-                .Where(item =>
-                    item.CorporationId == corporationId
-                    && (item.Active || item.ShadeOptionId == currentShadeId))
                 .OrderBy(item => item.Name)
                 .ToListAsync();
 
@@ -245,12 +237,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                     StorageName = "Seleccione una bodega"
                 });
 
-                shadeOptions.Insert(0, new ShadeOption
-                {
-                    ShadeOptionId = Guid.Empty,
-                    Code = string.Empty,
-                    Name = _localizer[nameof(Resource.Select_Shade)]
-                });
                 technicians.Insert(0, new GuidItemModel
                 {
                     Value = Guid.Empty,
@@ -263,7 +249,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 Services = services,
                 Products = products,
                 ProductStorages = productStorages,
-                ShadeOptions = shadeOptions,
                 Technicians = technicians
             });
         }
@@ -316,6 +301,20 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             await _transaction.BeginTransactionAsync();
             _context.WorkOrderDetails.Add(model);
             await _transaction.SaveChangesAsync();
+
+            // Al agregar el ítem-Producto se descuenta del inventario de una vez.
+            string? inventoryError = await ReduceStockForDetailAsync(model, user);
+
+            if (inventoryError != null)
+            {
+                await _transaction.RollbackTransactionAsync();
+                return new ActionResponse<WorkOrderDetail>
+                {
+                    WasSuccess = false,
+                    Message = inventoryError
+                };
+            }
+
             await _scheduleSync.SyncWorkOrderDetailAsync(
                 model.WorkOrderDetailId,
                 user);
@@ -465,8 +464,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 .AsNoTracking()
                 .Include(item => item.ServiceClient)
                 .Include(item => item.Product)
-                .Include(item => item.ShadeOption)
-                .Include(item => item.Teeth)
                 .Include(item => item.WorkOrder)
                     .ThenInclude(order => order!.Client)
                 .Include(item => item.WorkOrder)
@@ -610,7 +607,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
         }
 
         var current = await _context.WorkOrderDetails
-            .Include(item => item.Teeth)
             .FirstOrDefaultAsync(item =>
                 item.WorkOrderDetailId == model.WorkOrderDetailId
                 && item.CorporationId == user.CorporationId);
@@ -637,23 +633,49 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             return validation;
         }
 
+        Guid? previousProductId = current.ProductId;
+        Guid? previousStorageId = current.ProductStorageId;
+        decimal previousProductQuantity = current.ProductQuantity;
+
         current.ServiceClientId = model.ServiceClientId;
         current.ProductId = model.ProductId;
         current.ProductStorageId = model.ProductStorageId;
-        current.ShadeOptionId = model.ShadeOptionId;
         current.TechnicianId = model.TechnicianId;
         current.Quantity = model.Quantity;
         current.ProductQuantity = model.ProductQuantity;
         current.UnitPrice = model.UnitPrice;
         current.TaxRate = model.TaxRate;
+        current.ProductUnitPrice = model.ProductUnitPrice;
+        current.ProductTaxRate = model.ProductTaxRate;
         current.Instructions = model.Instructions;
 
-        _context.WorkOrderDetailTeeth.RemoveRange(current.Teeth ?? []);
-        current.Teeth = model.Teeth;
+        bool productChanged = previousProductId != current.ProductId
+            || previousStorageId != current.ProductStorageId
+            || previousProductQuantity != current.ProductQuantity;
 
         try
         {
             await _transaction.BeginTransactionAsync();
+
+            if (productChanged)
+            {
+                // Se revierte el consumo anterior y se aplica el nuevo, para que
+                // editar la línea mantenga el inventario coherente.
+                await RestoreStockForDetailAsync(current, user);
+                await _transaction.SaveChangesAsync();
+
+                string? inventoryError = await ReduceStockForDetailAsync(current, user);
+
+                if (inventoryError != null)
+                {
+                    await _transaction.RollbackTransactionAsync();
+                    return new ActionResponse<WorkOrderDetail>
+                    {
+                        WasSuccess = false,
+                        Message = inventoryError
+                    };
+                }
+            }
 
             await _transaction.SaveChangesAsync();
             await _scheduleSync.SyncWorkOrderDetailAsync(
@@ -697,6 +719,38 @@ public class WorkOrderDetailService : IWorkOrderDetailService
         try
         {
             await _transaction.BeginTransactionAsync();
+
+            // Al quitar el ítem-Producto se restituye lo consumido al inventario.
+            await RestoreStockForDetailAsync(model, user);
+
+            var parts = await _context.WorkOrderDetailParts
+                .Where(item => item.WorkOrderDetailId == model.WorkOrderDetailId)
+                .ToListAsync();
+
+            var partIds = parts
+                .Select(item => item.WorkOrderDetailPartId)
+                .ToList();
+
+            var partMovements = await _context.InventoryMovements
+                .Where(item =>
+                    item.CorporationId == user.CorporationId
+                    && item.WorkOrderDetailPartId.HasValue
+                    && partIds.Contains(item.WorkOrderDetailPartId.Value)
+                    && item.MovementType == InventoryMovementType.WorkOrderConsumption)
+                .ToListAsync();
+
+            foreach (var movement in partMovements)
+            {
+                var stock = await _context.ProductStocks.FirstOrDefaultAsync(item =>
+                    item.CorporationId == user.CorporationId
+                    && item.ProductId == movement.ProductId
+                    && item.ProductStorageId == movement.ProductStorageId);
+
+                stock?.AddStock(Math.Abs(movement.Quantity));
+            }
+
+            _context.InventoryMovements.RemoveRange(partMovements);
+            _context.WorkOrderDetailParts.RemoveRange(parts);
             _context.WorkOrderDetails.Remove(model);
             await _transaction.SaveChangesAsync();
             await RecalculateOrderTotalAsync(order);
@@ -770,21 +824,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
         {
             await _transaction.BeginTransactionAsync();
 
-            if (model.Status == WorkOrderDetailStatus.Done)
-            {
-                string? inventoryError = await ConsumeProductAsync(detail, user);
-
-                if (inventoryError != null)
-                {
-                    await _transaction.RollbackTransactionAsync();
-                    return new ActionResponse<WorkOrderDetail>
-                    {
-                        WasSuccess = false,
-                        Message = inventoryError
-                    };
-                }
-            }
-
             await _transaction.SaveChangesAsync();
             await SynchronizeWorkOrderStatusAsync(detail.WorkOrder, user);
             await _scheduleSync.SyncWorkOrderDetailAsync(
@@ -817,6 +856,15 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 .Select(item => item.ServiceClientId)
                 .FirstOrDefaultAsync();
 
+        Guid currentProductId = model.WorkOrderDetailId == Guid.Empty
+            ? Guid.Empty
+            : await _context.WorkOrderDetails
+                .Where(item =>
+                    item.WorkOrderDetailId == model.WorkOrderDetailId
+                    && item.CorporationId == corporationId)
+                .Select(item => item.ProductId)
+                .FirstOrDefaultAsync() ?? Guid.Empty;
+
         var service = await _context.ServiceClients
             .Include(item => item.Tax)
             .FirstOrDefaultAsync(item =>
@@ -829,32 +877,32 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             return Fail<WorkOrderDetail>(nameof(Resource.Generic_InvalidModel));
         }
 
-        bool productIsValid = !service.RequiresProduct
-            || model.ProductId.HasValue
-            && model.ProductStorageId.HasValue
-            && model.ProductQuantity > 0
-            && await _context.Products.AnyAsync(item =>
-                item.ProductId == model.ProductId
-                && item.CorporationId == corporationId)
-            && await _context.ProductStorages.AnyAsync(item =>
-                item.ProductStorageId == model.ProductStorageId
-                && item.CorporationId == corporationId
-                && item.Active);
+        Product? product = null;
 
-        if (model.ProductId.HasValue
-            && (!model.ProductStorageId.HasValue || model.ProductQuantity <= 0))
+        if (model.ProductId.HasValue)
         {
-            productIsValid = false;
+            product = await _context.Products
+                .Include(item => item.Tax)
+                .FirstOrDefaultAsync(item =>
+                    item.ProductId == model.ProductId
+                    && item.CorporationId == corporationId
+                    && (item.Active || item.ProductId == currentProductId));
         }
 
-        bool shadeIsValid = !service.RequiresShade
-            || model.ShadeOptionId.HasValue
-            && await _context.ShadeOptions.AnyAsync(item =>
-                item.ShadeOptionId == model.ShadeOptionId
-                && item.CorporationId == corporationId);
+        // Los repuestos se registran como líneas independientes del servicio.
+        // El indicador del servicio orienta al usuario, pero no limita el detalle a uno.
+        bool productIsValid = true;
 
-        bool teethAreValid = !service.RequiresToothSelection
-            || model.Teeth?.Count > 0;
+        if (model.ProductId.HasValue)
+        {
+            productIsValid = productIsValid
+                && model.ProductStorageId.HasValue
+                && model.ProductQuantity > 0
+                && await _context.ProductStorages.AnyAsync(item =>
+                    item.ProductStorageId == model.ProductStorageId
+                    && item.CorporationId == corporationId
+                    && item.Active);
+        }
 
         bool technicianIsValid = !model.TechnicianId.HasValue
             || await _context.Technicians.AnyAsync(item =>
@@ -863,8 +911,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 && item.Active);
 
         if (!productIsValid
-            || !shadeIsValid
-            || !teethAreValid
             || !technicianIsValid)
         {
             return Fail<WorkOrderDetail>(nameof(Resource.Generic_InvalidModel));
@@ -873,13 +919,8 @@ public class WorkOrderDetailService : IWorkOrderDetailService
         model.CorporationId = corporationId;
         model.UnitPrice = service.Price;
         model.TaxRate = service.Tax?.Rate ?? 0;
-
-        foreach (var tooth in model.Teeth ?? [])
-        {
-            tooth.WorkOrderDetailToothId = Guid.Empty;
-            tooth.WorkOrderDetailId = model.WorkOrderDetailId;
-            tooth.CorporationId = corporationId;
-        }
+        model.ProductUnitPrice = product?.Price ?? 0;
+        model.ProductTaxRate = product?.Tax?.Rate ?? 0;
 
         return Success(model);
     }
@@ -901,11 +942,18 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 .SumAsync(item =>
                     item.Quantity
                     * item.UnitPrice
-                    * (1 + item.TaxRate / 100)),
+                    * (1 + item.TaxRate / 100)
+                    + (item.ProductId.HasValue
+                        ? item.ProductQuantity
+                          * item.ProductUnitPrice
+                          * (1 + item.ProductTaxRate / 100)
+                        : 0)),
             2);
     }
 
-    private async Task<string?> ConsumeProductAsync(WorkOrderDetail detail, User user)
+    // Descuenta del inventario la cantidad del ítem-Producto y registra el movimiento.
+    // Se invoca al AGREGAR la línea (o al re-aplicar tras una edición).
+    private async Task<string?> ReduceStockForDetailAsync(WorkOrderDetail detail, User user)
     {
         if (!detail.ProductId.HasValue)
         {
@@ -914,17 +962,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
 
         if (!detail.ProductStorageId.HasValue || detail.ProductQuantity <= 0)
         {
-            return "El repuesto debe tener una bodega y una cantidad válida antes de terminar el trabajo.";
-        }
-
-        bool alreadyConsumed = await _context.InventoryMovements.AnyAsync(item =>
-            item.CorporationId == user.CorporationId
-            && item.WorkOrderDetailId == detail.WorkOrderDetailId
-            && item.MovementType == InventoryMovementType.WorkOrderConsumption);
-
-        if (alreadyConsumed)
-        {
-            return null;
+            return "El repuesto debe tener una bodega y una cantidad válida.";
         }
 
         var stock = await _context.ProductStocks.FirstOrDefaultAsync(item =>
@@ -956,7 +994,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             Quantity = -detail.ProductQuantity,
             StockBefore = stockBefore,
             StockAfter = stock.Stock,
-            Reason = $"Consumo en orden de trabajo #{detail.WorkOrder?.WorkOrderNumber}",
+            Reason = "Consumo por ítem de orden de trabajo.",
             DateCreated = DateTime.UtcNow,
             UserId = user.Id,
             UserByName = $"{user.FirstName} {user.LastName}".Trim(),
@@ -964,6 +1002,30 @@ public class WorkOrderDetailService : IWorkOrderDetailService
         });
 
         return null;
+    }
+
+    // Restituye al inventario lo consumido por el ítem y elimina sus movimientos de consumo.
+    // Se invoca al QUITAR la línea (o antes de re-aplicar tras una edición).
+    private async Task RestoreStockForDetailAsync(WorkOrderDetail detail, User user)
+    {
+        var movements = await _context.InventoryMovements
+            .Where(item =>
+                item.CorporationId == user.CorporationId
+                && item.WorkOrderDetailId == detail.WorkOrderDetailId
+                && item.MovementType == InventoryMovementType.WorkOrderConsumption)
+            .ToListAsync();
+
+        foreach (var movement in movements)
+        {
+            var stock = await _context.ProductStocks.FirstOrDefaultAsync(item =>
+                item.CorporationId == user.CorporationId
+                && item.ProductId == movement.ProductId
+                && item.ProductStorageId == movement.ProductStorageId);
+
+            stock?.AddStock(Math.Abs(movement.Quantity));
+        }
+
+        _context.InventoryMovements.RemoveRange(movements);
     }
 
     private async Task SynchronizeWorkOrderStatusAsync(WorkOrder order, User user)
@@ -988,7 +1050,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             && statuses.All(status => status == WorkOrderDetailStatus.Done))
         {
             nextStatus = WorkOrderStatus.Done;
-            comment = _localizer[nameof(Resource.WorkOrder_AutoDelivery)];
+            comment = _localizer["WorkOrder_AutoCompleted"];
         }
         else if (statuses.Any(status => status == WorkOrderDetailStatus.Testing))
         {

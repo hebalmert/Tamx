@@ -220,9 +220,7 @@ public class ServiceClientService : IServiceClientService
         service.TaxId = model.TaxId;
         service.Price = model.Price;
         service.Active = model.Active;
-        service.TurnaroundDays = model.TurnaroundDays;
-        service.RequiresToothSelection = model.RequiresToothSelection;
-        service.RequiresShade = model.RequiresShade;
+        service.EstimatedHours = model.EstimatedHours;
         service.RequiresProduct = model.RequiresProduct;
 
         try

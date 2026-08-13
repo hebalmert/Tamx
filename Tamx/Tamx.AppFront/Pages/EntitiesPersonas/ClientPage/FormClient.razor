@@ -8,6 +8,21 @@
             </div>
 
             <div class="col-md-6">
+                <GenericSelectWrapper Tmodel="GuidItemModel" Items="DocumentTypes">
+                    <Body>
+                        <div class="mb-2">
+                            <div class="input-group">
+                                <span class="input-group-text" style="width:150px">Tipo documento</span>
+                                <select class="form-select" value="@Client.DocumentTypeId" @onchange="DocumentTypeChanged">
+                                    @foreach (GuidItemModel item in DocumentTypes!)
+                                    {
+                                        <option value="@item.Value">@item.Name</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </Body>
+                </GenericSelectWrapper>
                 <div class="mb-2">
                     <div class="input-group">
                         <span class="input-group-text" style="width:150px">Clínica/Empresa</span>

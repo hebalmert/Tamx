@@ -11,6 +11,7 @@ public class ProductStorageServiceX : IProductStorageServiceX
     private readonly IProductStorageService _service;
     public ProductStorageServiceX(IProductStorageService service) => _service = service;
     public Task<ActionResponse<IEnumerable<ProductStorage>>> GetAsync(PaginationDTO pagination, string username) => _service.GetAsync(pagination, username);
+    public Task<ActionResponse<ProductStorage>> GetAsync(Guid id, string username) => _service.GetAsync(id, username);
     public Task<ActionResponse<IEnumerable<ProductStorage>>> ComboAsync(string username) => _service.ComboAsync(username);
     public Task<ActionResponse<ProductStorage>> AddAsync(ProductStorage model, string username) => _service.AddAsync(model, username);
     public Task<ActionResponse<ProductStorage>> UpdateAsync(ProductStorage model, string username) => _service.UpdateAsync(model, username);

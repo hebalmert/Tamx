@@ -1,0 +1,43 @@
+<div class="image-gallery">
+    @if (Images is null)
+    {
+        <div class="image-gallery-loading">
+            <Loading />
+        </div>
+    }
+    else if (!ReadOnly || Images.Any())
+    {
+        <div class="image-gallery-grid">
+            @foreach (var image in Images)
+            {
+                <div class="image-gallery-item">
+                    <img src="@image.ImageFullPath" alt="@Title" />
+                    @if (!ReadOnly)
+                    {
+                        <div class="image-gallery-delete">
+                            <ButtonDelete TooTip="Eliminar foto"
+                                          OnClick="() => DeleteAsync(image.WorkOrderDetailImageId)" />
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (!Images.Any())
+            {
+                <div class="image-gallery-empty">
+                    <i class="fa fa-images"></i>
+                    <span>No hay fotos registradas.</span>
+                </div>
+            }
+        </div>
+
+        @if (!ReadOnly)
+        {
+            <div class="image-gallery-add">
+                <InputImageGeneral @key="_uploadKey"
+                                   Label="@Title"
+                                   ImageSelected="OnImageSelectedAsync" />
+            </div>
+        }
+    }
+</div>

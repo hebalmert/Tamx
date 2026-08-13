@@ -1,5 +1,6 @@
 using Tamx.Domain.EntitiesDent;
 using Tamx.Domain.EntitiesPayment;
+using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.Pagination;
 
@@ -7,6 +8,11 @@ namespace Tamx.AppService.InterfacePersonas;
 
 public interface IClientPortalService
 {
+    Task<ActionResponse<IEnumerable<WorkOrderDetailImage>>> GetDetailImagesAsync(
+        Guid workOrderDetailId,
+        WorkOrderImageType imageType,
+        string username);
+
     Task<ActionResponse<IEnumerable<CxCBill>>> GetBillsAsync(
         PaginationDTO pagination,
         string username);

@@ -37,13 +37,13 @@
     .nav-subitem:hover {
         opacity: 1;
         background-color: rgba(255,255,255,0.055) !important;
-        border-left-color: rgba(110,231,183,0.7) !important;
+        border-left-color: rgba(34,193,232,0.75) !important;
         border-radius: 0 5px 5px 0;
     }
 
     .nav-subitem.active {
         opacity: 1;
-        border-left-color: #6ee7b7 !important;
+        border-left-color: #22c1e8 !important;
         background-color: rgba(255,255,255,0.08) !important;
     }
 
@@ -138,11 +138,15 @@
     }
 
     .nav-item ::deep a.nav-subitem {
-        height: 2.35rem;
-        line-height: 2.35rem;
+        min-height: 2.35rem;
+        line-height: 1.2;
+        display: flex;
+        align-items: center;
         width: calc(100% - 1.7rem);
         margin-left: 1.35rem;
         margin-right: 0.35rem;
+        padding-top: 0.35rem;
+        padding-bottom: 0.35rem;
         padding-left: 1.1rem !important;
         background-color: transparent !important;
         border: 0 !important;

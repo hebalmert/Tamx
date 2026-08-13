@@ -1,0 +1,34 @@
+<EditForm Model="DocumentType" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:180px">Tipo de documento</span>
+            <InputText class="form-control" @bind-Value="DocumentType.DocumentName" />
+        </div>
+        <ValidationMessage For="@(() => DocumentType.DocumentName)" />
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:180px">Descripción</span>
+            <InputTextArea class="form-control" @bind-Value="DocumentType.Description" />
+        </div>
+        <ValidationMessage For="@(() => DocumentType.Description)" />
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:180px">Activo</span>
+            <div class="d-flex align-items-center ps-3">
+                <InputCheckbox @bind-Value="DocumentType.Active" class="form-check-input" />
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mt-5">
+        <ButtonFormSave IsSaving="IsSaving" />
+        <ButtonFormBack OnClick="ReturnAction" />
+    </div>
+</EditForm>

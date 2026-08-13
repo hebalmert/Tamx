@@ -1,0 +1,58 @@
+@page "/payroll"
+@layout MainLayout
+@attribute [Authorize(Roles = "Administrator")]
+
+<div class="container pt-4">
+    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px">
+        <h3>Nómina</h3>
+        <div class="row align-items-center mb-3">
+            <div class="col-md-3 d-flex justify-content-start">
+                <ButtonFormNew Style="width:130px" OnClick="() => ShowCreateModalAsync()" />
+            </div>
+        </div>
+        <hr />
+
+        <GenericList MyList="Periods">
+            <Body>
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Periodo</th>
+                                <th>Fecha inicio</th>
+                                <th>Fecha fin</th>
+                                <th>Total</th>
+                                <th></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Periods!)
+                            {
+                                <tr>
+                                    <td>@item.PeriodName</td>
+                                    <td>@item.StartDate.ToShortDateString()</td>
+                                    <td>@item.EndDate.ToShortDateString()</td>
+                                    <td>@item.Total.ToString("C2")</td>
+                                    <td style="width:1px">
+                                        <ButtonGeneric Icon="fa fa-eye"
+                                                       TooTip="Ver detalle"
+                                                       OnClick="() => ShowDetailsModalAsync(item.PayrollPeriodId)" />
+                                    </td>
+                                    <td style="width:1px">
+                                        <ButtonDelete OnClick="() => DeleteAsync(item.PayrollPeriodId)" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </Body>
+        </GenericList>
+
+        <hr />
+        <Pagination CurrentPage="CurrentPage"
+                    SelectedPage="SelectedPage"
+                    TotalPages="TotalPages" />
+    </div>
+</div>

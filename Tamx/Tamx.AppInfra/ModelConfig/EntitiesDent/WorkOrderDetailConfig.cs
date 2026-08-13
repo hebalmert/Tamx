@@ -13,6 +13,8 @@ public class WorkOrderDetailConfig : IEntityTypeConfiguration<WorkOrderDetail>
         builder.Property(item => item.WorkOrderDetailId).HasDefaultValueSql("NEWSEQUENTIALID()");
         builder.Property(item => item.UnitPrice).HasPrecision(18, 2);
         builder.Property(item => item.TaxRate).HasPrecision(5, 2);
+        builder.Property(item => item.ProductUnitPrice).HasPrecision(18, 2);
+        builder.Property(item => item.ProductTaxRate).HasPrecision(5, 2);
         builder.Property(item => item.Quantity).HasPrecision(18, 2);
         builder.Property(item => item.ProductQuantity).HasPrecision(18, 2);
         builder.Property(item => item.Status)
@@ -27,8 +29,6 @@ public class WorkOrderDetailConfig : IEntityTypeConfiguration<WorkOrderDetail>
             .HasForeignKey(item => item.ProductId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(item => item.ProductStorage).WithMany()
             .HasForeignKey(item => item.ProductStorageId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(item => item.ShadeOption).WithMany(shade => shade.WorkOrderDetails)
-            .HasForeignKey(item => item.ShadeOptionId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(item => item.Technician).WithMany(technician => technician.WorkOrderDetails)
             .HasForeignKey(item => item.TechnicianId).OnDelete(DeleteBehavior.Restrict);
     }

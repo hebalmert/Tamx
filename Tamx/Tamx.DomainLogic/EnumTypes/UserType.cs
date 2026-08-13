@@ -8,6 +8,5 @@ public enum UserType
     Cachier = 4,
     Collector = 5,
     Technician = 6,
-    Client = 7,
-    Patient = 8
+    Client = 7
 }

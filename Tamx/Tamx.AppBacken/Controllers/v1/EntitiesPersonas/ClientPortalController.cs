@@ -3,6 +3,7 @@ using Tamx.AppBack.Helper;
 using Tamx.AppInfra.ErrorHandling;
 using Tamx.AppServiceX.InterfacePersonas;
 using Tamx.DomainLogic.AppResponses;
+using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.Pagination;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -137,6 +138,32 @@ public class ClientPortalController : ControllerBase
                 HttpContext);
             var response = await _unitOfWork.GetWorkOrderAsync(id, claims.UserName);
 
+            return ResponseHelper.Format(response);
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception exception)
+        {
+            return StatusCode(
+                500,
+                _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+        }
+    }
+
+    [HttpGet("detail-images/{workOrderDetailId:guid}/{imageType:int}")]
+    public async Task<IActionResult> GetDetailImagesAsync(Guid workOrderDetailId, WorkOrderImageType imageType)
+    {
+        try
+        {
+            ClaimsDTOs claims = User.GetSecurityContextOrThrow(
+                _localizer,
+                HttpContext);
+            var response = await _unitOfWork.GetDetailImagesAsync(
+                workOrderDetailId,
+                imageType,
+                claims.UserName);
             return ResponseHelper.Format(response);
         }
         catch (ApplicationException exception)

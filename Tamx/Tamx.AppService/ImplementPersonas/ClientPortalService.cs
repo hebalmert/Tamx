@@ -6,12 +6,16 @@ using Tamx.AppService.InterfacePersonas;
 using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesDent;
 using Tamx.Domain.EntitiesPayment;
+using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.Pagination;
+using Tamx.DomainLogic.SettingModels;
+using Tamx.xFiles.FileHelper;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 
 namespace Tamx.AppService.ImplementPersonas;
 
@@ -20,21 +24,27 @@ public class ClientPortalService : IClientPortalService
     private readonly DataContext _context;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IUserHelper _users;
+    private readonly IFileStorage _files;
     private readonly HttpErrorHandler _errors;
     private readonly IStringLocalizer _localizer;
+    private readonly ImgSetting _images;
 
     public ClientPortalService(
         DataContext context,
         IHttpContextAccessor httpContextAccessor,
         IUserHelper users,
+        IFileStorage files,
         HttpErrorHandler errors,
-        IStringLocalizer localizer)
+        IStringLocalizer localizer,
+        IOptions<ImgSetting> images)
     {
         _context = context;
         _httpContextAccessor = httpContextAccessor;
         _users = users;
+        _files = files;
         _errors = errors;
         _localizer = localizer;
+        _images = images.Value;
     }
 
     public async Task<ActionResponse<IEnumerable<CxCBill>>> GetBillsAsync(
@@ -237,10 +247,6 @@ public class ClientPortalService : IClientPortalService
                 .Include(item => item.Details!)
                     .ThenInclude(item => item.Product)
                 .Include(item => item.Details!)
-                    .ThenInclude(item => item.ShadeOption)
-                .Include(item => item.Details!)
-                    .ThenInclude(item => item.Teeth)
-                .Include(item => item.Details!)
                     .ThenInclude(item => item.History)
                 .FirstOrDefaultAsync(item =>
                     item.WorkOrderId == id
@@ -255,6 +261,71 @@ public class ClientPortalService : IClientPortalService
         {
             return await _errors.HandleErrorAsync<WorkOrder>(exception);
         }
+    }
+
+    public async Task<ActionResponse<IEnumerable<WorkOrderDetailImage>>> GetDetailImagesAsync(
+        Guid workOrderDetailId,
+        WorkOrderImageType imageType,
+        string username)
+    {
+        try
+        {
+            User? user = await GetCorporateUserAsync(username);
+            Guid? clientId = user == null
+                ? null
+                : await GetClientIdAsync(user);
+
+            if (!clientId.HasValue)
+            {
+                return Fail<IEnumerable<WorkOrderDetailImage>>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            bool owned = await _context.WorkOrderDetails
+                .AsNoTracking()
+                .AnyAsync(item =>
+                    item.WorkOrderDetailId == workOrderDetailId
+                    && item.CorporationId == user!.CorporationId
+                    && item.WorkOrder!.ClientId == clientId.Value);
+
+            if (!owned)
+            {
+                return Fail<IEnumerable<WorkOrderDetailImage>>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            List<WorkOrderDetailImage> images = await _context.WorkOrderDetailImages
+                .AsNoTracking()
+                .Where(item =>
+                    item.WorkOrderDetailId == workOrderDetailId
+                    && item.ImageType == imageType
+                    && item.CorporationId == user!.CorporationId)
+                .OrderBy(item => item.DateCreated)
+                .ToListAsync();
+
+            foreach (WorkOrderDetailImage image in images)
+            {
+                image.ImageFullPath = await GetImageUrlAsync(image.Imagen, imageType);
+            }
+
+            return Success<IEnumerable<WorkOrderDetailImage>>(images);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<IEnumerable<WorkOrderDetailImage>>(exception);
+        }
+    }
+
+    private string ContainerFor(WorkOrderImageType imageType)
+    {
+        return imageType == WorkOrderImageType.Damage
+            ? _images.ImgDamages
+            : _images.ImgSpareParts;
+    }
+
+    private async Task<string> GetImageUrlAsync(string? name, WorkOrderImageType imageType)
+    {
+        return string.IsNullOrWhiteSpace(name)
+            ? _images.ImgNoImage
+            : await _files.GetBlobSasUrlAsync(name, ContainerFor(imageType), TimeSpan.FromMinutes(3)) ?? _images.ImgNoImage;
     }
 
     private async Task<User?> GetCorporateUserAsync(string username)

@@ -70,23 +70,6 @@ public partial class ClientWorkOrderSummary
             ?? string.Empty;
     }
 
-    private static string GetShadeName(WorkOrderDetail detail)
-    {
-        return detail.ShadeOption == null
-            ? string.Empty
-            : $"{detail.ShadeOption.Code} - {detail.ShadeOption.Name}";
-    }
-
-    private static string GetTeeth(WorkOrderDetail detail)
-    {
-        return string.Join(
-            ", ",
-            detail.Teeth?
-                .OrderBy(item => item.ToothNumber)
-                .Select(item => item.ToothNumber)
-                ?? []);
-    }
-
     private string GetWorkOrderStatusName(WorkOrderStatus status)
     {
         return EnumMultilLanguage.GetLocalizedName(status);

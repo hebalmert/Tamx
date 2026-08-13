@@ -1,7 +1,5 @@
 using Tamx.Domain.EntitiesDent;
 using Tamx.Domain.EntitiesDentDTO;
-using Tamx.Domain.EntitiesGen;
-using Tamx.Domain.EntitiesInven;
 using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Components;
@@ -36,79 +34,11 @@ public partial class FormWorkOrderDetail
             out Guid id)
             ? id
             : Guid.Empty;
-        Detail.ProductId = null;
-        Detail.ShadeOptionId = null;
-        Detail.Teeth = [];
-    }
-
-    private void ProductChanged(ChangeEventArgs eventArgs)
-    {
-        Detail.ProductId = ParseOptionalGuid(eventArgs.Value);
-    }
-
-    private void ProductStorageChanged(ChangeEventArgs eventArgs)
-    {
-        Detail.ProductStorageId = ParseOptionalGuid(eventArgs.Value);
-    }
-
-    private void ShadeChanged(ChangeEventArgs eventArgs)
-    {
-        Detail.ShadeOptionId = ParseOptionalGuid(eventArgs.Value);
     }
 
     private void TechnicianChanged(ChangeEventArgs eventArgs)
     {
         Detail.TechnicianId = ParseOptionalGuid(eventArgs.Value);
-    }
-
-    private void TeethChanged(ChangeEventArgs eventArgs)
-    {
-        Detail.Teeth = (eventArgs.Value?.ToString() ?? string.Empty)
-            .Split(
-                ',',
-                StringSplitOptions.RemoveEmptyEntries
-                | StringSplitOptions.TrimEntries)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(number => new WorkOrderDetailTooth
-            {
-                ToothNumber = number
-            })
-            .ToList();
-    }
-
-    private bool RequiresProduct()
-    {
-        return GetService()?.RequiresProduct == true;
-    }
-
-    private bool RequiresShade()
-    {
-        return GetService()?.RequiresShade == true;
-    }
-
-    private bool RequiresTeeth()
-    {
-        return GetService()?.RequiresToothSelection == true;
-    }
-
-    private ServiceClient? GetService()
-    {
-        return FormData?.Services.FirstOrDefault(item =>
-            item.ServiceClientId == Detail.ServiceClientId);
-    }
-
-    private string GetTeeth()
-    {
-        return string.Join(
-            ", ",
-            Detail.Teeth?.Select(item => item.ToothNumber) ?? []);
-    }
-
-    private static string GetShadeName(ShadeOption shade)
-    {
-        return string.IsNullOrWhiteSpace(shade.Code)
-            ? shade.Name
-            : $"{shade.Code} - {shade.Name}";
     }
 
     private static Guid? ParseOptionalGuid(object? value)

@@ -47,6 +47,10 @@ using Tamx.AppService.InterfacesInven;
 using Tamx.AppService.ImplementInven;
 using Tamx.AppServiceX.InterfaceInven;
 using Tamx.AppServiceX.ImplementInven;
+using Tamx.AppService.InterfacePayroll;
+using Tamx.AppService.ImplementPayroll;
+using Tamx.AppServiceX.InterfacePayroll;
+using Tamx.AppServiceX.ImplementPayroll;
 
 namespace Tamx.AppBack.DependencyInjection
 {
@@ -79,6 +83,8 @@ namespace Tamx.AppBack.DependencyInjection
             services.AddScoped<ISoftPlanService, SoftPlanService>();
             services.AddScoped<ITaxServiceX, TaxServiceX>();
             services.AddScoped<ITaxService, TaxService>();
+            services.AddScoped<IDocumentTypeServiceX, DocumentTypeServiceX>();
+            services.AddScoped<IDocumentTypeService, DocumentTypeService>();
             services.AddScoped<IRegisterServiceX, RegisterServiceX>();
             services.AddScoped<IRegisterService, RegisterService>();
             services.AddScoped<IServiceCategoryServiceX, ServiceCategoryServiceX>();
@@ -89,20 +95,22 @@ namespace Tamx.AppBack.DependencyInjection
             services.AddScoped<IProductCategoryService, ProductCategoryService>();
             services.AddScoped<IProductServiceX, ProductServiceX>();
             services.AddScoped<IProductService, ProductService>();
-            services.AddScoped<IShadeScaleServiceX, ShadeScaleServiceX>();
-            services.AddScoped<IShadeScaleService, ShadeScaleService>();
-            services.AddScoped<IShadeOptionServiceX, ShadeOptionServiceX>();
-            services.AddScoped<IShadeOptionService, ShadeOptionService>();
             services.AddScoped<IWorkOrderServiceX, WorkOrderServiceX>();
             services.AddScoped<IWorkOrderService, WorkOrderService>();
             services.AddScoped<IWorkOrderDetailServiceX, WorkOrderDetailServiceX>();
             services.AddScoped<IWorkOrderDetailService, WorkOrderDetailService>();
+            services.AddScoped<IWorkOrderDetailPartServiceX, WorkOrderDetailPartServiceX>();
+            services.AddScoped<IWorkOrderDetailPartService, WorkOrderDetailPartService>();
+            services.AddScoped<IWorkOrderDetailImageServiceX, WorkOrderDetailImageServiceX>();
+            services.AddScoped<IWorkOrderDetailImageService, WorkOrderDetailImageService>();
             services.AddScoped<IWorkOrderAcceptanceServiceX, WorkOrderAcceptanceServiceX>();
             services.AddScoped<IWorkOrderAcceptanceService, WorkOrderAcceptanceService>();
             services.AddScoped<IPurchaseServiceX, PurchaseServiceX>();
             services.AddScoped<IPurchaseService, PurchaseService>();
             services.AddScoped<IInventoryQueryServiceX, InventoryQueryServiceX>();
             services.AddScoped<IInventoryQueryService, InventoryQueryService>();
+            services.AddScoped<IInventoryCommandServiceX, InventoryCommandServiceX>();
+            services.AddScoped<IInventoryCommandService, InventoryCommandService>();
             services.AddScoped<IProductStorageServiceX, ProductStorageServiceX>();
             services.AddScoped<IProductStorageService, ProductStorageService>();
 
@@ -136,15 +144,20 @@ namespace Tamx.AppBack.DependencyInjection
             services.AddScoped<IClientService, ClientService>();
             services.AddScoped<IClientPortalServiceX, ClientPortalServiceX>();
             services.AddScoped<IClientPortalService, ClientPortalService>();
-            services.AddScoped<IPatientServiceX, PatientServiceX>();
-            services.AddScoped<IPatientService, PatientService>();
             services.AddScoped<IVehicleServiceX, VehicleServiceX>();
             services.AddScoped<IVehicleService, VehicleService>();
+            services.AddScoped<IVehicleHistoryServiceX, VehicleHistoryServiceX>();
+            services.AddScoped<IVehicleHistoryService, VehicleHistoryService>();
 
             // EntitiesTechnical
             services.AddScoped<ITecPaymentConfigServiceX, TecPaymentConfigServiceX>();
             services.AddScoped<ITecPaymentConfigService, TecPaymentConfigService>();
+
+            // EntitiesPayroll
+            services.AddScoped<IEmployeeServiceX, EmployeeServiceX>();
+            services.AddScoped<IEmployeeService, EmployeeService>();
+            services.AddScoped<IPayrollServiceX, PayrollServiceX>();
+            services.AddScoped<IPayrollService, PayrollService>();
         }
     }
 }
-

@@ -1,4 +1,5 @@
 @inherits ComponentBase
+@using Tamx.DomainLogic.EnumTypes
 
 <div class="modal fade show d-block"
      tabindex="-1"
@@ -75,8 +76,6 @@
                             <tr>
                                 <th>@Localizer[nameof(Resource.Service)]</th>
                                 <th>@Localizer[nameof(Resource.Product)]</th>
-                                <th>@Localizer[nameof(Resource.Shade)]</th>
-                                <th>@Localizer[nameof(Resource.Teeth)]</th>
                                 <th>@Localizer[nameof(Resource.Quantity)]</th>
                                 <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
                             </tr>
@@ -87,13 +86,34 @@
                                 <tr>
                                     <td>@item.ServiceClient?.ServiceName</td>
                                     <td>@item.Product?.Name</td>
-                                    <td>@GetShadeName(item)</td>
-                                    <td>@GetTeeth(item)</td>
                                     <td>@item.Quantity.ToString("N2")</td>
                                     <td>
                                         <span class="@GetDetailStatusCssClass(item.Status)">
                                             @GetDetailStatusName(item.Status)
                                         </span>
+                                    </td>
+                                </tr>
+
+                                <tr class="table-light">
+                                    <td colspan="4">
+                                        <div class="d-flex flex-wrap gap-4">
+                                            <div>
+                                                <strong class="d-block mb-1">Daños</strong>
+                                                <ImageGallery WorkOrderDetailId="item.WorkOrderDetailId"
+                                                              ImageType="WorkOrderImageType.Damage"
+                                                              ReadOnly="true"
+                                                              Title="Daños"
+                                                              ApiBaseUrl="api/v1/clientportal/detail-images" />
+                                            </div>
+                                            <div>
+                                                <strong class="d-block mb-1">Repuestos</strong>
+                                                <ImageGallery WorkOrderDetailId="item.WorkOrderDetailId"
+                                                              ImageType="WorkOrderImageType.SparePart"
+                                                              ReadOnly="true"
+                                                              Title="Repuestos"
+                                                              ApiBaseUrl="api/v1/clientportal/detail-images" />
+                                            </div>
+                                        </div>
                                     </td>
                                 </tr>
 

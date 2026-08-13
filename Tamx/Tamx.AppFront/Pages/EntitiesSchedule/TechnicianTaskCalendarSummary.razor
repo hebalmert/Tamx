@@ -107,28 +107,6 @@
                                    readonly />
                         </div>
                     </div>
-
-                    <div class="col-md-12">
-                        <div class="input-group">
-                            <span class="input-group-text" style="width:150px">
-                                @Localizer[nameof(Resource.WorkOrder_Shade)]
-                            </span>
-                            <input class="form-control"
-                                   value="@GetShadeName()"
-                                   readonly />
-                        </div>
-                    </div>
-
-                    <div class="col-md-12">
-                        <div class="input-group">
-                            <span class="input-group-text" style="width:150px">
-                                @Localizer[nameof(Resource.WorkOrder_Teeth)]
-                            </span>
-                            <input class="form-control"
-                                   value="@GetTeeth()"
-                                   readonly />
-                        </div>
-                    </div>
                 </div>
 
                 @if (!string.IsNullOrWhiteSpace(TaskDetail.Instructions))

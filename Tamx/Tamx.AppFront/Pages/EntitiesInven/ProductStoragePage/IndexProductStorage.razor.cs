@@ -1,4 +1,5 @@
 using CurrieTechnologies.Razor.SweetAlert2;
+using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
 using Tamx.Domain.EntitiesInven;
 using Tamx.HttpService;
@@ -8,69 +9,139 @@ namespace Tamx.AppFront.Pages.EntitiesInven.ProductStoragePage;
 
 public partial class IndexProductStorage
 {
-    [Inject] private IRepository Repository { get; set; } = null!;
-    [Inject] private HttpResponseHandler Responses { get; set; } = null!;
-    [Inject] private SweetAlertService Alerts { get; set; } = null!;
+    [Inject]
+    private IRepository Repository { get; set; } = null!;
+
+    [Inject]
+    private NavigationManager Navigation { get; set; } = null!;
+
+    [Inject]
+    private ModalService Modal { get; set; } = null!;
+
+    [Inject]
+    private SweetAlertService Alerts { get; set; } = null!;
+
+    [Inject]
+    private HttpResponseHandler Responses { get; set; } = null!;
 
     private const string BaseUrl = "api/v1/productstorages";
-    private List<ProductStorage>? Storages { get; set; }
-    private ProductStorage Model { get; set; } = new() { Active = true };
-    private string Filter { get; set; } = string.Empty;
-    private int CurrentPage { get; set; } = 1;
-    private int TotalPages { get; set; } = 1;
-    private bool IsSaving { get; set; }
+    private const int PageSize = 15;
 
-    protected override Task OnInitializedAsync() => LoadAsync(1);
+    private string Filter = string.Empty;
+    private int CurrentPage = 1;
+    private int TotalPages;
 
-    private async Task LoadAsync(int page)
+    public List<ProductStorage>? Storages { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        CurrentPage = page;
-        var response = await Repository.GetAsync<List<ProductStorage>>($"{BaseUrl}?page={page}&recordsnumber=15&filter={Uri.EscapeDataString(Filter)}");
-        if (!await Responses.HandleErrorAsync(response))
+        if (firstRender)
         {
-            Storages = response.Response ?? [];
-            TotalPages = response.HttpResponseMessage.Headers.TryGetValues("Totalpages", out var values) && int.TryParse(values.FirstOrDefault(), out int pages) ? pages : 1;
+            await LoadAsync();
         }
     }
 
-    private async Task SetFilterAsync(string value)
+    private Task SelectedPage(int page)
+    {
+        return LoadAsync(page);
+    }
+
+    private async Task SetFilterValue(string value)
     {
         Filter = value;
-        await LoadAsync(1);
+        await LoadAsync();
     }
 
-    private void Edit(ProductStorage item)
+    private async Task LoadAsync(int page = 1)
     {
-        Model = new ProductStorage { ProductStorageId = item.ProductStorageId, StorageName = item.StorageName, Active = item.Active };
-    }
+        CurrentPage = page;
 
-    private async Task NewAsync()
-    {
-        Model = new ProductStorage { Active = true };
+        string url = $"{BaseUrl}?page={page}&recordsnumber={PageSize}"
+            + (string.IsNullOrWhiteSpace(Filter)
+                ? string.Empty
+                : $"&filter={Uri.EscapeDataString(Filter)}");
+
+        var response = await Repository.GetAsync<List<ProductStorage>>(url);
+
+        if (await Responses.HandleErrorAsync(response))
+        {
+            Navigation.NavigateTo("/");
+            return;
+        }
+
+        Storages = response.Response;
+        TotalPages = int.Parse(
+            response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+
         await InvokeAsync(StateHasChanged);
     }
 
-    private async Task SaveAsync()
+    private async Task ShowModalAsync(Guid? id = null, bool isEdit = false)
     {
-        if (IsSaving) return;
-        IsSaving = true;
-        try
+        Type component;
+        Dictionary<string, object> parameters;
+
+        if (isEdit)
         {
-            var response = Model.ProductStorageId == Guid.Empty ? await Repository.PostAsync(BaseUrl, Model) : await Repository.PutAsync(BaseUrl, Model);
-            if (!await Responses.HandleErrorAsync(response))
+            component = typeof(EditProductStorage);
+            parameters = new Dictionary<string, object>
             {
-                await NewAsync();
-                await LoadAsync(CurrentPage);
-            }
+                { "Id", id! },
+                { "Title", "Editar bodega" }
+            };
         }
-        finally { IsSaving = false; }
+        else
+        {
+            component = typeof(CreateProductStorage);
+            parameters = new Dictionary<string, object>
+            {
+                { "Title", "Nueva bodega" }
+            };
+        }
+
+        await Modal.ShowAsync(component, parameters, async result =>
+        {
+            if (result.Succeeded)
+            {
+                await LoadAsync(CurrentPage);
+                await Alerts.FireAsync(
+                    isEdit ? "Bodega actualizada" : "Bodega creada",
+                    isEdit
+                        ? "La bodega fue actualizada correctamente."
+                        : "La bodega fue creada correctamente.",
+                    SweetAlertIcon.Success);
+            }
+        });
     }
 
     private async Task DeleteAsync(Guid id)
     {
-        var confirmation = await Alerts.FireAsync(new SweetAlertOptions { Title = "Eliminar bodega", Text = "¿Desea eliminar esta bodega?", Icon = SweetAlertIcon.Question, ShowCancelButton = true });
-        if (confirmation.IsDismissed || confirmation.Value != "true") return;
+        var confirm = await Alerts.FireAsync(new SweetAlertOptions
+        {
+            Title = "Eliminar bodega",
+            Text = "¿Desea eliminar esta bodega?",
+            Icon = SweetAlertIcon.Question,
+            ShowCancelButton = true,
+            ConfirmButtonText = "Eliminar",
+            CancelButtonText = "Cancelar"
+        });
+
+        if (confirm.IsDismissed || confirm.Value != "true")
+        {
+            return;
+        }
+
         var response = await Repository.DeleteAsync($"{BaseUrl}/{id}");
-        if (!await Responses.HandleErrorAsync(response)) await LoadAsync(CurrentPage);
+
+        if (await Responses.HandleErrorAsync(response))
+        {
+            return;
+        }
+
+        await LoadAsync(CurrentPage);
+        await Alerts.FireAsync(
+            "Bodega eliminada",
+            "La bodega fue eliminada correctamente.",
+            SweetAlertIcon.Success);
     }
 }

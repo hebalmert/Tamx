@@ -13,7 +13,8 @@ public class ClientConfig : IEntityTypeConfiguration<Client>
         builder.Property(x => x.DateCreated).HasColumnType("date");
         builder.HasIndex(x => x.UserName).IsUnique();
         builder.HasIndex(x => x.Email).IsUnique();
-        builder.HasIndex(x => new { x.CorporationId, x.Document }).IsUnique();
+        builder.HasIndex(x => new { x.CorporationId, x.DocumentTypeId, x.Document }).IsUnique();
         builder.HasOne(x => x.Corporation).WithMany().HasForeignKey(x => x.CorporationId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(x => x.DocumentType).WithMany(x => x.Clients).HasForeignKey(x => x.DocumentTypeId).OnDelete(DeleteBehavior.Restrict);
     }
 }

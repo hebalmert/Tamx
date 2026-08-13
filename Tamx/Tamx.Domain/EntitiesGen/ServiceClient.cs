@@ -44,11 +44,7 @@ public class ServiceClient
     [Display(Name = nameof(Resource.Active), ResourceType = typeof(Resource))]
     public bool Active { get; set; }
 
-    public int TurnaroundDays { get; set; }
-
-    public bool RequiresToothSelection { get; set; }
-
-    public bool RequiresShade { get; set; }
+    public int EstimatedHours { get; set; }
 
     public bool RequiresProduct { get; set; }
 

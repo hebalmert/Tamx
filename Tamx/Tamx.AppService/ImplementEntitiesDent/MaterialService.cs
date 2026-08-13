@@ -8,10 +8,13 @@ using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesDent;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.Pagination;
+using Tamx.DomainLogic.SettingModels;
+using Tamx.xFiles.FileHelper;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 
 namespace Tamx.AppService.ImplementEntitiesDent;
 
@@ -21,23 +24,29 @@ public class ProductService : IProductService
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ITransactionManager _transaction;
     private readonly IUserHelper _users;
+    private readonly IFileStorage _files;
     private readonly HttpErrorHandler _errors;
     private readonly IStringLocalizer _localizer;
+    private readonly ImgSetting _images;
 
     public ProductService(
         DataContext context,
         IHttpContextAccessor httpContextAccessor,
         ITransactionManager transaction,
         IUserHelper users,
+        IFileStorage files,
         HttpErrorHandler errors,
-        IStringLocalizer localizer)
+        IStringLocalizer localizer,
+        IOptions<ImgSetting> images)
     {
         _context = context;
         _httpContextAccessor = httpContextAccessor;
         _transaction = transaction;
         _users = users;
+        _files = files;
         _errors = errors;
         _localizer = localizer;
+        _images = images.Value;
     }
 
     public async Task<ActionResponse<IEnumerable<Product>>> ComboAsync(Guid categoryId, string username)
@@ -101,6 +110,8 @@ public class ProductService : IProductService
                 .Paginate(pagination)
                 .ToListAsync();
 
+            await SetImageUrlsAsync(products);
+
             return Success<IEnumerable<Product>>(products);
         }
         catch (Exception exception)
@@ -130,6 +141,9 @@ public class ProductService : IProductService
             {
                 return Fail<Product>(nameof(Resource.Generic_IdNotFound));
             }
+
+            model.ImageFullPath1 = await GetImageUrlAsync(model.Imagen1);
+            model.ImageFullPath2 = await GetImageUrlAsync(model.Imagen2);
 
             return Success(model);
         }
@@ -173,6 +187,13 @@ public class ProductService : IProductService
         try
         {
             await _transaction.BeginTransactionAsync();
+
+            if (!string.IsNullOrWhiteSpace(model.ImgBase64_1))
+                model.Imagen1 = await SaveImageAsync(model.ImgBase64_1, null);
+
+            if (!string.IsNullOrWhiteSpace(model.ImgBase64_2))
+                model.Imagen2 = await SaveImageAsync(model.ImgBase64_2, null);
+
             _context.Products.Add(model);
             await _transaction.SaveChangesAsync();
             await _transaction.CommitTransactionAsync();
@@ -182,6 +203,8 @@ public class ProductService : IProductService
         catch (Exception exception)
         {
             await _transaction.RollbackTransactionAsync();
+            await RemoveImageAsync(model.Imagen1);
+            await RemoveImageAsync(model.Imagen2);
             return await _errors.HandleErrorAsync<Product>(exception);
         }
     }
@@ -231,6 +254,12 @@ public class ProductService : IProductService
         current.TaxId = model.TaxId;
         current.Active = model.Active;
 
+        if (!string.IsNullOrWhiteSpace(model.ImgBase64_1))
+            current.Imagen1 = await SaveImageAsync(model.ImgBase64_1, current.Imagen1);
+
+        if (!string.IsNullOrWhiteSpace(model.ImgBase64_2))
+            current.Imagen2 = await SaveImageAsync(model.ImgBase64_2, current.Imagen2);
+
         try
         {
             await _transaction.SaveChangesAsync();
@@ -265,6 +294,8 @@ public class ProductService : IProductService
         {
             _context.Products.Remove(model);
             await _transaction.SaveChangesAsync();
+            await RemoveImageAsync(model.Imagen1);
+            await RemoveImageAsync(model.Imagen2);
 
             return Success(true);
         }
@@ -272,6 +303,36 @@ public class ProductService : IProductService
         {
             return await _errors.HandleErrorAsync<bool>(exception);
         }
+    }
+
+    private async Task SetImageUrlsAsync(IEnumerable<Product> products)
+    {
+        foreach (var product in products)
+        {
+            product.ImageFullPath1 = await GetImageUrlAsync(product.Imagen1);
+            product.ImageFullPath2 = await GetImageUrlAsync(product.Imagen2);
+        }
+    }
+
+    private async Task<string> SaveImageAsync(string base64, string? currentName)
+    {
+        string name = currentName ?? $"{Guid.NewGuid()}.jpg";
+        return await _files.SaveImageAsync(Convert.FromBase64String(base64), name, _images.ImgProduct);
+    }
+
+    private async Task RemoveImageAsync(string? name)
+    {
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            await _files.RemoveFileAsync(_images.ImgProduct, name);
+        }
+    }
+
+    private async Task<string> GetImageUrlAsync(string? name)
+    {
+        return string.IsNullOrWhiteSpace(name)
+            ? _images.ImgNoImage
+            : await _files.GetBlobSasUrlAsync(name, _images.ImgProduct, TimeSpan.FromMinutes(3)) ?? _images.ImgNoImage;
     }
 
     private async Task<bool> CategoryExistsAsync(Guid id, int corporationId)

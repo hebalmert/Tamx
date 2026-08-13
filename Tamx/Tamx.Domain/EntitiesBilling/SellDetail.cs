@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesDent;
+using Tamx.DomainLogic.EnumTypes;
 
 namespace Tamx.Domain.EntitiesBilling;
 
@@ -9,6 +10,8 @@ public class SellDetail
     public Guid SellDetailId { get; set; }
     public Guid SellId { get; set; }
     public Guid WorkOrderDetailId { get; set; }
+    public Guid? WorkOrderDetailPartId { get; set; }
+    public SellDetailType DetailType { get; set; }
 
     [MaxLength(50)]
     public string? ServiceCode { get; set; }
@@ -18,12 +21,6 @@ public class SellDetail
 
     [MaxLength(250)]
     public string? ProductName { get; set; }
-
-    [MaxLength(250)]
-    public string? ShadeName { get; set; }
-
-    [MaxLength(250)]
-    public string? Teeth { get; set; }
 
     [MaxLength(1000)]
     public string? Instructions { get; set; }
@@ -42,4 +39,5 @@ public class SellDetail
     public Corporation? Corporation { get; set; }
     public Sell? Sell { get; set; }
     public WorkOrderDetail? WorkOrderDetail { get; set; }
+    public WorkOrderDetailPart? WorkOrderDetailPart { get; set; }
 }

@@ -1475,21 +1475,6 @@
   <data name="Generic_CorporationEmailProviderRequired" xml:space="preserve">
     <value>Antes de crear usuarios, configure un proveedor de correo predeterminado, activo y válido para la corporación.</value>
   </data>
-  <data name="Patient" xml:space="preserve">
-    <value>Paciente</value>
-  </data>
-  <data name="Create_Patient" xml:space="preserve">
-    <value>Crear Paciente</value>
-  </data>
-  <data name="Edit_Patient" xml:space="preserve">
-    <value>Editar Paciente</value>
-  </data>
-  <data name="Control_Patient" xml:space="preserve">
-    <value>Control de Pacientes</value>
-  </data>
-  <data name="Select_Patient" xml:space="preserve">
-    <value>[Seleccione Paciente]</value>
-  </data>
   <data name="EmailProviderTest_Subject" xml:space="preserve">
     <value>Prueba del proveedor de correo</value>
   </data>
@@ -1536,15 +1521,11 @@
   <data name="TecPaymentConfig_SaveSuccessTitle" xml:space="preserve"><value>Configuración de pago</value></data>
   <data name="TecPaymentConfig_SaveSuccessMessage" xml:space="preserve"><value>La configuración de pago fue guardada correctamente.</value></data>
   <data name="ServiceRequirements" xml:space="preserve"><value>Requiere</value></data>
-  <data name="RequiresToothSelection" xml:space="preserve"><value>Selección de dientes</value></data>
-  <data name="RequiresShade" xml:space="preserve"><value>Selección de tono</value></data>
   <data name="RequiresProduct" xml:space="preserve"><value>Selección de product</value></data>
-  <data name="TurnaroundDays" xml:space="preserve"><value>Días de entrega</value></data>
   <data name="WorkOrderStatus_Received" xml:space="preserve"><value>Recibida</value></data>
   <data name="WorkOrderStatus_Validation" xml:space="preserve"><value>Validación</value></data>
   <data name="WorkOrderStatus_InProduction" xml:space="preserve"><value>En producción</value></data>
   <data name="WorkOrderStatus_QualityControl" xml:space="preserve"><value>Control de calidad</value></data>
-  <data name="WorkOrderStatus_ReadyForDelivery" xml:space="preserve"><value>Lista para entregar</value></data>
   <data name="WorkOrderStatus_Delivered" xml:space="preserve"><value>Entregada</value></data>
   <data name="WorkOrderStatus_Cancelled" xml:space="preserve"><value>Cancelada</value></data>
   <data name="WorkOrderStatus_Rework" xml:space="preserve"><value>Rehacer</value></data>
@@ -1555,7 +1536,6 @@
   <data name="WorkOrder_EditTitle" xml:space="preserve"><value>Editar orden de trabajo</value></data>
   <data name="WorkOrder_Number" xml:space="preserve"><value>Número</value></data>
   <data name="WorkOrder_Client" xml:space="preserve"><value>Cliente</value></data>
-  <data name="WorkOrder_Patient" xml:space="preserve"><value>Paciente</value></data>
   <data name="WorkOrder_Technician" xml:space="preserve"><value>Técnico</value></data>
   <data name="WorkOrder_DueDate" xml:space="preserve"><value>Fecha de entrega</value></data>
   <data name="WorkOrder_Status" xml:space="preserve"><value>Estado</value></data>
@@ -1567,15 +1547,12 @@
   <data name="WorkOrder_AddService" xml:space="preserve"><value>Agregar servicio</value></data>
   <data name="WorkOrder_Quantity" xml:space="preserve"><value>Cantidad</value></data>
   <data name="WorkOrder_Product" xml:space="preserve"><value>Product</value></data>
-  <data name="WorkOrder_Shade" xml:space="preserve"><value>Tono</value></data>
-  <data name="WorkOrder_Teeth" xml:space="preserve"><value>Dientes</value></data>
   <data name="WorkOrder_Instructions" xml:space="preserve"><value>Instrucciones</value></data>
   <data name="WorkOrder_Select" xml:space="preserve"><value>Seleccione</value></data>
   <data name="WorkOrder_Unassigned" xml:space="preserve"><value>Sin asignar</value></data>
   <data name="Select_Priority" xml:space="preserve"><value>[Seleccione Prioridad]</value></data>
   <data name="Select_Service" xml:space="preserve"><value>[Seleccione Servicio]</value></data>
   <data name="Select_Product" xml:space="preserve"><value>[Seleccione Product]</value></data>
-  <data name="Select_Shade" xml:space="preserve"><value>[Seleccione Tono]</value></data>
   <data name="WorkOrder_DateCreated" xml:space="preserve"><value>Fecha de creación</value></data>
   <data name="WorkOrder_AssignedByBackend" xml:space="preserve"><value>Asignada al guardar</value></data>
   <data name="WorkOrderStatus_Draft" xml:space="preserve"><value>Borrador</value></data>
@@ -1590,11 +1567,10 @@
   <data name="WorkOrderDetail_HistoryCreated" xml:space="preserve"><value>Se agregó el servicio a la orden de trabajo.</value></data>
   <data name="WorkOrder_AssignAllTechnicians" xml:space="preserve"><value>Asigne un técnico a cada servicio antes de validar la orden de trabajo.</value></data>
   <data name="WorkOrder_AutoDevolution" xml:space="preserve"><value>La orden entró en devolución porque uno de sus servicios fue devuelto.</value></data>
-  <data name="WorkOrder_AutoDelivery" xml:space="preserve"><value>Todos los servicios están terminados. La orden está lista para entregar.</value></data>
+  <data name="WorkOrder_AutoCompleted" xml:space="preserve"><value>Todos los servicios están terminados. La orden está finalizada.</value></data>
   <data name="WorkOrder_AutoInProgress" xml:space="preserve"><value>La orden pasó a proceso porque comenzó el trabajo técnico.</value></data>
   <data name="WorkOrder_AutoValidation" xml:space="preserve"><value>Todos los servicios están pendientes de trabajo técnico.</value></data>
   <data name="WorkOrderStatus_InProgress" xml:space="preserve"><value>En proceso</value></data>
-  <data name="WorkOrderStatus_Delivery" xml:space="preserve"><value>Entrega</value></data>
   <data name="WorkOrderStatus_Devolution" xml:space="preserve"><value>Devolución</value></data>
   <data name="WorkOrderStatus_Closed" xml:space="preserve"><value>Cerrada</value></data>
   <data name="WorkOrderDetailStatus_Pending" xml:space="preserve"><value>Pendiente</value></data>
@@ -1606,7 +1582,7 @@
   <data name="WorkOrder_History" xml:space="preserve"><value>Historial de la orden</value></data>
   <data name="WorkOrderDetail_History" xml:space="preserve"><value>Historial del servicio</value></data>
   <data name="WorkOrderDetail_MyJobs" xml:space="preserve"><value>Mis trabajos</value></data>
-  <data name="WorkOrder_DeliveryRequiresDoneDetails" xml:space="preserve"><value>La orden de trabajo solo puede pasar a Entrega cuando todos los servicios estén Terminados.</value></data>
+  <data name="WorkOrder_DoneRequiresDoneDetails" xml:space="preserve"><value>La orden de trabajo solo puede finalizar cuando todos los servicios estén terminados.</value></data>
   <data name="WorkOrderCalendar" xml:space="preserve"><value>Calendario de órdenes</value></data>
   <data name="TechnicianCalendar" xml:space="preserve"><value>Calendario de técnicos</value></data>
   <data name="WorkOrder_DeleteHasDetails" xml:space="preserve"><value>No se puede eliminar la orden porque contiene servicios. Elimine primero los servicios asociados.</value></data>
@@ -1636,8 +1612,6 @@
   <data name="PaymentMethod_Other" xml:space="preserve"><value>Otro</value></data>
   <data name="Status_CommentRequired" xml:space="preserve"><value>Debe agregar un comentario antes de cambiar el estado.</value></data>
   <data name="RegisteredBy" xml:space="preserve"><value>Registrado por</value></data>
-  <data name="Shade" xml:space="preserve"><value>Tono</value></data>
-  <data name="Teeth" xml:space="preserve"><value>Dientes</value></data>
   <data name="UnitPrice" xml:space="preserve"><value>Precio unitario</value></data>
   <data name="TaxRate" xml:space="preserve"><value>Tasa de impuesto</value></data>
   <data name="Instructions" xml:space="preserve"><value>Instrucciones</value></data>

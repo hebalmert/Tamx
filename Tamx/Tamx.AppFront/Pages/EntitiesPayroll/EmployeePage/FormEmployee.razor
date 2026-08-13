@@ -1,0 +1,81 @@
+<EditForm Model="Employee" OnValidSubmit="OnSubmit">
+    <DataAnnotationsValidator />
+
+    <div class="row">
+        <div class="col-md-12 mb-2">
+            <div class="input-group">
+                <span class="input-group-text" style="width: 150px">
+                    Nombre
+                </span>
+                <InputText class="form-control" @bind-Value="Employee.FirstName" />
+            </div>
+            <ValidationMessage For="@(() => Employee.FirstName)" />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 mb-2">
+            <div class="input-group">
+                <span class="input-group-text" style="width: 150px">
+                    Apellido
+                </span>
+                <InputText class="form-control" @bind-Value="Employee.LastName" />
+            </div>
+            <ValidationMessage For="@(() => Employee.LastName)" />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 mb-2">
+            <div class="input-group">
+                <span class="input-group-text" style="width: 150px">
+                    Documento
+                </span>
+                <InputText class="form-control" @bind-Value="Employee.Document" />
+            </div>
+            <ValidationMessage For="@(() => Employee.Document)" />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 mb-2">
+            <div class="input-group">
+                <span class="input-group-text" style="width: 150px">
+                    Cargo
+                </span>
+                <InputText class="form-control" @bind-Value="Employee.Position" />
+            </div>
+            <ValidationMessage For="@(() => Employee.Position)" />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 mb-2">
+            <div class="input-group">
+                <span class="input-group-text" style="width: 150px">
+                    Sueldo
+                </span>
+                <InputNumber class="form-control" @bind-Value="Employee.MonthlySalary" />
+            </div>
+            <ValidationMessage For="@(() => Employee.MonthlySalary)" />
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 mb-2">
+            <div class="input-group">
+                <span class="input-group-text" style="width: 150px">
+                    Activo
+                </span>
+                <div class="d-flex align-items-center ps-3">
+                    <InputCheckbox @bind-Value="Employee.Active" class="form-check-input me-2" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-center gap-3 mt-5">
+        <ButtonFormSave IsSaving="IsSaving" />
+        <ButtonFormBack OnClick="ReturnAction" />
+    </div>
+</EditForm>

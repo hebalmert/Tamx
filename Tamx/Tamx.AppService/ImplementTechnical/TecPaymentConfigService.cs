@@ -3,7 +3,10 @@ using Tamx.AppInfra.ErrorHandling;
 using Tamx.AppInfra.UserHelper;
 using Tamx.AppService.InterfaceTechnical;
 using Tamx.Domain.Entities;
+using Tamx.Domain.EntitiesPayroll;
+using Tamx.Domain.EntitiesPersonas;
 using Tamx.Domain.EntitiesTechnical;
+using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.xLanguage.Resources;
 using Microsoft.EntityFrameworkCore;
@@ -56,6 +59,7 @@ public class TecPaymentConfigService : ITecPaymentConfigService
         {
             ApplyAudit(model, owner, corporationId, isNew: true);
             _context.TecPaymentConfigs.Add(model);
+            await SyncSalaryEmployeeAsync(model, corporationId);
             await _context.SaveChangesAsync();
             return Success(model);
         }
@@ -80,12 +84,67 @@ public class TecPaymentConfigService : ITecPaymentConfigService
             current.LastModifiedDate = DateTime.UtcNow;
             current.LastModifiedByUserId = owner.Id;
             current.LastModifiedByName = GetFullName(owner);
+            await SyncSalaryEmployeeAsync(current, corporationId);
             await _context.SaveChangesAsync();
             return Success(current);
         }
         catch (Exception ex)
         {
             return await _errors.HandleErrorAsync<TecPaymentConfig>(ex);
+        }
+    }
+
+    // Sincroniza el Employee de nomina vinculado a un tecnico a sueldo.
+    //  - MonthlySalary + Active  -> crea o actualiza el Employee (entra a nomina con su sueldo).
+    //  - Cualquier otro caso     -> desactiva el Employee vinculado (sale de nomina, sin borrar historial).
+    // No hace SaveChanges: los cambios se persisten con el SaveChanges del metodo llamador.
+    private async Task SyncSalaryEmployeeAsync(TecPaymentConfig config, int corporationId)
+    {
+        Employee? linked = await _context.Employees
+            .FirstOrDefaultAsync(item => item.TechnicianId == config.TechnicianId && item.CorporationId == corporationId);
+
+        bool onSalary = config.Active && config.PaymentMethod == TecPaymentMethod.MonthlySalary;
+
+        if (!onSalary)
+        {
+            if (linked != null && linked.Active)
+            {
+                linked.Active = false;
+            }
+            return;
+        }
+
+        Technician? technician = await _context.Technicians
+            .FirstOrDefaultAsync(item => item.TechnicianId == config.TechnicianId && item.CorporationId == corporationId);
+        if (technician == null)
+        {
+            return;
+        }
+
+        if (linked == null)
+        {
+            // Se crea el Employee vinculado para que la nomina lo tome.
+            _context.Employees.Add(new Employee
+            {
+                DateCreated = DateTime.Today,
+                FirstName = technician.FirstName,
+                LastName = technician.LastName,
+                Document = technician.Document,
+                Position = "Técnico",
+                MonthlySalary = config.PaymentValue,
+                Active = true,
+                TechnicianId = technician.TechnicianId,
+                CorporationId = corporationId
+            });
+        }
+        else
+        {
+            // Se actualiza el sueldo y se reactiva por si estaba dado de baja.
+            linked.FirstName = technician.FirstName;
+            linked.LastName = technician.LastName;
+            linked.Document = technician.Document;
+            linked.MonthlySalary = config.PaymentValue;
+            linked.Active = true;
         }
     }
 

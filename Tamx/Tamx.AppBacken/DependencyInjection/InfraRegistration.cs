@@ -33,7 +33,6 @@ namespace Tamx.AppBack.DependencyInjection
             services.AddScoped<IFileStorage, FileStorage>();
             services.AddScoped<IPdfSignatureService, PdfSignatureService>();
             services.AddScoped<IWorkOrderAcceptancePdfService, WorkOrderAcceptancePdfService>();
-            services.AddScoped<IExcelParser, ExcelParser>();
             services.AddScoped<IExcelExporter, ExcelExporter>();
 
 

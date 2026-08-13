@@ -1,4 +1,5 @@
 using Tamx.Domain.Entities;
+using Tamx.Domain.EntitiesGen;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.xLanguage.Resources;
 using System.ComponentModel.DataAnnotations;
@@ -26,6 +27,9 @@ public class Client
     [Required, MaxLength(25)]
     [Display(Name = nameof(Resource.Document), ResourceType = typeof(Resource))]
     public string Document { get; set; } = null!;
+
+    public Guid? DocumentTypeId { get; set; }
+    public DocumentType? DocumentType { get; set; }
 
 
     [Required, MaxLength(25)]

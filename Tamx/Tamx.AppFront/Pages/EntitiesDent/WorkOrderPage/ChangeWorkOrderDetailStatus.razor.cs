@@ -40,6 +40,12 @@ public partial class ChangeWorkOrderDetailStatus
     private List<IntItemModel>? StatusOptions;
     private bool IsSaving;
     private string? ValidationMessage;
+    private WorkOrderImageType? GalleryType;
+
+    private void ToggleGallery(WorkOrderImageType imageType)
+    {
+        GalleryType = GalleryType == imageType ? null : imageType;
+    }
 
     protected override async Task OnInitializedAsync()
     {

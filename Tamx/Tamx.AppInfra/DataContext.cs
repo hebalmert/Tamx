@@ -9,6 +9,7 @@ using Tamx.Domain.EntitiesSchedule;
 using Tamx.Domain.EntitiesBilling;
 using Tamx.Domain.EntitiesPayment;
 using Tamx.Domain.EntitiesInven;
+using Tamx.Domain.EntitiesPayroll;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
@@ -43,19 +44,19 @@ public class DataContext : IdentityDbContext<User>
 
     //EntitiesGen
     public DbSet<Tax> Taxes => Set<Tax>();
+    public DbSet<DocumentType> DocumentTypes => Set<DocumentType>();
     public DbSet<Register> Registers => Set<Register>();
     public DbSet<Zone> Zones => Set<Zone>();
     public DbSet<ServiceCategory> ServiceCategories => Set<ServiceCategory>();
     public DbSet<ServiceClient> ServiceClients => Set<ServiceClient>();
     public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
     public DbSet<Product> Products => Set<Product>();
-    public DbSet<ShadeScale> ShadeScales => Set<ShadeScale>();
-    public DbSet<ShadeOption> ShadeOptions => Set<ShadeOption>();
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
     public DbSet<WorkOrderDetail> WorkOrderDetails => Set<WorkOrderDetail>();
-    public DbSet<WorkOrderDetailTooth> WorkOrderDetailTeeth => Set<WorkOrderDetailTooth>();
+    public DbSet<WorkOrderDetailPart> WorkOrderDetailParts => Set<WorkOrderDetailPart>();
     public DbSet<WorkOrderHistory> WorkOrderHistories => Set<WorkOrderHistory>();
     public DbSet<WorkOrderDetailHistory> WorkOrderDetailHistories => Set<WorkOrderDetailHistory>();
+    public DbSet<WorkOrderDetailImage> WorkOrderDetailImages => Set<WorkOrderDetailImage>();
     public DbSet<WorkOrderAcceptance> WorkOrderAcceptances => Set<WorkOrderAcceptance>();
 
     // EntitiesInven
@@ -86,11 +87,15 @@ public class DataContext : IdentityDbContext<User>
     //EntitiesPersonas
     public DbSet<Technician> Technicians => Set<Technician>();
     public DbSet<Client> Clients => Set<Client>();
-    public DbSet<Patient> Patients => Set<Patient>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
 
     // EntitiesTechnical
     public DbSet<TecPaymentConfig> TecPaymentConfigs => Set<TecPaymentConfig>();
+
+    // EntitiesPayroll
+    public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<PayrollPeriod> PayrollPeriods => Set<PayrollPeriod>();
+    public DbSet<PayrollDetail> PayrollDetails => Set<PayrollDetail>();
 
 
     //Esta parte nos permite tomar las configuraciones desde otra ubicacion, para mantener el codigo mas ordenado

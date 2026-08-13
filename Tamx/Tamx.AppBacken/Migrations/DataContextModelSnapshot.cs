@@ -770,6 +770,9 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<int>("CorporationId")
                         .HasColumnType("int");
 
+                    b.Property<int>("DetailType")
+                        .HasColumnType("int");
+
                     b.Property<string>("Instructions")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
@@ -794,10 +797,6 @@ namespace Tamx.AppBacken.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
-                    b.Property<string>("ShadeName")
-                        .HasMaxLength(250)
-                        .HasColumnType("nvarchar(250)");
-
                     b.Property<decimal>("SubTotal")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -808,10 +807,6 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<decimal>("TaxRate")
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
-
-                    b.Property<string>("Teeth")
-                        .HasMaxLength(250)
-                        .HasColumnType("nvarchar(250)");
 
                     b.Property<decimal>("Total")
                         .HasPrecision(18, 2)
@@ -836,14 +831,24 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<Guid>("WorkOrderDetailId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("WorkOrderDetailPartId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("SellDetailId");
 
                     b.HasIndex("SellId");
 
                     b.HasIndex("WorkOrderDetailId");
 
-                    b.HasIndex("CorporationId", "WorkOrderDetailId")
-                        .IsUnique();
+                    b.HasIndex("WorkOrderDetailPartId");
+
+                    b.HasIndex("CorporationId", "WorkOrderDetailPartId")
+                        .IsUnique()
+                        .HasFilter("[WorkOrderDetailPartId] IS NOT NULL");
+
+                    b.HasIndex("CorporationId", "WorkOrderDetailId", "DetailType")
+                        .IsUnique()
+                        .HasFilter("[DetailType] = 0");
 
                     b.ToTable("SellDetails");
                 });
@@ -868,6 +873,14 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<string>("Description")
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Imagen1")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Imagen2")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -920,68 +933,6 @@ namespace Tamx.AppBacken.Migrations
                         .IsUnique();
 
                     b.ToTable("ProductCategories");
-                });
-
-            modelBuilder.Entity("Tamx.Domain.EntitiesDent.ShadeOption", b =>
-                {
-                    b.Property<Guid>("ShadeOptionId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasDefaultValueSql("NEWSEQUENTIALID()");
-
-                    b.Property<bool>("Active")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<int>("CorporationId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<Guid>("ShadeScaleId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("ShadeOptionId");
-
-                    b.HasIndex("ShadeScaleId");
-
-                    b.HasIndex("CorporationId", "ShadeScaleId", "Code")
-                        .IsUnique();
-
-                    b.ToTable("ShadeOptions");
-                });
-
-            modelBuilder.Entity("Tamx.Domain.EntitiesDent.ShadeScale", b =>
-                {
-                    b.Property<Guid>("ShadeScaleId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasDefaultValueSql("NEWSEQUENTIALID()");
-
-                    b.Property<bool>("Active")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("CorporationId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.HasKey("ShadeScaleId");
-
-                    b.HasIndex("CorporationId", "Name")
-                        .IsUnique();
-
-                    b.ToTable("ShadeScales");
                 });
 
             modelBuilder.Entity("Tamx.Domain.EntitiesDent.WorkOrder", b =>
@@ -1120,14 +1071,19 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<Guid?>("ProductStorageId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<decimal>("ProductTaxRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("ProductUnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("Quantity")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<Guid>("ServiceClientId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("ShadeOptionId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("Status")
@@ -1154,8 +1110,6 @@ namespace Tamx.AppBacken.Migrations
                     b.HasIndex("ProductStorageId");
 
                     b.HasIndex("ServiceClientId");
-
-                    b.HasIndex("ShadeOptionId");
 
                     b.HasIndex("TechnicianId");
 
@@ -1212,9 +1166,9 @@ namespace Tamx.AppBacken.Migrations
                     b.ToTable("WorkOrderDetailHistories");
                 });
 
-            modelBuilder.Entity("Tamx.Domain.EntitiesDent.WorkOrderDetailTooth", b =>
+            modelBuilder.Entity("Tamx.Domain.EntitiesDent.WorkOrderDetailImage", b =>
                 {
-                    b.Property<Guid>("WorkOrderDetailToothId")
+                    b.Property<Guid>("WorkOrderDetailImageId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
@@ -1222,22 +1176,76 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<int>("CorporationId")
                         .HasColumnType("int");
 
-                    b.Property<string>("ToothNumber")
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ImageType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Imagen")
                         .IsRequired()
-                        .HasMaxLength(5)
-                        .HasColumnType("nvarchar(5)");
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("RegisterByName")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<Guid>("WorkOrderDetailId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.HasKey("WorkOrderDetailToothId");
+                    b.HasKey("WorkOrderDetailImageId");
 
-                    b.HasIndex("CorporationId", "WorkOrderDetailId");
+                    b.HasIndex("CorporationId");
 
-                    b.HasIndex("WorkOrderDetailId", "ToothNumber")
+                    b.HasIndex("WorkOrderDetailId", "ImageType");
+
+                    b.ToTable("WorkOrderDetailImages");
+                });
+
+            modelBuilder.Entity("Tamx.Domain.EntitiesDent.WorkOrderDetailPart", b =>
+                {
+                    b.Property<Guid>("WorkOrderDetailPartId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<int>("CorporationId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ProductStorageId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TaxRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("WorkOrderDetailId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("WorkOrderDetailPartId");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("ProductStorageId");
+
+                    b.HasIndex("WorkOrderDetailId");
+
+                    b.HasIndex("CorporationId", "WorkOrderDetailId", "ProductId", "ProductStorageId")
                         .IsUnique();
 
-                    b.ToTable("WorkOrderDetailTeeth");
+                    b.ToTable("WorkOrderDetailParts");
                 });
 
             modelBuilder.Entity("Tamx.Domain.EntitiesDent.WorkOrderHistory", b =>
@@ -1359,6 +1367,36 @@ namespace Tamx.AppBacken.Migrations
                     b.ToTable("EmailProviderSettings");
                 });
 
+            modelBuilder.Entity("Tamx.Domain.EntitiesGen.DocumentType", b =>
+                {
+                    b.Property<Guid>("DocumentTypeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CorporationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("DocumentName")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("DocumentTypeId");
+
+                    b.HasIndex("CorporationId", "DocumentName")
+                        .IsUnique();
+
+                    b.ToTable("DocumentTypes");
+                });
+
             modelBuilder.Entity("Tamx.Domain.EntitiesGen.Register", b =>
                 {
                     b.Property<Guid>("RegisterId")
@@ -1439,6 +1477,9 @@ namespace Tamx.AppBacken.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<int>("EstimatedHours")
+                        .HasColumnType("int");
+
                     b.Property<string>("ExternalCode")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -1448,12 +1489,6 @@ namespace Tamx.AppBacken.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<bool>("RequiresProduct")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("RequiresShade")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("RequiresToothSelection")
                         .HasColumnType("bit");
 
                     b.Property<Guid>("ServiceCategoryId")
@@ -1471,9 +1506,6 @@ namespace Tamx.AppBacken.Migrations
 
                     b.Property<Guid>("TaxId")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("TurnaroundDays")
-                        .HasColumnType("int");
 
                     b.HasKey("ServiceClientId");
 
@@ -1607,6 +1639,9 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<Guid?>("WorkOrderDetailId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("WorkOrderDetailPartId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid?>("WorkOrderId")
                         .HasColumnType("uniqueidentifier");
 
@@ -1618,11 +1653,13 @@ namespace Tamx.AppBacken.Migrations
 
                     b.HasIndex("WorkOrderDetailId");
 
+                    b.HasIndex("WorkOrderDetailPartId");
+
                     b.HasIndex("WorkOrderId");
 
-                    b.HasIndex("CorporationId", "WorkOrderDetailId", "MovementType")
+                    b.HasIndex("CorporationId", "WorkOrderDetailPartId", "MovementType")
                         .IsUnique()
-                        .HasFilter("[WorkOrderDetailId] IS NOT NULL");
+                        .HasFilter("[WorkOrderDetailPartId] IS NOT NULL");
 
                     b.ToTable("InventoryMovements");
                 });
@@ -2065,6 +2102,133 @@ namespace Tamx.AppBacken.Migrations
                     b.ToTable("CxPBillDetails");
                 });
 
+            modelBuilder.Entity("Tamx.Domain.EntitiesPayroll.Employee", b =>
+                {
+                    b.Property<Guid>("EmployeeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CorporationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Document")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("MonthlySalary")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Position")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<Guid?>("TechnicianId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("EmployeeId");
+
+                    b.HasIndex("TechnicianId");
+
+                    b.HasIndex("CorporationId", "Document")
+                        .IsUnique();
+
+                    b.ToTable("Employees");
+                });
+
+            modelBuilder.Entity("Tamx.Domain.EntitiesPayroll.PayrollDetail", b =>
+                {
+                    b.Property<Guid>("PayrollDetailId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("CorporationId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("EmployeeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EmployeeName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<Guid>("PayrollPeriodId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Position")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("PayrollDetailId");
+
+                    b.HasIndex("EmployeeId");
+
+                    b.HasIndex("PayrollPeriodId");
+
+                    b.HasIndex("CorporationId", "PayrollPeriodId");
+
+                    b.ToTable("PayrollDetails");
+                });
+
+            modelBuilder.Entity("Tamx.Domain.EntitiesPayroll.PayrollPeriod", b =>
+                {
+                    b.Property<Guid>("PayrollPeriodId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<int>("CorporationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PeriodName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("PayrollPeriodId");
+
+                    b.HasIndex("CorporationId", "DateCreated");
+
+                    b.ToTable("PayrollPeriods");
+                });
+
             modelBuilder.Entity("Tamx.Domain.EntitiesPersonas.Client", b =>
                 {
                     b.Property<Guid>("ClientId")
@@ -2097,6 +2261,9 @@ namespace Tamx.AppBacken.Migrations
                         .IsRequired()
                         .HasMaxLength(25)
                         .HasColumnType("nvarchar(25)");
+
+                    b.Property<Guid?>("DocumentTypeId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -2131,73 +2298,19 @@ namespace Tamx.AppBacken.Migrations
 
                     b.HasKey("ClientId");
 
+                    b.HasIndex("DocumentTypeId");
+
                     b.HasIndex("Email")
                         .IsUnique();
 
                     b.HasIndex("UserName")
                         .IsUnique();
 
-                    b.HasIndex("CorporationId", "Document")
-                        .IsUnique();
+                    b.HasIndex("CorporationId", "DocumentTypeId", "Document")
+                        .IsUnique()
+                        .HasFilter("[DocumentTypeId] IS NOT NULL");
 
                     b.ToTable("Clients");
-                });
-
-            modelBuilder.Entity("Tamx.Domain.EntitiesPersonas.Patient", b =>
-                {
-                    b.Property<Guid>("PatientId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier")
-                        .HasDefaultValueSql("NEWSEQUENTIALID()");
-
-                    b.Property<bool>("Active")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Address")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<int>("CorporationId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("DateCreated")
-                        .HasColumnType("date");
-
-                    b.Property<string>("Document")
-                        .IsRequired()
-                        .HasMaxLength(25)
-                        .HasColumnType("nvarchar(25)");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("Imagen")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("PhoneNumber")
-                        .IsRequired()
-                        .HasMaxLength(25)
-                        .HasColumnType("nvarchar(25)");
-
-                    b.HasKey("PatientId");
-
-                    b.HasIndex("CorporationId", "Document")
-                        .IsUnique();
-
-                    b.ToTable("Patients");
                 });
 
             modelBuilder.Entity("Tamx.Domain.EntitiesPersonas.Technician", b =>
@@ -2705,11 +2818,18 @@ namespace Tamx.AppBacken.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Tamx.Domain.EntitiesDent.WorkOrderDetailPart", "WorkOrderDetailPart")
+                        .WithMany()
+                        .HasForeignKey("WorkOrderDetailPartId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Corporation");
 
                     b.Navigation("Sell");
 
                     b.Navigation("WorkOrderDetail");
+
+                    b.Navigation("WorkOrderDetailPart");
                 });
 
             modelBuilder.Entity("Tamx.Domain.EntitiesDent.Product", b =>
@@ -2739,36 +2859,6 @@ namespace Tamx.AppBacken.Migrations
                 });
 
             modelBuilder.Entity("Tamx.Domain.EntitiesDent.ProductCategory", b =>
-                {
-                    b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
-                        .WithMany()
-                        .HasForeignKey("CorporationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Corporation");
-                });
-
-            modelBuilder.Entity("Tamx.Domain.EntitiesDent.ShadeOption", b =>
-                {
-                    b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
-                        .WithMany()
-                        .HasForeignKey("CorporationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Tamx.Domain.EntitiesDent.ShadeScale", "ShadeScale")
-                        .WithMany("ShadeOptions")
-                        .HasForeignKey("ShadeScaleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Corporation");
-
-                    b.Navigation("ShadeScale");
-                });
-
-            modelBuilder.Entity("Tamx.Domain.EntitiesDent.ShadeScale", b =>
                 {
                     b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
                         .WithMany()
@@ -2849,11 +2939,6 @@ namespace Tamx.AppBacken.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Tamx.Domain.EntitiesDent.ShadeOption", "ShadeOption")
-                        .WithMany("WorkOrderDetails")
-                        .HasForeignKey("ShadeOptionId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("Tamx.Domain.EntitiesPersonas.Technician", "Technician")
                         .WithMany("WorkOrderDetails")
                         .HasForeignKey("TechnicianId")
@@ -2872,8 +2957,6 @@ namespace Tamx.AppBacken.Migrations
                     b.Navigation("ProductStorage");
 
                     b.Navigation("ServiceClient");
-
-                    b.Navigation("ShadeOption");
 
                     b.Navigation("Technician");
 
@@ -2899,7 +2982,7 @@ namespace Tamx.AppBacken.Migrations
                     b.Navigation("WorkOrderDetail");
                 });
 
-            modelBuilder.Entity("Tamx.Domain.EntitiesDent.WorkOrderDetailTooth", b =>
+            modelBuilder.Entity("Tamx.Domain.EntitiesDent.WorkOrderDetailImage", b =>
                 {
                     b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
                         .WithMany()
@@ -2908,12 +2991,47 @@ namespace Tamx.AppBacken.Migrations
                         .IsRequired();
 
                     b.HasOne("Tamx.Domain.EntitiesDent.WorkOrderDetail", "WorkOrderDetail")
-                        .WithMany("Teeth")
+                        .WithMany()
                         .HasForeignKey("WorkOrderDetailId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Corporation");
+
+                    b.Navigation("WorkOrderDetail");
+                });
+
+            modelBuilder.Entity("Tamx.Domain.EntitiesDent.WorkOrderDetailPart", b =>
+                {
+                    b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
+                        .WithMany()
+                        .HasForeignKey("CorporationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tamx.Domain.EntitiesDent.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tamx.Domain.EntitiesInven.ProductStorage", "ProductStorage")
+                        .WithMany()
+                        .HasForeignKey("ProductStorageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tamx.Domain.EntitiesDent.WorkOrderDetail", "WorkOrderDetail")
+                        .WithMany("Parts")
+                        .HasForeignKey("WorkOrderDetailId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Corporation");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("ProductStorage");
 
                     b.Navigation("WorkOrderDetail");
                 });
@@ -2938,6 +3056,17 @@ namespace Tamx.AppBacken.Migrations
                 });
 
             modelBuilder.Entity("Tamx.Domain.EntitiesEmails.EmailProviderSetting", b =>
+                {
+                    b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
+                        .WithMany()
+                        .HasForeignKey("CorporationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Corporation");
+                });
+
+            modelBuilder.Entity("Tamx.Domain.EntitiesGen.DocumentType", b =>
                 {
                     b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
                         .WithMany()
@@ -3060,6 +3189,11 @@ namespace Tamx.AppBacken.Migrations
                         .HasForeignKey("WorkOrderDetailId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Tamx.Domain.EntitiesDent.WorkOrderDetailPart", "WorkOrderDetailPart")
+                        .WithMany()
+                        .HasForeignKey("WorkOrderDetailPartId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Tamx.Domain.EntitiesDent.WorkOrder", "WorkOrder")
                         .WithMany()
                         .HasForeignKey("WorkOrderId")
@@ -3074,6 +3208,8 @@ namespace Tamx.AppBacken.Migrations
                     b.Navigation("WorkOrder");
 
                     b.Navigation("WorkOrderDetail");
+
+                    b.Navigation("WorkOrderDetailPart");
                 });
 
             modelBuilder.Entity("Tamx.Domain.EntitiesInven.ProductStock", b =>
@@ -3244,7 +3380,52 @@ namespace Tamx.AppBacken.Migrations
                     b.Navigation("CxPBill");
                 });
 
-            modelBuilder.Entity("Tamx.Domain.EntitiesPersonas.Client", b =>
+            modelBuilder.Entity("Tamx.Domain.EntitiesPayroll.Employee", b =>
+                {
+                    b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
+                        .WithMany()
+                        .HasForeignKey("CorporationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tamx.Domain.EntitiesPersonas.Technician", "Technician")
+                        .WithMany()
+                        .HasForeignKey("TechnicianId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Corporation");
+
+                    b.Navigation("Technician");
+                });
+
+            modelBuilder.Entity("Tamx.Domain.EntitiesPayroll.PayrollDetail", b =>
+                {
+                    b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
+                        .WithMany()
+                        .HasForeignKey("CorporationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tamx.Domain.EntitiesPayroll.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tamx.Domain.EntitiesPayroll.PayrollPeriod", "PayrollPeriod")
+                        .WithMany("Details")
+                        .HasForeignKey("PayrollPeriodId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Corporation");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("PayrollPeriod");
+                });
+
+            modelBuilder.Entity("Tamx.Domain.EntitiesPayroll.PayrollPeriod", b =>
                 {
                     b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
                         .WithMany()
@@ -3255,7 +3436,7 @@ namespace Tamx.AppBacken.Migrations
                     b.Navigation("Corporation");
                 });
 
-            modelBuilder.Entity("Tamx.Domain.EntitiesPersonas.Patient", b =>
+            modelBuilder.Entity("Tamx.Domain.EntitiesPersonas.Client", b =>
                 {
                     b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
                         .WithMany()
@@ -3263,7 +3444,14 @@ namespace Tamx.AppBacken.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Tamx.Domain.EntitiesGen.DocumentType", "DocumentType")
+                        .WithMany("Clients")
+                        .HasForeignKey("DocumentTypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Corporation");
+
+                    b.Navigation("DocumentType");
                 });
 
             modelBuilder.Entity("Tamx.Domain.EntitiesPersonas.Technician", b =>
@@ -3414,16 +3602,6 @@ namespace Tamx.AppBacken.Migrations
                     b.Navigation("Products");
                 });
 
-            modelBuilder.Entity("Tamx.Domain.EntitiesDent.ShadeOption", b =>
-                {
-                    b.Navigation("WorkOrderDetails");
-                });
-
-            modelBuilder.Entity("Tamx.Domain.EntitiesDent.ShadeScale", b =>
-                {
-                    b.Navigation("ShadeOptions");
-                });
-
             modelBuilder.Entity("Tamx.Domain.EntitiesDent.WorkOrder", b =>
                 {
                     b.Navigation("Details");
@@ -3435,7 +3613,12 @@ namespace Tamx.AppBacken.Migrations
                 {
                     b.Navigation("History");
 
-                    b.Navigation("Teeth");
+                    b.Navigation("Parts");
+                });
+
+            modelBuilder.Entity("Tamx.Domain.EntitiesGen.DocumentType", b =>
+                {
+                    b.Navigation("Clients");
                 });
 
             modelBuilder.Entity("Tamx.Domain.EntitiesGen.ServiceCategory", b =>
@@ -3466,6 +3649,11 @@ namespace Tamx.AppBacken.Migrations
             modelBuilder.Entity("Tamx.Domain.EntitiesPayment.CxPBill", b =>
                 {
                     b.Navigation("CxPBillDetails");
+                });
+
+            modelBuilder.Entity("Tamx.Domain.EntitiesPayroll.PayrollPeriod", b =>
+                {
+                    b.Navigation("Details");
                 });
 
             modelBuilder.Entity("Tamx.Domain.EntitiesPersonas.Technician", b =>

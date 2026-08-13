@@ -14,13 +14,14 @@ public class WorkOrderDetail
     public Guid ServiceClientId { get; set; }
     public Guid? ProductId { get; set; }
     public Guid? ProductStorageId { get; set; }
-    public Guid? ShadeOptionId { get; set; }
     public Guid? TechnicianId { get; set; }
     public WorkOrderDetailStatus Status { get; set; } = WorkOrderDetailStatus.Pending;
     public decimal Quantity { get; set; } = 1;
     public decimal ProductQuantity { get; set; } = 1;
     public decimal UnitPrice { get; set; }
     public decimal TaxRate { get; set; }
+    public decimal ProductUnitPrice { get; set; }
+    public decimal ProductTaxRate { get; set; }
 
     [MaxLength(1000)]
     public string? Instructions { get; set; }
@@ -32,8 +33,7 @@ public class WorkOrderDetail
     public ServiceClient? ServiceClient { get; set; }
     public Product? Product { get; set; }
     public ProductStorage? ProductStorage { get; set; }
-    public ShadeOption? ShadeOption { get; set; }
     public Technician? Technician { get; set; }
-    public ICollection<WorkOrderDetailTooth>? Teeth { get; set; }
     public ICollection<WorkOrderDetailHistory>? History { get; set; }
+    public ICollection<WorkOrderDetailPart>? Parts { get; set; }
 }

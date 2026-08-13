@@ -4,16 +4,7 @@
     <div class="mb-3">
         <div class="input-group">
             <span class="input-group-text" style="width:150px">
-                @Localizer[nameof(Resource.Code)]
-            </span>
-            <InputText class="form-control" @bind-Value="ServiceClient.ServiceCode" disabled />
-        </div>
-    </div>
-
-    <div class="mb-3">
-        <div class="input-group">
-            <span class="input-group-text" style="width:150px">
-                @Localizer["ExternalCode"]
+                Código externo
             </span>
             <InputText class="form-control" @bind-Value="ServiceClient.ExternalCode" />
         </div>
@@ -22,7 +13,7 @@
     <div class="mb-3">
         <div class="input-group">
             <span class="input-group-text" style="width:150px">
-                @Localizer[nameof(Resource.Service)]
+                Servicio
             </span>
             <InputText class="form-control" @bind-Value="ServiceClient.ServiceName" />
         </div>
@@ -31,27 +22,16 @@
 
     <div class="mb-3">
         <div class="input-group">
-            <span class="input-group-text" style="width:150px">@Localizer[nameof(Resource.TurnaroundDays)]</span>
-            <InputNumber class="form-control" @bind-Value="ServiceClient.TurnaroundDays" />
+            <span class="input-group-text" style="width:150px">Horas</span>
+            <InputNumber class="form-control" @bind-Value="ServiceClient.EstimatedHours" />
         </div>
     </div>
 
     <div class="mb-3">
         <div class="input-group">
-            <span class="input-group-text" style="width:150px">@Localizer["ServiceRequirements"]</span>
-            <div class="form-control d-flex flex-column align-items-start justify-content-center gap-2 py-2 ps-3">
-                <label class="form-check d-flex align-items-center gap-2 mb-0">
-                    <InputCheckbox @bind-Value="ServiceClient.RequiresToothSelection" class="form-check-input mt-0" />
-                    <span>@Localizer["RequiresToothSelection"]</span>
-                </label>
-                <label class="form-check d-flex align-items-center gap-2 mb-0">
-                    <InputCheckbox @bind-Value="ServiceClient.RequiresShade" class="form-check-input mt-0" />
-                    <span>@Localizer["RequiresShade"]</span>
-                </label>
-                <label class="form-check d-flex align-items-center gap-2 mb-0">
-                    <InputCheckbox @bind-Value="ServiceClient.RequiresProduct" class="form-check-input mt-0" />
-                    <span>@Localizer["RequiresProduct"]</span>
-                </label>
+            <span class="input-group-text" style="width:150px">Repuesto</span>
+            <div class="d-flex align-items-center ps-3">
+                <InputCheckbox @bind-Value="ServiceClient.RequiresProduct" class="form-check-input" />
             </div>
         </div>
     </div>

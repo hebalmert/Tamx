@@ -161,7 +161,7 @@ public class UserHelper : IUserHelper
             model.UserName,
             model.Password,
             isPersistent: false,
-            lockoutOnFailure: false
+            lockoutOnFailure: true
         );
     }
 

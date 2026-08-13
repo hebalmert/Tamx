@@ -1,5 +1,7 @@
+using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.Domain.EntitiesInven;
 using Tamx.HttpService;
+using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
 using Microsoft.AspNetCore.Components;
 
@@ -9,6 +11,8 @@ public partial class IndexInventory
 {
     [Inject] private IRepository Repository { get; set; } = null!;
     [Inject] private HttpResponseHandler Responses { get; set; } = null!;
+    [Inject] private ModalService Modal { get; set; } = null!;
+    [Inject] private SweetAlertService Alerts { get; set; } = null!;
 
     private List<ProductStock>? Stocks { get; set; }
     private List<InventoryMovement>? Movements { get; set; }
@@ -56,5 +60,35 @@ public partial class IndexInventory
     private static int GetTotalPages(HttpResponseMessage response)
     {
         return response.Headers.TryGetValues("Totalpages", out var values) && int.TryParse(values.FirstOrDefault(), out int pages) ? pages : 1;
+    }
+
+    private async Task ShowTransferAsync()
+    {
+        await Modal.ShowAsync(typeof(TransferInventory), new Dictionary<string, object>(), async result =>
+        {
+            if (result.Succeeded)
+            {
+                await ReloadAsync();
+                await Alerts.FireAsync("Traslado realizado", "El inventario se trasladó correctamente entre las bodegas.", SweetAlertIcon.Success);
+            }
+        });
+    }
+
+    private async Task ShowWriteOffAsync()
+    {
+        await Modal.ShowAsync(typeof(WriteOffInventory), new Dictionary<string, object>(), async result =>
+        {
+            if (result.Succeeded)
+            {
+                await ReloadAsync();
+                await Alerts.FireAsync("Baja realizada", "El producto se dio de baja del inventario correctamente.", SweetAlertIcon.Success);
+            }
+        });
+    }
+
+    private async Task ReloadAsync()
+    {
+        await LoadStocksAsync(StockPage);
+        await LoadMovementsAsync(1);
     }
 }

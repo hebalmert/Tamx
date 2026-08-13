@@ -107,25 +107,6 @@ public partial class TechnicianTaskCalendarSummary
         return TaskDetail?.WorkOrder?.Vehicle?.DisplayName ?? string.Empty;
     }
 
-    private string GetShadeName()
-    {
-        if (TaskDetail?.ShadeOption == null)
-        {
-            return string.Empty;
-        }
-
-        return string.IsNullOrWhiteSpace(TaskDetail.ShadeOption.Code)
-            ? TaskDetail.ShadeOption.Name
-            : $"{TaskDetail.ShadeOption.Code} - {TaskDetail.ShadeOption.Name}";
-    }
-
-    private string GetTeeth()
-    {
-        return string.Join(
-            ", ",
-            TaskDetail?.Teeth?.Select(item => item.ToothNumber) ?? []);
-    }
-
     private static string GetStatusCssClass(WorkOrderDetailStatus status)
     {
         return status switch

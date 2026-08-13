@@ -130,10 +130,9 @@ else
                                     <th>@Localizer[nameof(Resource.WorkOrder_Quantity)]</th>
                                     <th>@Localizer[nameof(Resource.WorkOrder_Technician)]</th>
                                     <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
-                                    <th>@Localizer[nameof(Resource.WorkOrder_Product)]</th>
-                                    <th>@Localizer[nameof(Resource.WorkOrder_Shade)]</th>
-                                    <th>@Localizer[nameof(Resource.WorkOrder_Teeth)]</th>
+                                    <th>Repuestos</th>
                                     <th>@Localizer[nameof(Resource.WorkOrder_Total)]</th>
+                                    <th></th>
                                     <th></th>
                                     <th></th>
                                     <th></th>
@@ -162,14 +161,20 @@ else
                                                 </span>
                                             }
                                         </td>
-                                        <td>@item.Product?.Name</td>
-                                        <td>@GetShadeName(item)</td>
-                                        <td>@GetTeeth(item)</td>
+                                        <td>@(item.Parts?.Count ?? (item.ProductId.HasValue ? 1 : 0))</td>
                                         <td>@GetDetailTotal(item).ToString("N2")</td>
                                         <td style="width:1px;">
                                             <ButtonGeneric Icon="fa fa-clock-rotate-left"
                                                            TooTip="@Localizer[nameof(Resource.History)]"
                                                            OnClick="() => ShowDetailHistoryAsync(item.WorkOrderDetailId)" />
+                                        </td>
+                                        <td style="width:1px;">
+                                            @if (CanEditDetails)
+                                            {
+                                                <ButtonGeneric Icon="fa fa-screwdriver-wrench"
+                                                               TooTip="Repuestos"
+                                                               OnClick="() => ShowPartsModalAsync(item.WorkOrderDetailId)" />
+                                            }
                                         </td>
                                         <td style="width:1px;">
                                             @if (CanEditDetails)

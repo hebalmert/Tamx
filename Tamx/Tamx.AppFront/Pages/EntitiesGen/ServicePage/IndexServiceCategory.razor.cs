@@ -1,97 +1,220 @@
 using CurrieTechnologies.Razor.SweetAlert2;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
 using Tamx.Domain.EntitiesGen;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
-using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.Localization;
 
 namespace Tamx.AppFront.Pages.EntitiesGen.ServicePage;
 
 public partial class IndexServiceCategory
 {
-    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
-    [Inject] private IRepository _repository { get; set; } = null!;
-    [Inject] private NavigationManager _navigationManager { get; set; } = null!;
-    [Inject] private ModalService _modalService { get; set; } = null!;
-    [Inject] private SweetAlertService _sweetAlert { get; set; } = null!;
-    [Inject] private HttpResponseHandler _responseHandler { get; set; } = null!;
+    [Inject]
+    private IStringLocalizer<Resource> Localizer { get; set; } = null!;
+
+    [Inject]
+    private IRepository Repository { get; set; } = null!;
+
+    [Inject]
+    private NavigationManager Navigation { get; set; } = null!;
+
+    [Inject]
+    private ModalService Modal { get; set; } = null!;
+
+    [Inject]
+    private SweetAlertService Alerts { get; set; } = null!;
+
+    [Inject]
+    private HttpResponseHandler Responses { get; set; } = null!;
+
+    private const string CategoriesUrl = "api/v1/servicecategories";
+    private const string ServicesUrl = "api/v1/serviceclients";
+    private const int PageSize = 15;
+    private const int ServicesPageSize = 100;
 
     private string Filter { get; set; } = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
-    private const int PageSize = 15;
-    private const string BaseUrl = "api/v1/servicecategories";
 
     public List<ServiceCategory>? ServiceCategories { get; set; }
+    public Dictionary<Guid, List<ServiceClient>> ServicesByCategoryId { get; } = new();
+    public HashSet<Guid> LoadingCategoryIds { get; } = new();
+    public Guid? ExpandedCategoryId { get; set; }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
-            await LoadAsync();
+        {
+            await LoadCategoriesAsync();
+        }
     }
 
     private Task SelectedPage(int page)
-        => LoadAsync(page);
+    {
+        return LoadCategoriesAsync(page);
+    }
 
     private async Task SetFilterValue(string value)
     {
         Filter = value;
-        await LoadAsync();
+        await LoadCategoriesAsync();
     }
 
-    private async Task LoadAsync(int page = 1)
+    private async Task LoadCategoriesAsync(int page = 1)
     {
         CurrentPage = page;
-        var url = $"{BaseUrl}?page={page}&recordsnumber={PageSize}";
 
+        string url = $"{CategoriesUrl}?page={page}&recordsnumber={PageSize}";
         if (!string.IsNullOrWhiteSpace(Filter))
-            url += $"&filter={Filter}";
-
-        var responseHttp = await _repository.GetAsync<List<ServiceCategory>>(url);
-
-        if (await _responseHandler.HandleErrorAsync(responseHttp))
         {
-            _navigationManager.NavigateTo("/");
+            url += $"&filter={Uri.EscapeDataString(Filter)}";
+        }
+
+        var response = await Repository.GetAsync<List<ServiceCategory>>(url);
+
+        if (await Responses.HandleErrorAsync(response))
+        {
+            Navigation.NavigateTo("/");
             return;
         }
 
-        ServiceCategories = responseHttp.Response;
-        TotalPages = int.Parse(responseHttp.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+        ServiceCategories = response.Response;
+        TotalPages = int.Parse(
+            response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+
+        ExpandedCategoryId = null;
+        ServicesByCategoryId.Clear();
+        LoadingCategoryIds.Clear();
 
         await InvokeAsync(StateHasChanged);
     }
 
-    private async Task ShowModalAsync(Guid? id = null, bool isEdit = false)
+    private async Task ToggleExpandedCategoryAsync(Guid categoryId)
     {
-        var component = isEdit ? typeof(EditServiceCategory) : typeof(CreateServiceCategory);
-        var parameters = new Dictionary<string, object>
+        if (ExpandedCategoryId == categoryId)
         {
-            {
-                "Title",
-                Localizer[isEdit ? nameof(Resource.Edit_Service) : nameof(Resource.Create_Service)].Value
-            }
+            ExpandedCategoryId = null;
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        ExpandedCategoryId = categoryId;
+
+        if (!ServicesByCategoryId.ContainsKey(categoryId))
+        {
+            await LoadServicesAsync(categoryId);
+            return;
+        }
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task LoadServicesAsync(Guid categoryId)
+    {
+        LoadingCategoryIds.Add(categoryId);
+        await InvokeAsync(StateHasChanged);
+
+        string url = $"{ServicesUrl}?guidid={categoryId}&page=1&recordsnumber={ServicesPageSize}";
+        var response = await Repository.GetAsync<List<ServiceClient>>(url);
+
+        LoadingCategoryIds.Remove(categoryId);
+
+        if (await Responses.HandleErrorAsync(response))
+        {
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+
+        ServicesByCategoryId[categoryId] = response.Response ?? new List<ServiceClient>();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ShowCategoryModalAsync(Guid? id = null, bool isEdit = false)
+    {
+        Type component = isEdit ? typeof(EditServiceCategory) : typeof(CreateServiceCategory);
+        Dictionary<string, object> parameters = new()
+        {
+            { "Title", isEdit ? "Editar categoría" : "Nueva categoría" }
         };
 
         if (isEdit)
-            parameters["Id"] = id!;
+        {
+            parameters.Add("Id", id!);
+        }
 
-        await _modalService.ShowAsync(component, parameters, async result =>
+        await Modal.ShowAsync(component, parameters, async result =>
         {
             if (result.Succeeded)
-                await LoadAsync(CurrentPage);
+            {
+                await LoadCategoriesAsync(CurrentPage);
+            }
         });
     }
 
-    private void ShowModalDetailsAsync(Guid id)
+    private async Task ShowServiceModalAsync(Guid categoryId, Guid? serviceId = null)
     {
-        _navigationManager.NavigateTo($"/serviceclients/details/{id}");
+        bool isEdit = serviceId.HasValue;
+        Type component = isEdit ? typeof(EditServiceClient) : typeof(CreateServiceClient);
+        Dictionary<string, object> parameters = new()
+        {
+            { "Title", isEdit ? "Editar servicio" : "Nuevo servicio" },
+            { "Id", isEdit ? serviceId!.Value : categoryId }
+        };
+
+        await Modal.ShowAsync(component, parameters, async result =>
+        {
+            if (!result.Succeeded)
+            {
+                return;
+            }
+
+            await LoadCategoriesAsync(CurrentPage);
+            ExpandedCategoryId = categoryId;
+            await LoadServicesAsync(categoryId);
+        });
     }
 
-    private async Task DeleteAsync(Guid id)
+    private async Task DeleteCategoryAsync(Guid id)
     {
-        var result = await _sweetAlert.FireAsync(new SweetAlertOptions
+        var confirm = await ConfirmDeleteAsync();
+        if (!confirm)
+        {
+            return;
+        }
+
+        var response = await Repository.DeleteAsync($"{CategoriesUrl}/{id}");
+        if (await Responses.HandleErrorAsync(response))
+        {
+            return;
+        }
+
+        await LoadCategoriesAsync(CurrentPage);
+    }
+
+    private async Task DeleteServiceAsync(Guid categoryId, Guid serviceId)
+    {
+        var confirm = await ConfirmDeleteAsync();
+        if (!confirm)
+        {
+            return;
+        }
+
+        var response = await Repository.DeleteAsync($"{ServicesUrl}/{serviceId}");
+        if (await Responses.HandleErrorAsync(response))
+        {
+            return;
+        }
+
+        await LoadCategoriesAsync(CurrentPage);
+        ExpandedCategoryId = categoryId;
+        await LoadServicesAsync(categoryId);
+    }
+
+    private async Task<bool> ConfirmDeleteAsync()
+    {
+        var result = await Alerts.FireAsync(new SweetAlertOptions
         {
             Title = Localizer[nameof(Resource.msg_DeleteTitle)],
             Text = Localizer[nameof(Resource.msg_DeleteMessage)],
@@ -101,14 +224,6 @@ public partial class IndexServiceCategory
             CancelButtonText = Localizer[nameof(Resource.ButtonCancel)]
         });
 
-        if (result.IsDismissed || result.Value != "true")
-            return;
-
-        var responseHttp = await _repository.DeleteAsync($"{BaseUrl}/{id}");
-
-        if (await _responseHandler.HandleErrorAsync(responseHttp))
-            return;
-
-        await LoadAsync(CurrentPage);
+        return !result.IsDismissed && result.Value == "true";
     }
 }

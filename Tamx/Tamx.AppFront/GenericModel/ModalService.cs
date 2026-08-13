@@ -53,13 +53,15 @@ public class ModalService
     //Cerrar con resultado (Ok / Cancel)
     public async Task CloseAsync(ModalResult result)
     {
-        if (_onCloseCallback != null)
-            await _onCloseCallback(result);   // callback local del padre
-
+        // 1. Primero cerramos/desmontamos el modal
         if (OnCloseAsync != null)
             await OnCloseAsync();            // callback global opcional
 
         OnClose?.Invoke();
+
+        // 2. Luego el padre reacciona (recargar index + SweetAlert) sobre la pantalla ya limpia
+        if (_onCloseCallback != null)
+            await _onCloseCallback(result);   // callback local del padre
     }
 
     //Cerrar sin resultado (por compatibilidad)
