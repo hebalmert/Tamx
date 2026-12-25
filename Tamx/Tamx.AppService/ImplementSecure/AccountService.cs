@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using Tamx.AppInfra;
 using Tamx.AppInfra.UserHelper;
 using Tamx.AppService.InterfacesSecure;
+using Tamx.Domain.EntitesSoftSec;
 using Tamx.Domain.Entities;
 using Tamx.DomainLogic.AppResponses;
 using Tamx.DomainLogic.EnumTypes;
@@ -15,6 +16,7 @@ using Tamx.xLanguage.Resources;
 using Tamx.xNotification.Interfaces;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using System.Web;
 
@@ -152,6 +154,119 @@ public class AccountService : IAccountService
             WasSuccess = false,
             Message = _localizer[nameof(Resource.Generic_InvalidCredentials)]
         };
+    }
+
+    public async Task<ActionResponse<string>> CreateRefreshTokenAsync(string userName)
+    {
+        // Validacion del usuario dueno de la sesion
+        User user = await _userHelper.GetUserByUserNameAsync(userName);
+        if (user is null || !user.Active)
+        {
+            return Denied<string>();
+        }
+
+        // El valor plano viaja en la cookie; en la base solo queda su hash
+        string value = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
+        _context.RefreshTokens.Add(new RefreshToken
+        {
+            UserId = user.Id,
+            Token = Hash(value),
+            Expiration = DateTime.UtcNow.AddDays(_jwtOption.RefreshTokenExpirationDays)
+        });
+        await _context.SaveChangesAsync();
+
+        return new ActionResponse<string>
+        {
+            WasSuccess = true,
+            Result = value
+        };
+    }
+
+    public async Task<ActionResponse<RefreshSessionDTO>> RefreshTokenAsync(string refreshToken)
+    {
+        // Se busca por el hash: el token plano nunca se guarda
+        string hash = Hash(refreshToken);
+        RefreshToken? saved = await _context.RefreshTokens
+            .Include(item => item.User)
+            .FirstOrDefaultAsync(item => item.Token == hash);
+
+        if (saved is null || saved.IsRevoked || saved.Expiration <= DateTime.UtcNow || !saved.User.Active)
+        {
+            return Denied<RefreshSessionDTO>();
+        }
+
+        // Las mismas validaciones del login: roles y vigencia de la corporacion
+        var roles = await _context.UserRoleDetails
+            .Where(item => item.UserId == saved.UserId)
+            .ToListAsync();
+
+        if (roles.Count == 0)
+        {
+            return Denied<RefreshSessionDTO>();
+        }
+
+        if (!roles.Any(item => item.UserType == UserType.Admin))
+        {
+            var corporation = await _context.Corporations
+                .FirstOrDefaultAsync(item => item.CorporationId == saved.User.CorporationId);
+
+            if (corporation is null || !corporation.Active || corporation.DateEnd <= DateTime.Today)
+            {
+                return Denied<RefreshSessionDTO>();
+            }
+        }
+
+        // Rotacion: el token usado se anula y se emite uno nuevo
+        saved.IsRevoked = true;
+        string next = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
+        _context.RefreshTokens.Add(new RefreshToken
+        {
+            UserId = saved.UserId,
+            Token = Hash(next),
+            Expiration = DateTime.UtcNow.AddDays(_jwtOption.RefreshTokenExpirationDays)
+        });
+        await _context.SaveChangesAsync();
+
+        return new ActionResponse<RefreshSessionDTO>
+        {
+            WasSuccess = true,
+            Result = new RefreshSessionDTO
+            {
+                AccessToken = await BuildToken(saved.User, null, false),
+                RefreshToken = next
+            }
+        };
+    }
+
+    public async Task RevokeRefreshTokenAsync(string refreshToken)
+    {
+        string hash = Hash(refreshToken);
+        RefreshToken? saved = await _context.RefreshTokens
+            .FirstOrDefaultAsync(item => item.Token == hash && !item.IsRevoked);
+
+        if (saved is null)
+        {
+            return;
+        }
+
+        saved.IsRevoked = true;
+        await _context.SaveChangesAsync();
+    }
+
+    private ActionResponse<T> Denied<T>()
+    {
+        return new ActionResponse<T>
+        {
+            WasSuccess = false,
+            Message = _localizer[nameof(Resource.Generic_AccessDenied)]
+        };
+    }
+
+    private static string Hash(string value)
+    {
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value ?? string.Empty)));
     }
 
     public async Task<ActionResponse<bool>> RecoverPasswordAsync(RecoveryPassDTO modelo, string frontUrl)
@@ -311,7 +426,7 @@ public class AccountService : IAccountService
         return response;
     }
 
-    private async Task<TokenDTO> BuildToken(User user, string? imgUsuario)
+    private async Task<TokenDTO> BuildToken(User user, string? imgUsuario, bool includeImages = true)
     {
         string NomCompa;
         string? LogoCompa;
@@ -328,7 +443,7 @@ public class AccountService : IAccountService
         {
             var compname = _context.Corporations.FirstOrDefault(x => x.CorporationId == user.CorporationId);
             NomCompa = compname!.Name!;
-            if (!string.IsNullOrWhiteSpace(compname.Imagen))
+            if (includeImages && !string.IsNullOrWhiteSpace(compname.Imagen))
             {
                 var FileResult = await _fileStorage.GetFileBase64Async(compname.Imagen, _imgOption.ImgCorporation);
                 LogoCompa = FileResult!.Base64;
@@ -359,7 +474,7 @@ public class AccountService : IAccountService
         }
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOption.jwtKey!));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-        var expiration = DateTime.UtcNow.AddDays(7);
+        var expiration = DateTime.UtcNow.AddMinutes(_jwtOption.ExpirationMinutes);
         var token = new JwtSecurityToken(
             issuer: null,
             audience: null,

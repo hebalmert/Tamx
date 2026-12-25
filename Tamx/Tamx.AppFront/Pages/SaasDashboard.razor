@@ -2,40 +2,91 @@
 @attribute [Authorize(Roles = "Admin")]
 @layout MainLayout
 
-<PageTitle>SaaS Dashboard</PageTitle>
+<PageTitle>Administracion SaaS</PageTitle>
 
-<section class="saas-dashboard">
-    <div class="saas-dashboard__header">
-        <h1>Dashboard</h1>
+<section class="general-dashboard">
+    <div class="general-dashboard__header">
+        <div>
+            <p class="general-dashboard__eyebrow">Administracion SaaS</p>
+            <h1>Dashboard</h1>
+        </div>
     </div>
 
-    <div class="saas-dashboard__grid">
-        <div class="saas-card">
-            <div class="saas-card__header">
+    <div class="general-dashboard__insights">
+        <div class="insight-card">
+            <div class="insight-card__header">
                 <div>
-                    <span>Corporaciones</span>
-                    <h2>Total vs Activas</h2>
+                    <span class="insight-card__label">Corporaciones</span>
+                    <h2>Activas vs Inactivas</h2>
                 </div>
-                <i class="fa fa-building"></i>
+                <i class="fa fa-chart-pie"></i>
             </div>
 
-            @if (IsLoading)
+            @if (IsLoadingMetrics)
             {
-                <div class="saas-card__loading">Cargando...</div>
+                <div class="insight-card__loading">Cargando...</div>
             }
             else
             {
-                <div class="saas-card__metrics">
-                    <div>
-                        <span>Total</span>
-                        <strong>@TotalCorporations</strong>
-                    </div>
-                    <div>
-                        <span>Activas</span>
-                        <strong>@ActiveCorporations</strong>
-                    </div>
+                <div class="contract-chart" style="@CorporationChartStyle">
+                    <span>@CorporationTotal</span>
+                </div>
+
+                <div class="insight-card__legend">
+                    <span>
+                        <i class="legend-dot legend-dot--active"></i>
+                        Activas @ActiveCorporations
+                    </span>
+                    <span>
+                        <i class="legend-dot legend-dot--suspended"></i>
+                        Inactivas @InactiveCorporations
+                    </span>
                 </div>
             }
+        </div>
+    </div>
+
+    <div class="general-dashboard__sections">
+        <div class="general-dashboard__section">
+            <div class="general-dashboard__section-title">
+                <span>Administracion de la plataforma</span>
+            </div>
+
+            <div class="general-dashboard__grid general-dashboard__grid--primary">
+                <div class="general-card general-card--clients general-card--wide">
+                    <a href="/corporations" class="general-card__link">
+                        <div class="general-card__content">
+                            <span class="general-card__label">Clientes SaaS</span>
+                            <h2>Corporaciones</h2>
+                            <p>Registro y estado de los talleres.</p>
+                        </div>
+                        <i class="fa fa-city general-card__icon" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <div class="general-card general-card--contract-client">
+                    <a href="/softplans" class="general-card__link">
+                        <div class="general-card__content">
+                            <span class="general-card__label">Suscripciones</span>
+                            <h2>Planes</h2>
+                            <p>Planes de la plataforma.</p>
+                        </div>
+                        <i class="fa fa-file-contract general-card__icon" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <div class="general-card general-card--contracts">
+                    <a href="/managers" class="general-card__link">
+                        <div class="general-card__content">
+                            <span class="general-card__label">Administradores</span>
+                            <h2>Managers</h2>
+                            <p>Responsables de cada taller.</p>
+                        </div>
+                        <i class="fa fa-user-shield general-card__icon" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+            </div>
         </div>
     </div>
 </section>

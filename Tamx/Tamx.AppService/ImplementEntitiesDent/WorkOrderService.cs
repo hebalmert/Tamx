@@ -230,6 +230,22 @@ public class WorkOrderService : IWorkOrderService
             return validation;
         }
 
+        // Regla (InfoTaller): un vehiculo solo puede tener UNA orden abierta a la vez.
+        // Abierta = cualquier estado que no sea Done ni Cancelled.
+        bool hasOpenOrder = await _context.WorkOrders.AnyAsync(item =>
+            item.CorporationId == user.CorporationId
+            && item.VehicleId == model.VehicleId
+            && item.Status != WorkOrderStatus.Done
+            && item.Status != WorkOrderStatus.Cancelled);
+        if (hasOpenOrder)
+        {
+            return new ActionResponse<WorkOrder>
+            {
+                WasSuccess = false,
+                Message = "El vehiculo ya tiene una orden de trabajo abierta. Cierrela o cancelela antes de crear otra."
+            };
+        }
+
         model.WorkOrderId = Guid.Empty;
         model.DateCreated = DateTime.UtcNow;
         model.UserId = user.Id;

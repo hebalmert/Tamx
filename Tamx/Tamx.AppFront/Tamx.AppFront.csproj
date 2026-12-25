@@ -5,6 +5,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
+    <!-- Hosted en .NET 9+: el fingerprinting se deja activo; el backend sirve /_framework
+         con MapStaticAssets. No apagarlo con WasmFingerprintAssets. -->
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,7 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Tamx.AppInfra\Tamx.AppInfra.csproj" />
     <ProjectReference Include="..\Tamx.Domain\Tamx.Domain.csproj" />
     <ProjectReference Include="..\Tamx.xHttpService\Tamx.xHttpService.csproj" />
   </ItemGroup>

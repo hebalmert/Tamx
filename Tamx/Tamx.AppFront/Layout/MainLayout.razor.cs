@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using Tamx.AppFront.GenericModel;
 
 namespace Tamx.AppFront.Layout;
@@ -15,6 +15,7 @@ public partial class MainLayout
     private string SidebarCssClass => isSidebarCollapsed ? "sidebar sidebar-collapsed" : "sidebar";
     private string SidebarToggleIcon => isSidebarCollapsed ? "fa-chevron-right" : "fa-chevron-left";
     private string SidebarToggleTitle => isSidebarCollapsed ? "Expandir menu" : "Contraer menu";
+    private string AccountLabel => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? "Mi cuenta" : "My account";
 
     protected override void OnInitialized()
     {

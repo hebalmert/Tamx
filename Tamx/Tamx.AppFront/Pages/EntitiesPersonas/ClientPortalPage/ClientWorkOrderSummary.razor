@@ -5,17 +5,9 @@
      tabindex="-1"
      style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content modal-create-shadow p-4 position-relative">
-            <div class="modal-header d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0">
-                    @Title
-                    @if (WorkOrder != null)
-                    {
-                        <span>#@WorkOrder.WorkOrderNumber</span>
-                    }
-                </h5>
-                <ButtonModalClose OnClick="ReturnAsync" />
-            </div>
+        <div class="modal-content tamx-modal-content position-relative">
+            <StandardModalHeader Title="@(WorkOrder is null ? Title : $"{Title} #{WorkOrder.WorkOrderNumber}")"
+                                 OnClose="ReturnAsync" />
 
             @if (IsLoading || WorkOrder == null)
             {
@@ -64,6 +56,17 @@
                                    readonly />
                         </div>
                     </div>
+
+                    <div class="col-md-4">
+                        <div class="input-group">
+                            <span class="input-group-text" style="width: 150px;">
+                                Tiempo estimado
+                            </span>
+                            <input class="form-control"
+                                   value="@(WorkOrder.TotalEstimatedHours > 0 ? $"{WorkOrder.TotalEstimatedHours} h" : "No definido")"
+                                   readonly />
+                        </div>
+                    </div>
                 </div>
 
                 <hr />
@@ -98,19 +101,19 @@
                                     <td colspan="4">
                                         <div class="d-flex flex-wrap gap-4">
                                             <div>
-                                                <strong class="d-block mb-1">Daños</strong>
+                                                <strong class="d-block mb-1">Antes</strong>
                                                 <ImageGallery WorkOrderDetailId="item.WorkOrderDetailId"
-                                                              ImageType="WorkOrderImageType.Damage"
+                                                              ImageType="WorkOrderImageType.Before"
                                                               ReadOnly="true"
-                                                              Title="Daños"
+                                                              Title="Antes"
                                                               ApiBaseUrl="api/v1/clientportal/detail-images" />
                                             </div>
                                             <div>
-                                                <strong class="d-block mb-1">Repuestos</strong>
+                                                <strong class="d-block mb-1">Despues</strong>
                                                 <ImageGallery WorkOrderDetailId="item.WorkOrderDetailId"
-                                                              ImageType="WorkOrderImageType.SparePart"
+                                                              ImageType="WorkOrderImageType.After"
                                                               ReadOnly="true"
-                                                              Title="Repuestos"
+                                                              Title="Despues"
                                                               ApiBaseUrl="api/v1/clientportal/detail-images" />
                                             </div>
                                         </div>

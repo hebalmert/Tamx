@@ -1,3 +1,5 @@
+using Tamx.xLanguage.Resources;
+using Microsoft.Extensions.Localization;
 using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.Domain.EntitiesInven;
 using Tamx.HttpService;
@@ -9,6 +11,7 @@ namespace Tamx.AppFront.Pages.EntitiesInven.InventoryPage;
 
 public partial class IndexInventory
 {
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
     [Inject] private IRepository Repository { get; set; } = null!;
     [Inject] private HttpResponseHandler Responses { get; set; } = null!;
     [Inject] private ModalService Modal { get; set; } = null!;

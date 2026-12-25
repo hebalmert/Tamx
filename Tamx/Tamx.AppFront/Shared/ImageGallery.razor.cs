@@ -23,6 +23,9 @@ public partial class ImageGallery
     [Parameter] public string? Title { get; set; }
     [Parameter] public string ApiBaseUrl { get; set; } = "api/v1/workorderdetailimages";
 
+    // Tope de fotos de este tipo (0 = sin limite). Para antes/despues se pasa 2.
+    [Parameter] public int MaxImages { get; set; }
+
     private List<WorkOrderDetailImage>? Images;
     private bool IsSaving;
     private int _uploadKey;

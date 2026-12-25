@@ -25,14 +25,26 @@
 <div class="camera-actions mt-2 d-flex flex-row justify-content-center gap-2">
     @if (ShowCamera)
     {
-        <button type="button" class="btn btn-outline-primary btn-sm" @onclick="CaptureImage">Capturar</button>
-        <button type="button" class="btn btn-outline-danger btn-sm" @onclick="CloseCamera">Cerrar</button>
+        <ButtonFormBlue Icon="fa fa-camera"
+            CssClass="btn-gradient-blue is-sm"
+            TooTip="Capturar"
+            OnClick="CaptureImage" />
+        <ButtonFormRed Icon="fa fa-xmark"
+            CssClass="btn-gradient-red is-sm"
+            TooTip="Cerrar"
+            OnClick="CloseCamera" />
     }
     else
     {
-        <button type="button" class="btn btn-outline-primary btn-sm" @onclick="ToggleCamera">Cámara</button>
+        <ButtonFormBlue Icon="fa fa-camera"
+            CssClass="btn-gradient-blue is-sm"
+            TooTip="Cámara"
+            OnClick="ToggleCamera" />
     }
 
-    <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="LoadFromFile">Disco</button>
+    <ButtonFormDark Icon="fa fa-folder-open"
+            CssClass="btn-gradient-dark is-sm"
+            TooTip="Disco"
+            OnClick="LoadFromFile" />
     <input type="file" id="fileInputBack" accept="image/*" style="display:none" />
 </div>

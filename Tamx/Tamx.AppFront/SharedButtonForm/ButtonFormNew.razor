@@ -1,4 +1,4 @@
-<button type="@Type"
+﻿<button type="@Type"
         class="@CssClass"
         style="@Style"
         disabled="@IsSaving"
@@ -19,7 +19,7 @@
 @code {
     [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = default!;
     [Parameter] public string Icon { get; set; } = "fa fa-plus-circle";
-    [Parameter] public string CssClass { get; set; } = "btn btn-gradient-primary btn-bor d-flex align-items-center gap-2";
+    [Parameter] public string CssClass { get; set; } = "btn-gradient-blue";
     [Parameter] public EventCallback OnClick { get; set; }
     [Parameter] public string? TooTip { get; set; }
     [Parameter] public string Type { get; set; } = "button";

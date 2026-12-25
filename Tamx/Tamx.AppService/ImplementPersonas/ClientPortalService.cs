@@ -66,6 +66,7 @@ public class ClientPortalService : IClientPortalService
             var query = _context.CxCBills
                 .AsNoTracking()
                 .Include(item => item.CxCBillDetails)
+                .Include(item => item.Sell)
                 .Where(item =>
                     item.CorporationId == user!.CorporationId
                     && item.ClientId == clientId.Value);
@@ -75,7 +76,8 @@ public class ClientPortalService : IClientPortalService
                 string filter = pagination.Filter.Trim();
                 query = query.Where(item =>
                     item.CollectionNumber!.Contains(filter)
-                    || item.Description.Contains(filter));
+                    || item.Description.Contains(filter)
+                    || item.Sell!.VehicleName.Contains(filter));
             }
 
             await _httpContextAccessor.HttpContext!
@@ -85,6 +87,13 @@ public class ClientPortalService : IClientPortalService
                 .OrderByDescending(item => item.DateCreated)
                 .Paginate(pagination)
                 .ToListAsync();
+
+            // Se expone el vehiculo (desde el Sell) para que el cliente agrupe las cuentas por vehiculo.
+            foreach (CxCBill bill in result)
+            {
+                bill.VehicleName = bill.Sell?.VehicleName;
+                bill.Sell = null;
+            }
 
             return Success<IEnumerable<CxCBill>>(result);
         }
@@ -253,9 +262,16 @@ public class ClientPortalService : IClientPortalService
                     && item.CorporationId == user!.CorporationId
                     && item.ClientId == clientId.Value);
 
-            return workOrder == null
-                ? Fail<WorkOrder>(nameof(Resource.Generic_IdNotFound))
-                : Success(workOrder);
+            if (workOrder == null)
+            {
+                return Fail<WorkOrder>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            // Tiempo estimado de terminado = suma de horas estimadas de los servicios de la orden.
+            workOrder.TotalEstimatedHours = workOrder.Details?
+                .Sum(detail => detail.ServiceClient?.EstimatedHours ?? 0) ?? 0;
+
+            return Success(workOrder);
         }
         catch (Exception exception)
         {
@@ -316,7 +332,8 @@ public class ClientPortalService : IClientPortalService
 
     private string ContainerFor(WorkOrderImageType imageType)
     {
-        return imageType == WorkOrderImageType.Damage
+        // Before -> ImgDamages, After -> ImgSpareParts (mismos contenedores que el servicio de imagenes).
+        return imageType == WorkOrderImageType.Before
             ? _images.ImgDamages
             : _images.ImgSpareParts;
     }

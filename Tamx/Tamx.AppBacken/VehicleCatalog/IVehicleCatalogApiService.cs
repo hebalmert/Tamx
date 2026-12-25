@@ -1,6 +1,6 @@
 using Tamx.DomainLogic.EntitiesDentDTO;
 
-namespace Tamx.AppBack.LoadCountries;
+namespace Tamx.AppBack.VehicleCatalog;
 
 public interface IVehicleCatalogApiService
 {

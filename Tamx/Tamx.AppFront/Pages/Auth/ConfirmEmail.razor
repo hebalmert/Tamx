@@ -1,26 +1,19 @@
 ﻿@page "/api/accounts/ConfirmEmail"
 @layout EmptyLayout
 
-<div class="d-flex justify-content-center">
-    <div class="card shadow p-4 text-center" style="max-width: 500px; border-radius: 12px;">
-        <!-- Ícono decorativo -->
-        <div class="mb-3">
-            <i class="fa fa-envelope fa-3x text-primary"></i>
+<section class="email-confirmation-page">
+    <div class="email-confirmation-card">
+        <header class="email-confirmation-card__header">
+            <i class="fa fa-envelope-circle-check" aria-hidden="true"></i>
+            <h1>@Localizer[nameof(Resource.EmailConfirmation)]</h1>
+        </header>
+        <div class="email-confirmation-card__body">
+            <p>@Localizer[nameof(Resource.EmailConfirmationMsg)]</p>
+            <ButtonFormSaveOnClick OnClick="ConfirmAccountAsync"
+                                   IsSaving="IsConfirming"
+                                   Style="width:100%"
+                                   Icon="fa fa-check"
+                                   TooTip="@Localizer[nameof(Resource.ButtonConfirmEmail)]" />
         </div>
-
-        <!-- Título -->
-        <h3 class="mb-3">@Localizer[nameof(Resource.EmailConfirmation)]</h3>
-        <p class="text-muted mb-4">
-            @Localizer[nameof(Resource.EmailConfirmationMsg)]
-        </p>
-
-        <!-- Botón de acción -->
-        <ButtonFormSaveOnClick OnClick="ConfirmAccountAsync"
-                               IsSaving="IsConfirming"
-                               CssClass="btn btn-dark d-flex align-items-center justify-content-center gap-2"
-                               Style="width:100%"
-                               Icon="fa fa-check"
-                               TooTip="@Localizer[nameof(Resource.ButtonConfirmEmail)]" />
     </div>
-</div>
-
+</section>

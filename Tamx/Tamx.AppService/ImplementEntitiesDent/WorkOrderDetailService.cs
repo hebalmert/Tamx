@@ -4,9 +4,11 @@ using Tamx.AppInfra.Extensions;
 using Tamx.AppInfra.EnumMultilLanguage;
 using Tamx.AppInfra.Transactions;
 using Tamx.AppInfra.UserHelper;
+using Tamx.AppService.InterfacesBilling;
 using Tamx.AppService.InterfacesEntitiesDent;
 using Tamx.AppService.InterfaceSchedule;
 using Tamx.Domain.Entities;
+using Tamx.Domain.EntitiesBilling;
 using Tamx.Domain.EntitiesDent;
 using Tamx.Domain.EntitiesDentDTO;
 using Tamx.Domain.EntitiesInven;
@@ -31,6 +33,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
     private readonly IStringLocalizer _localizer;
     private readonly IEnumMultilLanguageService _enumMultilLanguage;
     private readonly IScheduleSyncService _scheduleSync;
+    private readonly IBillingService _billingService;
 
     public WorkOrderDetailService(
         DataContext context,
@@ -40,7 +43,8 @@ public class WorkOrderDetailService : IWorkOrderDetailService
         HttpErrorHandler errors,
         IStringLocalizer localizer,
         IEnumMultilLanguageService enumMultilLanguage,
-        IScheduleSyncService scheduleSync)
+        IScheduleSyncService scheduleSync,
+        IBillingService billingService)
     {
         _context = context;
         _httpContextAccessor = httpContextAccessor;
@@ -50,6 +54,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
         _localizer = localizer;
         _enumMultilLanguage = enumMultilLanguage;
         _scheduleSync = scheduleSync;
+        _billingService = billingService;
     }
 
     public async Task<ActionResponse<IEnumerable<WorkOrderDetail>>> GetAsync(
@@ -825,7 +830,19 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             await _transaction.BeginTransactionAsync();
 
             await _transaction.SaveChangesAsync();
-            await SynchronizeWorkOrderStatusAsync(detail.WorkOrder, user);
+            ActionResponse<bool> synchronizationResponse =
+                await SynchronizeWorkOrderStatusAsync(detail.WorkOrder, user);
+
+            if (!synchronizationResponse.WasSuccess)
+            {
+                await _transaction.RollbackTransactionAsync();
+                return new ActionResponse<WorkOrderDetail>
+                {
+                    WasSuccess = false,
+                    Message = synchronizationResponse.Message
+                };
+            }
+
             await _scheduleSync.SyncWorkOrderDetailAsync(
                 detail.WorkOrderDetailId,
                 user);
@@ -936,19 +953,23 @@ public class WorkOrderDetailService : IWorkOrderDetailService
 
     private async Task RecalculateOrderTotalAsync(WorkOrder order)
     {
-        order.Total = decimal.Round(
-            await _context.WorkOrderDetails
-                .Where(item => item.WorkOrderId == order.WorkOrderId)
-                .SumAsync(item =>
-                    item.Quantity
-                    * item.UnitPrice
-                    * (1 + item.TaxRate / 100)
-                    + (item.ProductId.HasValue
-                        ? item.ProductQuantity
-                          * item.ProductUnitPrice
-                          * (1 + item.ProductTaxRate / 100)
-                        : 0)),
-            2);
+        decimal detailsTotal = await _context.WorkOrderDetails
+            .Where(item => item.WorkOrderId == order.WorkOrderId)
+            .SumAsync(item =>
+                item.Quantity
+                * item.UnitPrice
+                * (1 + item.TaxRate / 100)
+                + (item.ProductId.HasValue
+                    ? item.ProductQuantity
+                      * item.ProductUnitPrice
+                      * (1 + item.ProductTaxRate / 100)
+                    : 0));
+
+        decimal partsTotal = await _context.WorkOrderDetailParts
+            .Where(item => item.WorkOrderDetail!.WorkOrderId == order.WorkOrderId)
+            .SumAsync(item => item.Quantity * item.UnitPrice * (1 + item.TaxRate / 100));
+
+        order.Total = decimal.Round(detailsTotal + partsTotal, 2);
     }
 
     // Descuenta del inventario la cantidad del ítem-Producto y registra el movimiento.
@@ -1012,6 +1033,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             .Where(item =>
                 item.CorporationId == user.CorporationId
                 && item.WorkOrderDetailId == detail.WorkOrderDetailId
+                && !item.WorkOrderDetailPartId.HasValue
                 && item.MovementType == InventoryMovementType.WorkOrderConsumption)
             .ToListAsync();
 
@@ -1028,14 +1050,16 @@ public class WorkOrderDetailService : IWorkOrderDetailService
         _context.InventoryMovements.RemoveRange(movements);
     }
 
-    private async Task SynchronizeWorkOrderStatusAsync(WorkOrder order, User user)
+    private async Task<ActionResponse<bool>> SynchronizeWorkOrderStatusAsync(
+        WorkOrder order,
+        User user)
     {
         if (order.Status is
             WorkOrderStatus.Draft or
             WorkOrderStatus.Done or
             WorkOrderStatus.Cancelled)
         {
-            return;
+            return Success(true);
         }
 
         var statuses = await _context.WorkOrderDetails
@@ -1072,10 +1096,29 @@ public class WorkOrderDetailService : IWorkOrderDetailService
 
         if (order.Status == nextStatus)
         {
-            return;
+            return Success(true);
         }
 
         order.Status = nextStatus;
+        order.CompletedDate = nextStatus == WorkOrderStatus.Done
+            ? DateTime.UtcNow
+            : null;
+
+        if (nextStatus == WorkOrderStatus.Done)
+        {
+            ActionResponse<Sell> billingResponse =
+                await _billingService.CreateFromWorkOrderAsync(order, user);
+
+            if (!billingResponse.WasSuccess)
+            {
+                return new ActionResponse<bool>
+                {
+                    WasSuccess = false,
+                    Message = billingResponse.Message
+                };
+            }
+        }
+
         _context.WorkOrderHistories.Add(new WorkOrderHistory
         {
             WorkOrderId = order.WorkOrderId,
@@ -1086,6 +1129,8 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             UserByName = $"{user.FirstName} {user.LastName}".Trim(),
             CorporationId = user.CorporationId!.Value
         });
+
+        return Success(true);
     }
 
     private static bool IsValidStatusTransition(

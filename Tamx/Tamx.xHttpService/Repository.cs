@@ -25,28 +25,13 @@ public class Repository : IRepository
 
     private async Task AddAuthorizationHeader()
     {
+        // El proveedor de sesion entrega un token vigente (lo renueva si hace falta) o null.
+        // Sin token se quita la cabecera: no se manda una vieja ni se lanza una excepcion.
         var token = await _getToken();
 
-        if (string.IsNullOrWhiteSpace(token))
-            return; // No hay token, no se agrega el header
-
-        var handler = new JwtSecurityTokenHandler();
-        JwtSecurityToken jwt;
-
-        try
-        {
-            jwt = handler.ReadJwtToken(token);
-        }
-        catch
-        {
-            // Token mal formado o inválido
-            throw new SecurityTokenException("Token inválido o corrupto.");
-        }
-
-        if (jwt.ValidTo < DateTime.UtcNow)
-            throw new SecurityTokenExpiredException("Token expirado.");
-
-        _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        _httpClient.DefaultRequestHeaders.Authorization = string.IsNullOrWhiteSpace(token)
+            ? null
+            : new AuthenticationHeaderValue("Bearer", token);
     }
 
     public async Task<HttpResponseWrapper<DownloadFileDTO>> GetDownloadUrlAsync(string container, string file, string nameOriginal)

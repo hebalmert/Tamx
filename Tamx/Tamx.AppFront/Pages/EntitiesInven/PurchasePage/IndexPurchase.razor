@@ -1,39 +1,153 @@
-@page "/purchases"
+﻿@page "/purchases"
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
+@using Tamx.Domain.EntitiesInven
+@using Tamx.DomainLogic.EnumTypes
 
 <div class="container pt-4">
-    <div class="card shadow-lg p-4 mb-4" style="border-radius:12px">
-        <h3>Compras</h3>
+    <div class="card p-4 mb-4 tamx-index-card">
+        <StandardIndexHeader Icon="fa fa-cart-shopping"
+                             Title="Compras"
+                             Description="@Localizer["Idx_Purchase_Subtitle"]" />
         @if (CurrentPurchase is null)
         {
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+                <h3 class="mb-0">Nueva compra</h3>
+            </div>
             <EditForm Model="PurchaseModel" OnValidSubmit="CreatePurchaseAsync">
                 <DataAnnotationsValidator />
                 <div class="row g-3">
                     <div class="col-md-5"><label class="form-label">Proveedor</label><InputText class="form-control" @bind-Value="PurchaseModel.SupplierName" /></div>
-                    <div class="col-md-4"><label class="form-label">Bodega</label><select class="form-select" @bind="PurchaseModel.ProductStorageId"><option value="@Guid.Empty">Seleccione una bodega</option>@foreach (var item in Storages) { <option value="@item.ProductStorageId">@item.StorageName</option> }</select></div>
+                    <div class="col-md-4">
+                        <label class="form-label">Bodega</label>
+                        <GenericSelectWrapper Tmodel="ProductStorage" Items="Storages">
+                            <Body>
+                                <select class="form-select" value="@PurchaseModel.ProductStorageId" @onchange="@(args => PurchaseModel.ProductStorageId = Guid.TryParse(args.Value?.ToString(), out var id) ? id : Guid.Empty)">
+                                    <option value="@Guid.Empty">Seleccione una bodega</option>
+                                    @foreach (var item in Storages!)
+                                    {
+                                        <option value="@item.ProductStorageId">@item.StorageName</option>
+                                    }
+                                </select>
+                            </Body>
+                        </GenericSelectWrapper>
+                    </div>
                     <div class="col-md-3"><label class="form-label">Factura</label><InputText class="form-control" @bind-Value="PurchaseModel.InvoiceNumber" /></div>
                     <div class="col-md-3"><label class="form-label">Fecha</label><InputDate class="form-control" @bind-Value="PurchaseModel.PurchaseDate" /></div>
                     <div class="col-md-9 d-flex align-items-end"><ButtonFormSave IsSaving="IsSaving" /></div>
                 </div>
             </EditForm>
+            <hr />
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                <h4 class="mb-0">Historial de compras</h4>
+                <FilterComponent ApplyFilter="SetFilterValue" />
+            </div>
+            <GenericList Titem="Purchase" MyList="Purchases">
+                <Loading>
+                    <Loading />
+                </Loading>
+                <NoRecords>
+                    <p class="mb-0 text-muted">No hay compras registradas.</p>
+                </NoRecords>
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Fecha</th>
+                                    <th>Proveedor</th>
+                                    <th>Factura</th>
+                                    <th>Bodega</th>
+                                    <th>Estado</th>
+                                    <th class="text-end">Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Purchases!)
+                                {
+                                    <tr>
+                                        <td>@item.PurchaseNumber</td>
+                                        <td>@item.PurchaseDate.ToLocalTime().ToString("d")</td>
+                                        <td>@item.SupplierName</td>
+                                        <td>@item.InvoiceNumber</td>
+                                        <td>@item.ProductStorage?.StorageName</td>
+                                        <td>@item.Status</td>
+                                        <td class="text-end">@item.Total.ToString("N2")</td>
+                                        <td style="width:1px"><ButtonGeneric TooTip="Ver compra" Icon="fa fa-list" OnClick="() => OpenPurchaseAsync(item.PurchaseId)" /></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
+            @if (Purchases is not null)
+            {
+                <hr />
+                <Pagination CurrentPage="CurrentPage" SelectedPage="SelectedPageAsync" TotalPages="TotalPages" />
+            }
         }
         else
         {
-            <h5>Compra #@CurrentPurchase.PurchaseNumber · @CurrentPurchase.SupplierName · @CurrentPurchase.ProductStorage?.StorageName</h5>
-            <EditForm Model="DetailModel" OnValidSubmit="AddDetailAsync">
-                <DataAnnotationsValidator />
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-4"><label class="form-label">Categoría</label><select class="form-select" value="@SelectedCategoryId" @onchange="CategoryChangedAsync"><option value="@Guid.Empty">Seleccione una categoría</option>@foreach (var item in Categories) { <option value="@item.ProductCategoryId">@item.Name</option> }</select></div>
-                    <div class="col-md-4"><label class="form-label">Producto</label><select class="form-select" value="@DetailModel.ProductId" @onchange="ProductChanged"><option value="@Guid.Empty">Seleccione un producto</option>@foreach (var item in Products) { <option value="@item.ProductId">@item.Name</option> }</select></div>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                <h5 class="mb-0">Compra #@CurrentPurchase.PurchaseNumber · @CurrentPurchase.SupplierName · @CurrentPurchase.ProductStorage?.StorageName</h5>
+                <ButtonFormNew TooTip="Nueva compra" Style="width:auto" OnClick="StartNewPurchase" />
+            </div>
+            @if (CurrentPurchase.Status == PurchaseStatus.Draft)
+            {
+                <EditForm Model="DetailModel" OnValidSubmit="AddDetailAsync">
+                    <DataAnnotationsValidator />
+                    <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Categoría</label>
+                        <GenericSelectWrapper Tmodel="ProductCategory" Items="Categories">
+                            <Body>
+                                <select class="form-select" value="@SelectedCategoryId" @onchange="CategoryChangedAsync">
+                                    <option value="@Guid.Empty">Seleccione una categoría</option>
+                                    @foreach (var item in Categories!)
+                                    {
+                                        <option value="@item.ProductCategoryId">@item.Name</option>
+                                    }
+                                </select>
+                            </Body>
+                        </GenericSelectWrapper>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Producto</label>
+                        <GenericSelectWrapper Tmodel="Product" Items="Products">
+                            <Body>
+                                <select class="form-select" value="@DetailModel.ProductId" @onchange="ProductChanged">
+                                    <option value="@Guid.Empty">Seleccione un producto</option>
+                                    @foreach (var item in Products!)
+                                    {
+                                        <option value="@item.ProductId">@item.Name</option>
+                                    }
+                                </select>
+                            </Body>
+                        </GenericSelectWrapper>
+                    </div>
                     <div class="col-md-2"><label class="form-label">Cantidad</label><InputNumber class="form-control" @bind-Value="DetailModel.Quantity" /></div>
                     <div class="col-md-2"><label class="form-label">Costo unitario</label><InputNumber class="form-control" @bind-Value="DetailModel.UnitCost" /></div>
-                    <div class="col-md-12"><ButtonFormSave IsSaving="IsAddingDetail" /></div>
-                </div>
-            </EditForm>
+                        <div class="col-md-12"><ButtonFormSave IsSaving="IsAddingDetail" /></div>
+                    </div>
+                </EditForm>
+            }
             <hr />
             <table class="table table-hover table-striped"><thead class="table-dark"><tr><th>Producto</th><th class="text-end">Cantidad</th><th class="text-end">Costo</th><th class="text-end">Impuesto</th><th class="text-end">Total</th></tr></thead><tbody>@foreach (var item in CurrentPurchase.Details ?? []) { <tr><td>@item.Product?.Name</td><td class="text-end">@item.Quantity.ToString("N2")</td><td class="text-end">@item.UnitCost.ToString("N2")</td><td class="text-end">@item.TaxAmount.ToString("N2")</td><td class="text-end">@((item.Quantity * item.UnitCost + item.TaxAmount).ToString("N2"))</td></tr> }</tbody></table>
-            <div class="d-flex justify-content-end gap-3"><strong>Total: @CurrentPurchase.Total.ToString("N2")</strong><button class="btn btn-success" @onclick="CompleteAsync">Cerrar compra e ingresar inventario</button><button class="btn btn-outline-secondary" @onclick="CancelAsync">Cancelar compra</button></div>
+            <div class="d-flex justify-content-end align-items-center gap-3 flex-wrap">
+                <strong>Total: @CurrentPurchase.Total.ToString("N2")</strong>
+                @if (CurrentPurchase.Status == PurchaseStatus.Draft)
+                {
+                    <ButtonFormSaveOnClick TooTip="Cerrar compra" ProgressText="Cerrando compra" Icon="fa fa-check" Style="width:auto" IsSaving="IsSaving" OnClick="CompleteAsync" />
+                    <ButtonFormBack TooTip="Cancelar compra" Icon="fa fa-ban" Style="width:auto" OnClick="CancelAsync" />
+                }
+                else
+                {
+                    <ButtonFormBack TooTip="Volver a compras" Style="width:auto" OnClick="StartNewPurchase" />
+                }
+            </div>
         }
     </div>
 </div>

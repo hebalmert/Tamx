@@ -1,11 +1,13 @@
-@page "/productstorages"
+﻿@page "/productstorages"
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 @using Tamx.Domain.EntitiesInven
 
 <div class="container pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px">
-        <h3>Bodegas</h3>
+    <div class="card p-4 mb-5 tamx-index-card">
+        <StandardIndexHeader Icon="fa fa-warehouse"
+                             Title="Bodegas"
+                             Description="@Localizer["Idx_Storage_Subtitle"]" />
         <div class="row align-items-center mb-3">
             <div class="col-md-3 d-flex justify-content-start">
                 <ButtonFormNew Style="width:130px" OnClick="() => ShowModalAsync()" />
@@ -31,15 +33,15 @@
                         <tbody>
                             @foreach (ProductStorage item in Storages!)
                             {
-                                <tr>
+                                <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.ProductStorageId, true)">
                                     <td>@item.StorageName</td>
                                     <td>
                                         <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
                                     </td>
-                                    <td style="width:1px">
+                                    <td @ondblclick:stopPropagation style="width:1px">
                                         <ButtonEdit OnClick="() => ShowModalAsync(item.ProductStorageId, true)" />
                                     </td>
-                                    <td style="width:1px">
+                                    <td @ondblclick:stopPropagation style="width:1px">
                                         <ButtonDelete OnClick="() => DeleteAsync(item.ProductStorageId)" />
                                     </td>
                                 </tr>

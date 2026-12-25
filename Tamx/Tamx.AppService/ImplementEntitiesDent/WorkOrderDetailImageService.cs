@@ -90,6 +90,20 @@ public class WorkOrderDetailImageService : IWorkOrderDetailImageService
         if (detail == null)
             return Fail<WorkOrderDetailImage>(nameof(Resource.Generic_IdNotFound));
 
+        // Maximo 2 fotos por tipo (2 del antes y 2 del despues) en cada item de la orden.
+        int current = await _context.WorkOrderDetailImages
+            .CountAsync(image => image.WorkOrderDetailId == model.WorkOrderDetailId
+                              && image.ImageType == model.ImageType
+                              && image.CorporationId == user.CorporationId!.Value);
+        if (current >= 2)
+        {
+            return new ActionResponse<WorkOrderDetailImage>
+            {
+                WasSuccess = false,
+                Message = "Solo se permiten 2 fotos por tipo (antes / despues)."
+            };
+        }
+
         await _transaction.BeginTransactionAsync();
         string? storedName = null;
         try
@@ -176,7 +190,8 @@ public class WorkOrderDetailImageService : IWorkOrderDetailImageService
 
     private string ContainerFor(WorkOrderImageType imageType)
     {
-        return imageType == WorkOrderImageType.Damage
+        // Se reutilizan los dos contenedores existentes: Before -> ImgDamages, After -> ImgSpareParts.
+        return imageType == WorkOrderImageType.Before
             ? _images.ImgDamages
             : _images.ImgSpareParts;
     }

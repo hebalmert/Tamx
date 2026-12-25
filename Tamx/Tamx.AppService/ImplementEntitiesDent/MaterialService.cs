@@ -251,6 +251,8 @@ public class ProductService : IProductService
             : model.Description.Trim();
         current.Cost = model.Cost;
         current.Price = model.Price;
+        current.Price2 = model.Price2;
+        current.Price3 = model.Price3;
         current.TaxId = model.TaxId;
         current.Active = model.Active;
 

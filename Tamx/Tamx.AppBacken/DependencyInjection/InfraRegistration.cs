@@ -1,5 +1,6 @@
 using Mapster;
 using MapsterMapper;
+using Tamx.AppBack.VehicleCatalog;
 using Tamx.AppInfra.EnumMultilLanguage;
 using Tamx.AppInfra.ErrorHandling;
 using Tamx.AppInfra.Mappings;
@@ -25,6 +26,9 @@ namespace Tamx.AppBack.DependencyInjection
 
             //Para generacion del QR para hacer visitas rapidas de Pacientes.
             services.AddSingleton<IQRService, QRService>();
+
+            // Catálogo dinámico de vehículos y consulta individual de VIN
+            services.AddHttpClient<IVehicleCatalogApiService, VehicleCatalogApiService>();
 
             // Manejo de transacciones por request
             services.AddScoped<ITransactionManager, TransactionManager>();

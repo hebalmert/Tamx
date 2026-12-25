@@ -3,8 +3,10 @@
 @attribute [Authorize(Roles = "Admin")]
 
 <div class="container pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius: 12px;">
-        <h3 class="mb-4">@Localizer[nameof(Resource.SoftPlan)]</h3>
+    <div class="card p-4 mb-5 tamx-index-card">
+        <StandardIndexHeader Icon="fa fa-cubes"
+                             Title="@Localizer[nameof(Resource.SoftPlan)]"
+                             Description="@Localizer["Idx_SoftPlan_Subtitle"]" />
 
         <!-- Botón + Filtro -->
         <div class="row align-items-center mb-3">
@@ -35,7 +37,7 @@
                         <tbody>
                             @foreach (var item in SoftPlans!)
                             {
-                                <tr>
+                                <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.SoftPlanId, true)">
                                     <td>@item.Name</td>
                                     <td>@item.Meses</td>
                                     <td>@item.Price</td>
@@ -43,11 +45,11 @@
                                     <td>
                                         <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
                                     </td>
-                                    <td style="width:1px;">
-                                        <ButtonEdit CssClass="btn-shadow-black" OnClick="() => ShowModalAsync(item.SoftPlanId, true)" />
+                                    <td @ondblclick:stopPropagation style="width:1px;">
+                                        <ButtonEdit OnClick="() => ShowModalAsync(item.SoftPlanId, true)" />
                                     </td>
-                                    <td style="width:1px;">
-                                        <ButtonDelete CssClass="btn-shadow-danger" OnClick="() => DeleteAsync(item.SoftPlanId)" />
+                                    <td @ondblclick:stopPropagation style="width:1px;">
+                                        <ButtonDelete OnClick="() => DeleteAsync(item.SoftPlanId)" />
                                     </td>
                                 </tr>
                             }

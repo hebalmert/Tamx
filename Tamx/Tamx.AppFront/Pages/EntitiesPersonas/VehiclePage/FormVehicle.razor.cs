@@ -26,10 +26,14 @@ public partial class FormVehicle
     [Parameter]
     public bool IsSaving { get; set; }
 
-    private List<GuidItemModel> Clients { get; set; } = [];
     private List<int>? Years { get; set; }
     private List<VehicleCatalogItemDTO>? Makes { get; set; } = [];
     private List<VehicleCatalogItemDTO>? Models { get; set; } = [];
+
+    // Autocomplete de marca: filtra en memoria el catalogo ya cacheado y
+    // solo renderiza las coincidencias (evita desplegar las miles de marcas de NHTSA).
+    private string MakeSearch { get; set; } = string.Empty;
+    private List<VehicleCatalogItemDTO>? MakeResults { get; set; }
     private List<VehicleCatalogItemDTO>? VehicleTypes { get; set; } = [];
     private string? SelectedMakeId { get; set; }
     private string? SelectedModelId { get; set; }
@@ -39,13 +43,6 @@ public partial class FormVehicle
 
     protected override async Task OnInitializedAsync()
     {
-        var clientResponse = await Repository.GetAsync<List<GuidItemModel>>("api/v1/clients/loadCombo");
-
-        if (clientResponse.Response != null)
-        {
-            Clients = clientResponse.Response;
-        }
-
         await LoadYearsAsync();
 
         if (IsEditControl)
@@ -76,6 +73,8 @@ public partial class FormVehicle
             return;
         }
 
+        // Muestra la marca guardada en el buscador al abrir en modo edicion.
+        MakeSearch = Vehicle.Brand;
         SelectedMakeId = Makes?.FirstOrDefault(item => string.Equals(item.Name, Vehicle.Brand, StringComparison.OrdinalIgnoreCase))?.Value;
 
         if (string.IsNullOrWhiteSpace(SelectedMakeId))
@@ -89,12 +88,16 @@ public partial class FormVehicle
         SelectedVehicleTypeId = VehicleTypes?.FirstOrDefault(item => string.Equals(item.Name, Vehicle.VehicleType, StringComparison.OrdinalIgnoreCase))?.Value;
     }
 
-    private void ClientChanged(ChangeEventArgs eventArgs)
+    // Nombre del cliente para precargar el buscador al editar (el vehiculo ya trae su Client).
+    private string? EditClientName => Vehicle?.Client == null
+        ? null
+        : (string.IsNullOrWhiteSpace(Vehicle.Client.BusinessName)
+            ? $"{Vehicle.Client.FirstName} {Vehicle.Client.LastName}".Trim()
+            : Vehicle.Client.BusinessName);
+
+    private void ClientSelected(GuidItemModel client)
     {
-        if (Guid.TryParse(eventArgs.Value?.ToString(), out Guid clientId))
-        {
-            Vehicle.ClientId = clientId;
-        }
+        Vehicle.ClientId = client.Value;
     }
 
     private async Task YearChanged(ChangeEventArgs eventArgs)
@@ -106,6 +109,8 @@ public partial class FormVehicle
         SelectedMakeId = null;
         SelectedModelId = null;
         SelectedVehicleTypeId = null;
+        MakeSearch = string.Empty;
+        MakeResults = null;
         Makes = null;
         Models = [];
         VehicleTypes = [];
@@ -119,23 +124,41 @@ public partial class FormVehicle
         Makes = [];
     }
 
-    private async Task MakeChanged(ChangeEventArgs eventArgs)
+    // Filtra el catalogo en memoria mientras el usuario escribe (top 20 coincidencias).
+    private void OnMakeSearchChanged()
     {
-        SelectedMakeId = eventArgs.Value?.ToString();
-        Vehicle.Brand = Makes?.FirstOrDefault(item => item.Value == SelectedMakeId)?.Name ?? string.Empty;
+        string term = MakeSearch.Trim();
+
+        // Si el texto ya no coincide con la marca elegida, se limpia la seleccion.
+        if (!string.Equals(term, Vehicle.Brand, StringComparison.OrdinalIgnoreCase))
+        {
+            SelectedMakeId = null;
+        }
+
+        if (term.Length < 2)
+        {
+            MakeResults = null;
+            return;
+        }
+
+        MakeResults = Makes?
+            .Where(item => item.Name.Contains(term, StringComparison.OrdinalIgnoreCase))
+            .Take(20)
+            .ToList();
+    }
+
+    private async Task SelectMakeAsync(VehicleCatalogItemDTO make)
+    {
+        MakeSearch = make.Name;
+        MakeResults = null;
+        SelectedMakeId = make.Value;
+        Vehicle.Brand = make.Name;
         Vehicle.Model = string.Empty;
         Vehicle.VehicleType = null;
         SelectedModelId = null;
         SelectedVehicleTypeId = null;
         Models = null;
         VehicleTypes = null;
-
-        if (string.IsNullOrWhiteSpace(SelectedMakeId))
-        {
-            Models = [];
-            VehicleTypes = [];
-            return;
-        }
 
         await LoadModelsAsync();
         await LoadVehicleTypesAsync();

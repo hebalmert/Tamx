@@ -1,10 +1,12 @@
-@page "/vehicles"
+﻿@page "/vehicles"
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
 <div class="container pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px">
-        <h3>Vehículos</h3>
+    <div class="card p-4 mb-5 tamx-index-card">
+        <StandardIndexHeader Icon="fa fa-car"
+                             Title="Vehículos"
+                             Description="@Localizer["Idx_Vehicle_Subtitle"]" />
 
         <div class="row align-items-center mb-3">
             <div class="col-md-3 d-flex justify-content-start">
@@ -35,7 +37,7 @@
                         <tbody>
                             @foreach (var item in Vehicles!)
                             {
-                                <tr>
+                                <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.VehicleId, true)">
                                     <td>@item.Plate</td>
                                     <td>@item.Brand @item.Model</td>
                                     <td>@GetClientName(item)</td>
@@ -43,10 +45,10 @@
                                     <td>
                                         <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
                                     </td>
-                                    <td style="width:1px">
+                                    <td @ondblclick:stopPropagation style="width:1px">
                                         <ButtonEdit OnClick="() => ShowModalAsync(item.VehicleId, true)" />
                                     </td>
-                                    <td style="width:1px">
+                                    <td @ondblclick:stopPropagation style="width:1px">
                                         <ButtonDelete OnClick="() => DeleteAsync(item.VehicleId)" />
                                     </td>
                                 </tr>

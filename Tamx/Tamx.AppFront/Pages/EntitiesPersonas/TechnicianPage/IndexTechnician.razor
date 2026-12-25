@@ -1,10 +1,12 @@
-@page "/technicians"
+﻿@page "/technicians"
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
 <div class="container pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px">
-        <h3>@Localizer[nameof(Resource.Control_Technitian)]</h3>
+    <div class="card p-4 mb-5 tamx-index-card">
+        <StandardIndexHeader Icon="fa fa-user-gear"
+                             Title="@Localizer[nameof(Resource.Control_Technitian)]"
+                             Description="@Localizer["Idx_Technician_Subtitle"]" />
 
         <div class="row align-items-center mb-3">
             <div class="col-md-3 d-flex justify-content-start">
@@ -37,9 +39,9 @@
                         <tbody>
                             @foreach (var item in Technicians!)
                             {
-                                <tr>
+                                <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.TechnicianId, true)">
                                     <td>
-                                        <img src="@item.ImageFullPath" alt="Picture" width="70" height="70" style="border-radius:50%;object-fit:cover" />
+                                        <AvatarImage Url="@item.ImageFullPath" Icon="fa fa-user-gear" Size="70" />
                                     </td>
                                     <td>@item.FirstName @item.LastName</td>
                                     <td>@item.PhoneNumber</td>
@@ -47,7 +49,7 @@
                                     <td>
                                         <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
                                     </td>
-                                    <td style="width:1px">
+                                    <td @ondblclick:stopPropagation style="width:1px">
                                         @if (item.Active)
                                         {
                                             <ButtonGeneric OnClick="() => ResendActivationEmailAsync(item.TechnicianId)"
@@ -55,13 +57,13 @@
                                                            Icon="fa fa-envelope" />
                                         }
                                     </td>
-                                    <td style="width:1px">
+                                    <td @ondblclick:stopPropagation style="width:1px">
                                         <ButtonGeneric OnClick="() => ShowPaymentConfigAsync(item)" TooTip="Payment Config" Icon="fa fa-money-bill" />
                                     </td>
-                                    <td style="width:1px">
+                                    <td @ondblclick:stopPropagation style="width:1px">
                                         <ButtonEdit OnClick="() => ShowModalAsync(item.TechnicianId, true)" />
                                     </td>
-                                    <td style="width:1px">
+                                    <td @ondblclick:stopPropagation style="width:1px">
                                         <ButtonDelete OnClick="() => DeleteAsync(item.TechnicianId)" />
                                     </td>
                                 </tr>

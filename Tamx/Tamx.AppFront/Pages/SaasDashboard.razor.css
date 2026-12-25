@@ -1,78 +1,107 @@
-.saas-dashboard {
+.general-dashboard {
     min-height: calc(100vh - 2rem);
     padding: 2rem;
-    background: transparent;
-    position: relative;
-    z-index: 2;
-    isolation: isolate;
 }
 
-.saas-dashboard__header {
+.general-dashboard__header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 1rem;
     margin-bottom: 1.5rem;
 }
 
-.saas-dashboard__header h1 {
+.general-dashboard__eyebrow {
+    margin: 0 0 .25rem;
+    color: rgba(255, 255, 255, .78);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0;
+}
+
+.general-dashboard__header h1 {
     margin: 0;
     color: rgba(255, 255, 255, .94);
-    text-shadow: 0 2px 10px rgba(5, 18, 47, .42);
     font-size: 2rem;
     font-weight: 800;
+    text-shadow: 0 2px 10px rgba(5, 18, 47, .42);
 }
 
-.saas-dashboard__grid {
+.general-dashboard__status {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .55rem .85rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, .62);
+    background: rgba(255, 255, 255, .74);
+    color: #0e5f88;
+    font-weight: 700;
+}
+
+.general-dashboard__insights {
     display: grid;
-    grid-template-columns: minmax(0, 440px);
+    grid-template-columns: minmax(280px, 420px);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
 }
 
-.saas-card {
-    position: relative;
-    z-index: 3;
-    isolation: isolate;
+.insight-card {
     min-height: 210px;
     padding: 1.25rem;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, .86);
-    background-color: #eaf7fd !important;
-    background-image: none !important;
-    color: #1f2937;
-    opacity: 1;
+    border: 1px solid rgba(255, 255, 255, .72);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .78);
+    color: #102a43;
     box-shadow: 0 14px 24px rgba(5, 18, 47, .24), 4px 6px 10px rgba(14, 42, 94, .14), 6px 8px 11px rgba(173, 220, 255, .72);
+    backdrop-filter: blur(8px);
     transition: transform .18s ease, box-shadow .18s ease;
 }
 
-.saas-card:hover {
+.insight-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 20px 32px rgba(5, 18, 47, .3), 6px 8px 12px rgba(14, 42, 94, .18), 8px 10px 14px rgba(196, 231, 255, .84);
 }
 
-.saas-card__header {
+.insight-card--billing {
+    background: linear-gradient(135deg, #172554, #0f766e);
+    color: #fff;
+}
+
+.insight-card__header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
 }
 
-.saas-card__header span {
-    color: #64748b;
-    font-weight: 800;
-    text-transform: uppercase;
-}
-
-.saas-card__header h2 {
+.insight-card__header h2 {
     margin: .25rem 0 0;
     font-size: 1.35rem;
     font-weight: 800;
 }
 
-.saas-card__header i {
+.insight-card__header i {
     color: #168bb5;
     font-size: 2rem;
 }
 
-.saas-card__loading {
+.insight-card--billing .insight-card__header i {
+    color: rgba(255, 255, 255, .72);
+}
+
+.insight-card__label {
+    display: block;
+    color: #64748b;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.insight-card--billing .insight-card__label {
+    color: rgba(255, 255, 255, .72);
+}
+
+.insight-card__loading {
     display: flex;
     align-items: center;
     min-height: 120px;
@@ -80,42 +109,287 @@
     font-weight: 700;
 }
 
-.saas-card__metrics {
+.contract-chart {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem;
-    margin-top: 2rem;
+    place-items: center;
+    width: 118px;
+    height: 118px;
+    margin: 1rem auto .75rem;
+    border-radius: 50%;
+    background: conic-gradient(#198754 0 var(--active), #dc3545 var(--active) 100%);
+    box-shadow: inset 0 0 0 17px #fff, 0 10px 24px rgba(15, 23, 42, .16);
 }
 
-.saas-card__metrics div {
-    border-left: 4px solid #168bb5;
-    padding-left: 1rem;
-}
-
-.saas-card__metrics span,
-.saas-card__metrics strong {
-    display: block;
-}
-
-.saas-card__metrics span {
-    color: #0e5f88;
-    font-weight: 700;
-}
-
-.saas-card__metrics strong {
-    margin-top: .25rem;
-    color: #168bb5;
-    font-size: 2rem;
+.contract-chart span {
+    color: #1f2937;
+    font-size: 1.45rem;
     font-weight: 900;
 }
 
-@media (max-width: 576px) {
-    .saas-dashboard {
-        padding: 1rem;
-    }
+.insight-card__legend {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    color: rgba(255, 255, 255, .92);
+    font-weight: 700;
+}
 
-    .saas-dashboard__grid,
-    .saas-card__metrics {
+.legend-dot {
+    display: inline-block;
+    width: .65rem;
+    height: .65rem;
+    margin-right: .35rem;
+    border-radius: 50%;
+}
+
+.legend-dot--active {
+    background: #198754;
+}
+
+.legend-dot--suspended {
+    background: #dc3545;
+}
+
+.billing-chart {
+    display: flex;
+    height: 18px;
+    margin: 2rem 0 1.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .18);
+}
+
+.billing-chart__bar {
+    min-width: 0;
+}
+
+.billing-chart__bar--collected {
+    width: var(--collected);
+    background: #22c55e;
+}
+
+.billing-chart__bar--pending {
+    width: var(--pending);
+    background: #f59e0b;
+}
+
+.insight-card__totals {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+}
+
+.insight-card__totals div {
+    padding: .85rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .12);
+}
+
+.insight-card__totals span,
+.insight-card__totals strong {
+    display: block;
+}
+
+.insight-card__totals span {
+    margin-bottom: .25rem;
+    color: rgba(255, 255, 255, .72);
+    font-weight: 700;
+}
+
+.insight-card__totals strong {
+    font-size: 1.15rem;
+    font-weight: 900;
+}
+
+.general-dashboard__sections {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.general-dashboard__section {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+}
+
+.general-dashboard__section-title {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: rgba(255, 255, 255, .92);
+    text-shadow: 0 2px 8px rgba(5, 18, 47, .38);
+    font-weight: 800;
+}
+
+.general-dashboard__section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, .36);
+}
+
+.general-dashboard__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.general-dashboard__grid--primary {
+    grid-template-columns: 1.35fr 1fr 1fr;
+}
+
+.general-dashboard__grid--finance {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.general-card {
+    position: relative;
+    min-height: 190px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .72);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .78);
+    box-shadow: 0 14px 24px rgba(5, 18, 47, .24), 4px 6px 10px rgba(14, 42, 94, .14), 6px 8px 11px rgba(173, 220, 255, .72);
+    backdrop-filter: blur(8px);
+    color: #102a43;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.general-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 32px rgba(5, 18, 47, .3), 6px 8px 12px rgba(14, 42, 94, .18), 8px 10px 14px rgba(196, 231, 255, .84);
+}
+
+.general-card__link {
+    display: block;
+    min-height: 190px;
+    padding: 1.5rem;
+    color: #102a43;
+    text-decoration: none;
+}
+
+.general-card__link:hover {
+    color: inherit;
+}
+
+.general-card__link:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, .75);
+    outline-offset: -6px;
+}
+
+.general-card__content {
+    position: relative;
+    z-index: 1;
+    max-width: 78%;
+}
+
+.general-card__label {
+    display: block;
+    margin-bottom: .75rem;
+    font-weight: 700;
+    color: #496174;
+}
+
+.general-card h2,
+.general-dashboard__panel h2 {
+    margin: 0 0 .5rem;
+    color: #0e2a5e;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.general-card p,
+.general-dashboard__panel p {
+    margin: 0;
+    color: #496174;
+    line-height: 1.5;
+}
+
+.general-card__icon {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1rem;
+    font-size: 4.5rem;
+    opacity: .38;
+}
+
+.general-card--clients .general-card__icon { color: #0e7c86; }
+.general-card--contract-client .general-card__icon { color: #1d4ed8; }
+.general-card--network .general-card__icon { color: #0f766e; }
+.general-card--nodes .general-card__icon { color: #475569; }
+.general-card--inventory .general-card__icon { color: #2563eb; }
+.general-card--schedule .general-card__icon { color: #7c3aed; }
+.general-card--contracts .general-card__icon { color: #0e7490; }
+.general-card--requests .general-card__icon { color: #be123c; }
+.general-card--billing .general-card__icon { color: #6d28d9; }
+.general-card--finance .general-card__icon { color: #9a5b00; }
+.general-card--prepay .general-card__icon { color: #15803d; }
+
+.general-dashboard__panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: 1.5rem;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .08);
+}
+
+.general-dashboard__panel i {
+    color: #0f766e;
+    font-size: 2.25rem;
+}
+
+/* Cards del Dashboard: superficie sólida y elevación azul-gris del sistema de modales. */
+.insight-card,
+.general-card {
+    border: 1px solid #d9e3f2;
+    background: #ffffff;
+    box-shadow: 8px 8px 0 rgba(10, 26, 63, .28), 0 18px 38px rgba(12, 83, 164, .24);
+    backdrop-filter: none;
+}
+
+.insight-card:hover,
+.general-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 10px 10px 0 rgba(10, 26, 63, .32), 0 24px 44px rgba(12, 83, 164, .3);
+}
+
+.insight-card__legend {
+    color: #52657d;
+}
+
+@media (max-width: 992px) {
+    .general-dashboard__insights,
+    .general-dashboard__grid,
+    .general-dashboard__grid--primary,
+    .general-dashboard__grid--finance {
         grid-template-columns: 1fr;
     }
 }
+
+@media (max-width: 576px) {
+    .general-dashboard {
+        padding: 1rem;
+    }
+
+    .general-dashboard__header,
+    .general-dashboard__panel {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .insight-card__totals {
+        grid-template-columns: 1fr;
+    }
+
+    .general-card__content {
+        max-width: 100%;
+    }
+}
+

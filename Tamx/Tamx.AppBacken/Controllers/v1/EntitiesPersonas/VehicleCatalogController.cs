@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
-using Tamx.AppBack.LoadCountries;
+using Tamx.AppBack.VehicleCatalog;
 
 namespace Tamx.AppBack.Controllers.v1.EntitiesPersonas;
 
@@ -37,7 +37,7 @@ public class VehicleCatalogController : ControllerBase
         }
         catch (Exception exception)
         {
-            return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
         }
     }
 
@@ -55,7 +55,7 @@ public class VehicleCatalogController : ControllerBase
         }
         catch (Exception exception)
         {
-            return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
         }
     }
 
@@ -68,7 +68,7 @@ public class VehicleCatalogController : ControllerBase
         }
         catch (Exception exception)
         {
-            return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
         }
     }
 
@@ -81,7 +81,7 @@ public class VehicleCatalogController : ControllerBase
         }
         catch (Exception exception)
         {
-            return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
         }
     }
 }

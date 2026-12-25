@@ -1,3 +1,5 @@
+using Tamx.xLanguage.Resources;
+using Microsoft.Extensions.Localization;
 using CurrieTechnologies.Razor.SweetAlert2;
 using Microsoft.AspNetCore.Components;
 using Tamx.AppFront.GenericModel;
@@ -9,6 +11,7 @@ namespace Tamx.AppFront.Pages.EntitiesDent.MaterialPage;
 
 public partial class IndexMaterialCategory
 {
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
     [Inject] private IRepository Repository { get; set; } = null!;
     [Inject] private NavigationManager Navigation { get; set; } = null!;
     [Inject] private ModalService Modal { get; set; } = null!;

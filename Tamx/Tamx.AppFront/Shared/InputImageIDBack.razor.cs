@@ -1,11 +1,11 @@
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Microsoft.JSInterop;
 using Tamx.xLanguage.Resources;
 
 namespace Tamx.AppFront.Shared;
 
-public partial class InputImageIDBack
+public partial class InputImageIDBack : IAsyncDisposable
 {
     [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
     [Inject] private IJSRuntime JS { get; set; } = null!;
@@ -29,7 +29,7 @@ public partial class InputImageIDBack
         else
         {
             ShowPreview = false;
-            ShowCamera = false; // c�mara apagada por defecto
+            ShowCamera = false; // camara apagada por defecto
         }
     }
 
@@ -38,16 +38,20 @@ public partial class InputImageIDBack
         try
         {
             var base64 = await JS.InvokeAsync<string>("camaraIdPicBack.takePhoto");
+
+            //La camara se suelta apenas se toma la foto, ANTES de avisar al formulario:
+            //si el aviso tarda o falla, la camara no queda encendida.
+            await JS.InvokeVoidAsync("camaraIdPicBack.stopCamera");
+            ShowCamera = false;
+
             if (!string.IsNullOrWhiteSpace(base64))
             {
                 ImageBase64 = base64.Replace("data:image/jpeg;base64,", "");
-                await ImageSelected.InvokeAsync(ImageBase64);
-                await JS.InvokeVoidAsync("camaraIdPicBack.stopCamera");
-                ShowCamera = false;
-                ShowCamera = false;
                 ShowPreview = true;
                 ShowImageUrl = false;
                 StateHasChanged();
+
+                await ImageSelected.InvokeAsync(ImageBase64);
             }
         }
         catch (Exception ex)
@@ -93,10 +97,27 @@ public partial class InputImageIDBack
             ImageBase64 = base64Content;
             await ImageSelected.InvokeAsync(ImageBase64);
 
+            //Si la camara estaba abierta y la foto se cargo del DISCO, hay que soltarla:
+            //ocultar el <video> NO apaga el stream y la camara quedaba encendida.
+            //stopCamera es inofensivo si nunca se abrio (se protege con su propio stream).
+            await JS.InvokeVoidAsync("camaraIdPicBack.stopCamera");
+
             ShowCamera = false;
             ShowPreview = true;
             ShowImageUrl = false;
             StateHasChanged();
+        }
+    }
+
+    //Al cerrar el modal con la camara abierta, el navegador la seguia usando
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("camaraIdPicBack.stopCamera");
+        }
+        catch (JSDisconnectedException)
+        {
         }
     }
 }

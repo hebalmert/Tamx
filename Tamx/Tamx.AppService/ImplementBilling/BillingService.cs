@@ -216,6 +216,49 @@ public class BillingService : IBillingService
                 RegisteredByName = registeredByName
             };
 
+            // Abonos registrados sobre la orden ABIERTA: se aplican a la cuenta por cobrar
+            // (el saldo nace = Total - abonos) y quedan en el historial de pagos del cliente.
+            List<WorkOrderPayment> abonos = await _context.WorkOrderPayments
+                .Where(item => item.WorkOrderId == source.WorkOrderId && item.CorporationId == user.CorporationId.Value)
+                .OrderBy(item => item.DateCreated)
+                .ToListAsync();
+
+            if (abonos.Count > 0)
+            {
+                var billDetails = new List<CxCBillDetail>();
+                decimal running = total;
+
+                foreach (WorkOrderPayment abono in abonos)
+                {
+                    decimal previous = running;
+                    running -= abono.Amount;
+
+                    billDetails.Add(new CxCBillDetail
+                    {
+                        DateCreated = abono.DateCreated,
+                        PaymentMethod = abono.PaymentMethod,
+                        Reference = abono.Reference,
+                        Comment = "Abono registrado durante la orden de trabajo.",
+                        PreviousBalance = previous,
+                        PaymentAmount = abono.Amount,
+                        DiscountAmount = 0,
+                        RemainingBalance = running < 0 ? 0 : running,
+                        CorporationId = bill.CorporationId,
+                        UserId = abono.UserId,
+                        RegisteredByName = abono.RegisteredByName
+                    });
+                }
+
+                bill.CxCBillDetails = billDetails;
+                bill.Balance = running < 0 ? 0 : running;
+
+                if (bill.Balance <= 0)
+                {
+                    bill.Paid = true;
+                    bill.DatePaid = utcNow;
+                }
+            }
+
             sell.CxCBills = [bill];
             _context.Sells.Add(sell);
 

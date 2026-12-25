@@ -35,7 +35,7 @@ public class WorkOrderDetailPartsController : ControllerBase
             return ResponseHelper.Format(await _service.GetAsync(workOrderDetailId, claims.UserName));
         }
         catch (ApplicationException exception) { return BadRequest(exception.Message); }
-        catch (Exception exception) { return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message); }
+        catch (Exception exception) { return StatusCode(500, _localizer["Generic_UnexpectedError"].Value); }
     }
 
     [HttpPost]
@@ -47,7 +47,7 @@ public class WorkOrderDetailPartsController : ControllerBase
             return ResponseHelper.Format(await _service.AddAsync(model, claims.UserName));
         }
         catch (ApplicationException exception) { return BadRequest(exception.Message); }
-        catch (Exception exception) { return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message); }
+        catch (Exception exception) { return StatusCode(500, _localizer["Generic_UnexpectedError"].Value); }
     }
 
     [HttpPut]
@@ -59,7 +59,7 @@ public class WorkOrderDetailPartsController : ControllerBase
             return ResponseHelper.Format(await _service.UpdateAsync(model, claims.UserName));
         }
         catch (ApplicationException exception) { return BadRequest(exception.Message); }
-        catch (Exception exception) { return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message); }
+        catch (Exception exception) { return StatusCode(500, _localizer["Generic_UnexpectedError"].Value); }
     }
 
     [HttpDelete("{id:guid}")]
@@ -71,6 +71,6 @@ public class WorkOrderDetailPartsController : ControllerBase
             return ResponseHelper.Format(await _service.DeleteAsync(id, claims.UserName));
         }
         catch (ApplicationException exception) { return BadRequest(exception.Message); }
-        catch (Exception exception) { return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message); }
+        catch (Exception exception) { return StatusCode(500, _localizer["Generic_UnexpectedError"].Value); }
     }
 }

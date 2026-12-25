@@ -172,9 +172,6 @@ builder.Services.AddTransient<SeedDb>();
 //Creacion de un servicio para llenado de Pais, Estado, Ciudad desde un API de terceros
 builder.Services.AddScoped<IApiService, ApiService>();
 
-// Catálogo dinámico de vehículos y consulta individual de VIN.
-builder.Services.AddHttpClient<IVehicleCatalogApiService, VehicleCatalogApiService>();
-
 //Servicio para pase de HttpContext y poder manejar las respuestas de Multilenguaje sin problemas el los servicios
 builder.Services.AddHttpContextAccessor();
 
@@ -248,9 +245,47 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowSpecificOrigin");
 app.UseHttpsRedirection();
+
+// En desarrollo no se cachea el front: evita mezclar un index.html viejo con otro build.
+if (app.Environment.IsDevelopment())
+{
+    app.Use(async (context, next) =>
+    {
+        bool esRuntime = context.Request.Path.StartsWithSegments("/_framework");
+        bool esDocumento = context.Request.Path == "/" || !Path.HasExtension(context.Request.Path.Value);
+
+        string ruta = context.Request.Path.Value ?? string.Empty;
+        bool esEstatico = ruta.EndsWith(".css", StringComparison.OrdinalIgnoreCase)
+            || ruta.EndsWith(".js", StringComparison.OrdinalIgnoreCase);
+
+        if (esRuntime || esDocumento || esEstatico)
+        {
+            context.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
+            context.Response.Headers.Pragma = "no-cache";
+        }
+
+        await next();
+    });
+}
+
+// Hosted en .NET 9+: UseStaticFiles sirve index.html y los archivos sueltos del wwwroot;
+// MapStaticAssets sirve /_framework. La forma de .NET 8 (UseBlazorFrameworkFiles) deja el splash pegado.
+// "no-cache" = el navegador guarda el archivo pero pregunta siempre si cambio.
+// Si no cambio recibe un 304; si cambio baja el nuevo. Asi no hay que versionar a mano.
+var staticFiles = new StaticFileOptions
+{
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache"
+};
+
+app.UseStaticFiles(staticFiles);
+app.MapStaticAssets();
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+// Cualquier ruta que no sea /api ni un archivo -> el front Blazor
+app.MapFallbackToFile("index.html", staticFiles);
 
 app.Run();
 

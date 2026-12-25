@@ -4,7 +4,10 @@
             <video id="camera" autoplay playsinline style="border:1px solid red; width:100%; height:auto;"></video>
         </div>
         <div class="camera-box me-3">
-            <button type="button" class="btn btn-gradient-primary mt-2" style="width:150px" @onclick="CaptureImage">Capturar</button>
+            <ButtonFormBlue Icon="fa fa-camera"
+            CssClass="btn-gradient-blue is-sm"
+            TooTip="Capturar"
+            OnClick="CaptureImage" />
         </div>
     </div>
     <div class="col-md-6" >

@@ -10,7 +10,7 @@
 
 namespace Tamx.xLanguage.Resources {
     using System;
-
+    
     
     /// <summary>
     ///   A strongly-typed resource class, for looking up localized strings, etc.
@@ -174,6 +174,60 @@ namespace Tamx.xLanguage.Resources {
         public static string ApiPort {
             get {
                 return ResourceManager.GetString("ApiPort", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verifying your session....
+        /// </summary>
+        public static string App_Authorizing {
+            get {
+                return ResourceManager.GetString("App_Authorizing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You do not have permission to access this section..
+        /// </summary>
+        public static string App_NotAuthorizedMessage {
+            get {
+                return ResourceManager.GetString("App_NotAuthorizedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Access restricted.
+        /// </summary>
+        public static string App_NotAuthorizedTitle {
+            get {
+                return ResourceManager.GetString("App_NotAuthorizedTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The page you are looking for does not exist or is no longer available..
+        /// </summary>
+        public static string App_NotFoundMessage {
+            get {
+                return ResourceManager.GetString("App_NotFoundMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Page not found.
+        /// </summary>
+        public static string App_NotFoundTitle {
+            get {
+                return ResourceManager.GetString("App_NotFoundTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Go to home.
+        /// </summary>
+        public static string App_ReturnHome {
+            get {
+                return ResourceManager.GetString("App_ReturnHome", resourceCulture);
             }
         }
         
@@ -2617,6 +2671,222 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Vehicle owners and their contact data.
+        /// </summary>
+        public static string Idx_Client_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Client_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Companies registered on the platform.
+        /// </summary>
+        public static string Idx_Corporation_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Corporation_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Balances and payments from clients.
+        /// </summary>
+        public static string Idx_CxC_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_CxC_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Obligations and payments of the workshop.
+        /// </summary>
+        public static string Idx_CxP_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_CxP_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Identification document types.
+        /// </summary>
+        public static string Idx_DocumentType_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_DocumentType_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Outgoing mail configuration.
+        /// </summary>
+        public static string Idx_Email_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Email_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Salaried staff of the workshop.
+        /// </summary>
+        public static string Idx_Employee_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Employee_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stock, transfers and write offs.
+        /// </summary>
+        public static string Idx_Inventory_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Inventory_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Administrators of each company.
+        /// </summary>
+        public static string Idx_Manager_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Manager_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Salary settlements by period.
+        /// </summary>
+        public static string Idx_Payroll_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Payroll_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spare parts and products grouped by category.
+        /// </summary>
+        public static string Idx_Product_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Product_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purchases that add stock to each warehouse.
+        /// </summary>
+        public static string Idx_Purchase_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Purchase_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Charges generated from finished work orders.
+        /// </summary>
+        public static string Idx_Sell_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Sell_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Jobs and prices offered by the workshop.
+        /// </summary>
+        public static string Idx_Service_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Service_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plans available for the platform.
+        /// </summary>
+        public static string Idx_SoftPlan_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_SoftPlan_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Places where parts and products are kept.
+        /// </summary>
+        public static string Idx_Storage_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Storage_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Taxes applied when billing.
+        /// </summary>
+        public static string Idx_Tax_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Tax_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Workshop staff and how they are paid.
+        /// </summary>
+        public static string Idx_Technician_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Technician_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What is pending and paid to each technician.
+        /// </summary>
+        public static string Idx_TechPayment_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_TechPayment_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Users with access to the system.
+        /// </summary>
+        public static string Idx_Users_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Users_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plate, VIN, make and model.
+        /// </summary>
+        public static string Idx_Vehicle_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Vehicle_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Work done on each vehicle.
+        /// </summary>
+        public static string Idx_VehicleHistory_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_VehicleHistory_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reception and follow up of each vehicle.
+        /// </summary>
+        public static string Idx_WorkOrder_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_WorkOrder_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Areas where clients are located.
+        /// </summary>
+        public static string Idx_Zone_Subtitle {
+            get {
+                return ResourceManager.GetString("Idx_Zone_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Instructions.
         /// </summary>
         public static string Instructions {
@@ -4343,7 +4613,7 @@ namespace Tamx.xLanguage.Resources {
                 return ResourceManager.GetString("Select_Product", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to [Select Role].
         /// </summary>
@@ -5092,6 +5362,15 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to All services are complete. The work order is complete..
+        /// </summary>
+        public static string WorkOrder_AutoCompleted {
+            get {
+                return ResourceManager.GetString("WorkOrder_AutoCompleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The work order entered devolution because one of its services was returned..
         /// </summary>
         public static string WorkOrder_AutoDevolution {
@@ -5169,6 +5448,15 @@ namespace Tamx.xLanguage.Resources {
         public static string WorkOrder_DetailsTitle {
             get {
                 return ResourceManager.GetString("WorkOrder_DetailsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The work order can only be completed when all services are done..
+        /// </summary>
+        public static string WorkOrder_DoneRequiresDoneDetails {
+            get {
+                return ResourceManager.GetString("WorkOrder_DoneRequiresDoneDetails", resourceCulture);
             }
         }
         
@@ -5279,7 +5567,7 @@ namespace Tamx.xLanguage.Resources {
                 return ResourceManager.GetString("WorkOrder_Product", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Quantity.
         /// </summary>

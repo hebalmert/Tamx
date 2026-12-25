@@ -18,9 +18,9 @@ public partial class TransferInventory
     private const string BaseUrl = "api/v1/inventory/transfer";
 
     private InventoryTransferDTO Model { get; set; } = new();
-    private List<ProductCategory> Categories { get; set; } = [];
-    private List<Product> Products { get; set; } = [];
-    private List<ProductStorage> Storages { get; set; } = [];
+    private List<ProductCategory>? Categories { get; set; }
+    private List<Product>? Products { get; set; }
+    private List<ProductStorage>? Storages { get; set; }
     private Guid SelectedCategoryId { get; set; }
     private bool IsSaving { get; set; }
 
@@ -35,11 +35,11 @@ public partial class TransferInventory
     private async Task CategoryChangedAsync(ChangeEventArgs args)
     {
         SelectedCategoryId = Guid.TryParse(args.Value?.ToString(), out var id) ? id : Guid.Empty;
-        Products = [];
+        Products = null;
         Model.ProductId = Guid.Empty;
         if (SelectedCategoryId == Guid.Empty) return;
         var response = await Repository.GetAsync<List<Product>>($"api/v1/products/loadCombo/{SelectedCategoryId}");
-        if (response.Response != null) Products = response.Response;
+        Products = response.Response ?? [];
     }
 
     private void ProductChanged(ChangeEventArgs args)

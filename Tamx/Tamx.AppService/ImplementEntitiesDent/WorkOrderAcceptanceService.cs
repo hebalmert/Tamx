@@ -26,12 +26,62 @@ public class WorkOrderAcceptanceService : IWorkOrderAcceptanceService
         {
             User? user = await _users.GetUserByUserNameAsync(username);
             if (user?.CorporationId == null) return Fail("Usuario sin corporación.");
-            WorkOrder? order = await _context.WorkOrders.Include(x => x.Corporation).Include(x => x.Client).Include(x => x.Vehicle).Include(x => x.Details!).ThenInclude(x => x.ServiceClient).FirstOrDefaultAsync(x => x.WorkOrderId == workOrderId && x.CorporationId == user.CorporationId);
+            WorkOrder? order = await _context.WorkOrders
+                .Include(x => x.Corporation)
+                .Include(x => x.Client)
+                .Include(x => x.Vehicle)
+                .Include(x => x.Details!).ThenInclude(x => x.ServiceClient)
+                .Include(x => x.Details!).ThenInclude(x => x.Product)
+                .Include(x => x.Details!).ThenInclude(x => x.Parts!).ThenInclude(x => x.Product)
+                .FirstOrDefaultAsync(x => x.WorkOrderId == workOrderId && x.CorporationId == user.CorporationId);
             if (order == null || order.Status != WorkOrderStatus.Done || order.Client == null || order.Vehicle == null) return Fail("La orden debe estar finalizada antes de generar su aceptación.");
             if (await _context.WorkOrderAcceptances.AnyAsync(x => x.WorkOrderId == workOrderId && x.CorporationId == user.CorporationId)) return Fail("La aceptación ya fue generada para esta orden.");
-            var items = order.Details?.Select(x => new WorkOrderAcceptanceItemDTO { Description = x.ServiceClient?.ServiceName ?? "Servicio", Quantity = x.Quantity, UnitPrice = x.UnitPrice, Total = Math.Round(x.Quantity * x.UnitPrice * (1 + x.TaxRate / 100), 2) }).ToList() ?? [];
-            decimal subtotal = Math.Round(order.Details?.Sum(x => x.Quantity * x.UnitPrice) ?? 0, 2);
-            decimal tax = Math.Round(order.Details?.Sum(x => x.Quantity * x.UnitPrice * x.TaxRate / 100) ?? 0, 2);
+            List<WorkOrderAcceptanceItemDTO> items = [];
+            decimal subtotal = 0;
+            decimal tax = 0;
+
+            foreach (WorkOrderDetail detail in order.Details ?? [])
+            {
+                AddItem(
+                    items,
+                    detail.ServiceClient?.ServiceName ?? "Servicio",
+                    detail.Quantity,
+                    detail.UnitPrice,
+                    detail.TaxRate,
+                    ref subtotal,
+                    ref tax);
+
+                // Las órdenes creadas antes de los repuestos múltiples conservan un solo
+                // producto en el detalle. No debe duplicarse cuando ya existen Parts.
+                if (detail.Parts is { Count: > 0 })
+                {
+                    foreach (WorkOrderDetailPart part in detail.Parts)
+                    {
+                        AddItem(
+                            items,
+                            part.Product?.Name ?? "Repuesto",
+                            part.Quantity,
+                            part.UnitPrice,
+                            part.TaxRate,
+                            ref subtotal,
+                            ref tax);
+                    }
+                }
+                else if (detail.ProductId.HasValue)
+                {
+                    AddItem(
+                        items,
+                        detail.Product?.Name ?? "Repuesto",
+                        detail.ProductQuantity,
+                        detail.ProductUnitPrice,
+                        detail.ProductTaxRate,
+                        ref subtotal,
+                        ref tax);
+                }
+            }
+
+            subtotal = Math.Round(subtotal, 2);
+            tax = Math.Round(tax, 2);
             byte[] bytes = _pdf.Create(new WorkOrderAcceptancePdfDTO { CorporationName = order.Corporation?.Name ?? "TAMX", WorkOrderNumber = order.WorkOrderNumber, ServiceDate = order.CompletedDate ?? DateTime.UtcNow, ClientName = string.IsNullOrWhiteSpace(order.Client.BusinessName) ? $"{order.Client.FirstName} {order.Client.LastName}".Trim() : order.Client.BusinessName, ClientDocument = order.Client.Document, ClientPhone = order.Client.PhoneNumber, Vehicle = order.Vehicle.DisplayName, Notes = order.Notes, Items = items, Subtotal = subtotal, Tax = tax, Total = subtotal + tax });
             string fileName = $"acceptance-{order.CorporationId}-{order.WorkOrderNumber}-{Guid.NewGuid()}.pdf";
             await _files.SaveFileAsync(bytes, fileName, _settings.ContractConsent, fileName, "application/pdf");
@@ -71,6 +121,22 @@ public class WorkOrderAcceptanceService : IWorkOrderAcceptanceService
             await _transaction.SaveChangesAsync(); return new ActionResponse<WorkOrderAcceptance> { WasSuccess = true, Result = acceptance };
         }
         catch (Exception ex) { return await _errors.HandleErrorAsync<WorkOrderAcceptance>(ex); }
+    }
+    private static void AddItem(List<WorkOrderAcceptanceItemDTO> items, string description, decimal quantity, decimal unitPrice, decimal taxRate, ref decimal subtotal, ref decimal tax)
+    {
+        decimal lineSubtotal = Math.Round(quantity * unitPrice, 2);
+        decimal lineTax = Math.Round(lineSubtotal * taxRate / 100, 2);
+
+        items.Add(new WorkOrderAcceptanceItemDTO
+        {
+            Description = description,
+            Quantity = quantity,
+            UnitPrice = unitPrice,
+            Total = lineSubtotal + lineTax
+        });
+
+        subtotal += lineSubtotal;
+        tax += lineTax;
     }
     private static ActionResponse<WorkOrderAcceptance> Fail(string message) => new() { WasSuccess = false, Message = message };
 }

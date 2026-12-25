@@ -42,7 +42,7 @@ public class VehiclesController : ControllerBase
         }
         catch (Exception exception)
         {
-            return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
         }
     }
 
@@ -61,7 +61,7 @@ public class VehiclesController : ControllerBase
         }
         catch (Exception exception)
         {
-            return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
         }
     }
 
@@ -80,7 +80,7 @@ public class VehiclesController : ControllerBase
         }
         catch (Exception exception)
         {
-            return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
         }
     }
 
@@ -99,7 +99,7 @@ public class VehiclesController : ControllerBase
         }
         catch (Exception exception)
         {
-            return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
         }
     }
 
@@ -118,7 +118,7 @@ public class VehiclesController : ControllerBase
         }
         catch (Exception exception)
         {
-            return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
         }
     }
 
@@ -137,7 +137,7 @@ public class VehiclesController : ControllerBase
         }
         catch (Exception exception)
         {
-            return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
         }
     }
 }

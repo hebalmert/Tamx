@@ -1,10 +1,12 @@
-@page "/employees"
+﻿@page "/employees"
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator")]
 
 <div class="container pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px">
-        <h3>Empleados</h3>
+    <div class="card p-4 mb-5 tamx-index-card">
+        <StandardIndexHeader Icon="fa fa-id-badge"
+                             Title="Empleados"
+                             Description="@Localizer["Idx_Employee_Subtitle"]" />
         <div class="row align-items-center mb-3">
             <div class="col-md-3 d-flex justify-content-start">
                 <ButtonFormNew Style="width:130px" OnClick="() => ShowModalAsync()" />
@@ -33,7 +35,7 @@
                         <tbody>
                             @foreach (var item in Employees!)
                             {
-                                <tr>
+                                <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.EmployeeId, true)">
                                     <td>@item.FirstName @item.LastName</td>
                                     <td>@item.Document</td>
                                     <td>@item.Position</td>
@@ -41,10 +43,10 @@
                                     <td>
                                         <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
                                     </td>
-                                    <td style="width:1px">
+                                    <td @ondblclick:stopPropagation style="width:1px">
                                         <ButtonEdit OnClick="() => ShowModalAsync(item.EmployeeId, true)" />
                                     </td>
-                                    <td style="width:1px">
+                                    <td @ondblclick:stopPropagation style="width:1px">
                                         <ButtonDelete OnClick="() => DeleteAsync(item.EmployeeId)" />
                                     </td>
                                 </tr>

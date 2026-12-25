@@ -3,9 +3,9 @@
 
 <article class="authFull">
     @Body
-
-    @if (modalType is not null)
-    {
-        <DynamicComponent Type="@modalType" Parameters="@modalParameters" />
-    }
 </article>
+
+@if (modalType is not null)
+{
+    <ModalHost ComponentType="@modalType" Parameters="@modalParameters" />
+}

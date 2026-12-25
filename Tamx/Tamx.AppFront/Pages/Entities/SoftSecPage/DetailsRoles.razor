@@ -17,7 +17,7 @@
         <div class="col-sm-12">
             <div class="row align-items-center mb-3">
                 <div class="col-md-3 d-flex justify-content-start">
-                    <ButtonFormNew CssClass="btn btn-gradient-primary d-flex align-items-center gap-2" Style="width:130px" OnClick="() => ShowModalAsync()" />
+                    <ButtonFormNew Style="width:130px" OnClick="() => ShowModalAsync()" />
                     <AnchorFormBack Style="width:130px" Href="@($"/usuarios")" />
                 </div>
             </div>
@@ -43,7 +43,7 @@
                                         @item.UserType.ToString()
                                     </td>
                                     <td style="width:1px;">
-                                        <ButtonDelete CssClass="btn-shadow-danger" OnClick="() => DeleteAsync(item.UsuarioRoleId)" />
+                                        <ButtonDelete OnClick="() => DeleteAsync(item.UsuarioRoleId)" />
                                     </td>
                                 </tr>
                             }

@@ -1,10 +1,12 @@
-@page "/cxpbills"
+﻿@page "/cxpbills"
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator,Auxiliar,Cachier")]
 
 <div class="container pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
-        <h3 class="mb-4">@Localizer[nameof(Resource.CxPBill_Title)]</h3>
+    <div class="card p-4 mb-5 tamx-index-card">
+        <StandardIndexHeader Icon="fa fa-money-check-dollar"
+                             Title="@Localizer[nameof(Resource.CxPBill_Title)]"
+                             Description="@Localizer["Idx_CxP_Subtitle"]" />
 
         <div class="row align-items-center mb-3">
             <div class="col-md-12 d-flex justify-content-end">

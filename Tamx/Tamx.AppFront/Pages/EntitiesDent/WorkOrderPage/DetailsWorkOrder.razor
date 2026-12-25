@@ -141,11 +141,11 @@ else
                             <tbody>
                                 @foreach (var item in Details ?? [])
                                 {
-                                    <tr>
+                                    <tr class="row-dbl" @ondblclick="() => CanEditDetails ? ShowDetailModalAsync(item.WorkOrderDetailId, true) : Task.CompletedTask">
                                         <td>@item.ServiceClient?.ServiceName</td>
                                         <td>@item.Quantity.ToString("N2")</td>
                                         <td>@GetTechnicianName(item)</td>
-                                        <td>
+                                        <td @ondblclick:stopPropagation>
                                             @if (CanEditDetails)
                                             {
                                                 <ButtonFormNew Icon=""
@@ -163,12 +163,12 @@ else
                                         </td>
                                         <td>@(item.Parts?.Count ?? (item.ProductId.HasValue ? 1 : 0))</td>
                                         <td>@GetDetailTotal(item).ToString("N2")</td>
-                                        <td style="width:1px;">
+                                        <td @ondblclick:stopPropagation style="width:1px;">
                                             <ButtonGeneric Icon="fa fa-clock-rotate-left"
                                                            TooTip="@Localizer[nameof(Resource.History)]"
                                                            OnClick="() => ShowDetailHistoryAsync(item.WorkOrderDetailId)" />
                                         </td>
-                                        <td style="width:1px;">
+                                        <td @ondblclick:stopPropagation style="width:1px;">
                                             @if (CanEditDetails)
                                             {
                                                 <ButtonGeneric Icon="fa fa-screwdriver-wrench"
@@ -176,13 +176,13 @@ else
                                                                OnClick="() => ShowPartsModalAsync(item.WorkOrderDetailId)" />
                                             }
                                         </td>
-                                        <td style="width:1px;">
+                                        <td @ondblclick:stopPropagation style="width:1px;">
                                             @if (CanEditDetails)
                                             {
                                                 <ButtonEdit OnClick="() => ShowDetailModalAsync(item.WorkOrderDetailId, true)" />
                                             }
                                         </td>
-                                        <td style="width:1px;">
+                                        <td @ondblclick:stopPropagation style="width:1px;">
                                             @if (CanEditDetails)
                                             {
                                                 <ButtonDelete OnClick="() => DeleteDetailAsync(item.WorkOrderDetailId)" />

@@ -7,277 +7,66 @@
 <section class="general-dashboard">
     <div class="general-dashboard__header">
         <div>
-            <p class="general-dashboard__eyebrow">Panel Principal</p>
+            <p class="general-dashboard__eyebrow">Operación del taller</p>
             <h1>Dashboard</h1>
         </div>
         <span class="general-dashboard__status">
-            <i class="fa fa-gauge-high"></i>
-            Operativo
+            <i class="fa fa-screwdriver-wrench"></i>
+            Taller activo
         </span>
     </div>
 
-    <div class="general-dashboard__insights">
-        <div class="insight-card">
-            <div class="insight-card__header">
-                <div>
-                    <span class="insight-card__label">Contratos</span>
-                    <h2>Activos vs Suspendidos</h2>
-                </div>
-                <i class="fa fa-chart-pie"></i>
-            </div>
-
-            @if (IsLoadingMetrics)
-            {
-                <div class="insight-card__loading">Cargando...</div>
-            }
-            else
-            {
-                <div class="contract-chart" style="@ContractChartStyle">
-                    <span>@ContractTotal</span>
-                </div>
-
-                <div class="insight-card__legend">
-                    <span>
-                        <i class="legend-dot legend-dot--active"></i>
-                        Activos @ActiveContracts
-                    </span>
-                    <span>
-                        <i class="legend-dot legend-dot--suspended"></i>
-                        Suspendidos @SuspendedContracts
-                    </span>
-                </div>
-            }
-        </div>
-
-        <div class="insight-card insight-card--billing">
-            <div class="insight-card__header">
-                <div>
-                    <span class="insight-card__label">@CurrentMonthName</span>
-                    <h2>Cobros del Mes</h2>
-                </div>
-                <i class="fa fa-chart-line"></i>
-            </div>
-
-            @if (IsLoadingMetrics)
-            {
-                <div class="insight-card__loading">Cargando...</div>
-            }
-            else
-            {
-                <div class="billing-chart" style="@BillingChartStyle">
-                    <div class="billing-chart__bar billing-chart__bar--collected"></div>
-                    <div class="billing-chart__bar billing-chart__bar--pending"></div>
-                </div>
-
-                <div class="insight-card__totals">
-                    <div>
-                        <span>Total</span>
-                        <strong>@FormatMoney(MonthTotal)</strong>
-                    </div>
-                    <div>
-                        <span>Cobrado</span>
-                        <strong>@FormatMoney(MonthCollected)</strong>
-                    </div>
-                    <div>
-                        <span>Por recoger</span>
-                        <strong>@FormatMoney(MonthBalance)</strong>
-                    </div>
-                </div>
-            }
-        </div>
-    </div>
-
     <div class="general-dashboard__sections">
-        <div class="general-dashboard__section">
-            <div class="general-dashboard__section-title">
-                <span>Operacion Cliente</span>
+        <AuthorizeView Roles="Administrator,Auxiliar">
+            <div class="general-dashboard__section">
+                <div class="general-dashboard__section-title"><span>Servicio y operación</span></div>
+                <div class="general-dashboard__grid general-dashboard__grid--primary">
+                    <DashboardCard Href="/workorders" Label="Órdenes de trabajo" Title="Recepción y servicio" Description="Cree, consulte y controle el avance de cada vehículo en el taller." Icon="fa fa-clipboard-list" CssClass="general-card--requests general-card--wide" />
+                    <DashboardCard Href="/workorder-calendar" Label="Agenda" Title="Calendario del taller" Description="Visualice la programación y las órdenes de servicio." Icon="fa fa-calendar-days" CssClass="general-card--schedule" />
+                    <DashboardCard Href="/technician-calendar" Label="Técnicos" Title="Disponibilidad" Description="Consulte la agenda y la carga de trabajo del equipo técnico." Icon="fa fa-user-gear" CssClass="general-card--technicians" />
+                </div>
             </div>
 
-            <div class="general-dashboard__grid general-dashboard__grid--primary">
-                <AuthorizeView Roles="Administrator, Auxiliar, Cachier, Collector">
-                    <div class="general-card general-card--clients general-card--wide">
-                        <a href="/clients" class="general-card__link">
-                            <div class="general-card__content">
-                                <span class="general-card__label">Clientes</span>
-                                <h2>Clientes</h2>
-                                <p>Registro, cuentas de acceso, datos de contacto y foto del cliente.</p>
-                            </div>
-                            <i class="fa fa-users general-card__icon"></i>
-                        </a>
-                    </div>
-                </AuthorizeView>
-
-                <AuthorizeView Roles="Administrator, Auxiliar, Cachier, Collector">
-                    <div class="general-card general-card--contract-client">
-                        <a href="/contractclients" class="general-card__link">
-                            <div class="general-card__content">
-                                <span class="general-card__label">Contratos</span>
-                                <h2>Contratos Cliente</h2>
-                                <p>Contrato, zona, direccion y plan comercial.</p>
-                            </div>
-                            <i class="fa fa-file-signature general-card__icon"></i>
-                        </a>
-                    </div>
-                </AuthorizeView>
-
-                <AuthorizeView Roles="Administrator, Auxiliar, Cachier, Collector">
-                    <div class="general-card general-card--contracts">
-                        <a href="/contractcontrol" class="general-card__link">
-                            <div class="general-card__content">
-                                <span class="general-card__label">Control</span>
-                                <h2>Control Contratos</h2>
-                                <p>Detalle tecnico del cliente, IP, MAC, nodo, mapa y plan.</p>
-                            </div>
-                            <i class="fa fa-network-wired general-card__icon"></i>
-                        </a>
-                    </div>
-                </AuthorizeView>
+            <div class="general-dashboard__section">
+                <div class="general-dashboard__section-title"><span>Clientes y vehículos</span></div>
+                <div class="general-dashboard__grid">
+                    <DashboardCard Href="/clients" Label="Clientes" Title="Propietarios" Description="Datos de contacto, documentos y acceso al portal del cliente." Icon="fa fa-users" CssClass="general-card--clients" />
+                    <DashboardCard Href="/vehicles" Label="Vehículos" Title="Parque automotor" Description="Placa, VIN, marca, modelo y características del vehículo." Icon="fa fa-car" CssClass="general-card--contract-client" />
+                    <DashboardCard Href="/vehicle-history" Label="Historial" Title="Servicios realizados" Description="Consulte los trabajos y movimientos asociados a cada vehículo." Icon="fa fa-clock-rotate-left" CssClass="general-card--contracts" />
+                </div>
             </div>
-        </div>
+
+            <div class="general-dashboard__section">
+                <div class="general-dashboard__section-title"><span>Inventario y compras</span></div>
+                <div class="general-dashboard__grid">
+                    <DashboardCard Href="/inventory" Label="Inventario" Title="Existencias y auditoría" Description="Controle stock, traslados, bajas y el origen de cada movimiento." Icon="fa fa-boxes-stacked" CssClass="general-card--inventory" />
+                    <DashboardCard Href="/productstorages" Label="Bodegas" Title="Ubicaciones" Description="Administre las bodegas donde se guardan repuestos y productos." Icon="fa fa-warehouse" CssClass="general-card--network" />
+                    <DashboardCard Href="/purchases" Label="Compras" Title="Ingreso de repuestos" Description="Registre compras y aumente las existencias por bodega." Icon="fa fa-cart-shopping" CssClass="general-card--billing" />
+                </div>
+            </div>
+        </AuthorizeView>
 
         <div class="general-dashboard__section">
-            <div class="general-dashboard__section-title">
-                <span>Servicios y Agenda</span>
-            </div>
-
-            <div class="general-dashboard__grid">
-                <AuthorizeView Roles="Administrator, Auxiliar, Cachier, Collector">
-                    <div class="general-card general-card--requests">
-                        <a href="/servicerequests" class="general-card__link">
-                            <div class="general-card__content">
-                                <span class="general-card__label">Servicio</span>
-                                <h2>Solicitudes</h2>
-                                <p>Ordenes de servicio, tecnico asignado, fotos y cierre operativo.</p>
-                            </div>
-                            <i class="fa fa-clipboard-list general-card__icon"></i>
-                        </a>
-                    </div>
-                </AuthorizeView>
-
-                <AuthorizeView Roles="Administrator, Auxiliar, Cachier, Collector">
-                    <div class="general-card general-card--schedule">
-                        <a href="/schedule" class="general-card__link">
-                            <div class="general-card__content">
-                                <span class="general-card__label">Agenda</span>
-                                <h2>Schedule</h2>
-                                <p>Calendario de visitas, tareas programadas y servicios completados.</p>
-                            </div>
-                            <i class="fa fa-calendar-days general-card__icon"></i>
-                        </a>
-                    </div>
-                </AuthorizeView>
-
-                <AuthorizeView Roles="Administrator, Auxiliar, Cachier, Collector">
-                    <div class="general-card general-card--technicians">
-                        <a href="/technitians" class="general-card__link">
-                            <div class="general-card__content">
-                                <span class="general-card__label">Equipo</span>
-                                <h2>Tecnicos</h2>
-                                <p>Personal tecnico, acceso al portal y asignacion de servicios.</p>
-                            </div>
-                            <i class="fa fa-user-gear general-card__icon"></i>
-                        </a>
-                    </div>
-                </AuthorizeView>
-            </div>
-        </div>
-
-        <div class="general-dashboard__section">
-            <div class="general-dashboard__section-title">
-                <span>Red e Inventario</span>
-            </div>
-
-            <div class="general-dashboard__grid">
-                <AuthorizeView Roles="Administrator, Auxiliar, Cachier, Collector">
-                    <div class="general-card general-card--network">
-                        <a href="/servers" class="general-card__link">
-                            <div class="general-card__content">
-                                <span class="general-card__label">Red</span>
-                                <h2>@Localizer[nameof(Resource.Server)]</h2>
-                                <p>Servidores MikroTik y controles base de red.</p>
-                            </div>
-                            <i class="fa fa-server general-card__icon"></i>
-                        </a>
-                    </div>
-                </AuthorizeView>
-
-                <AuthorizeView Roles="Administrator, Auxiliar, Cachier, Collector">
-                    <div class="general-card general-card--nodes">
-                        <a href="/nodes" class="general-card__link">
-                            <div class="general-card__content">
-                                <span class="general-card__label">Infraestructura</span>
-                                <h2>@Localizer[nameof(Resource.Node)]</h2>
-                                <p>Puntos de acceso, coordenadas, enlaces y cobertura.</p>
-                            </div>
-                            <i class="fa fa-tower-broadcast general-card__icon"></i>
-                        </a>
-                    </div>
-                </AuthorizeView>
-
-                <AuthorizeView Roles="Administrator, Auxiliar, Cachier, Collector">
-                    <div class="general-card general-card--inventory">
-                        <a href="/purchases" class="general-card__link">
-                            <div class="general-card__content">
-                                <span class="general-card__label">Inventario</span>
-                                <h2>@Localizer[nameof(Resource.Purchase)]</h2>
-                                <p>Compras, equipos, seriales y disponibilidad.</p>
-                            </div>
-                            <i class="fa fa-boxes-stacked general-card__icon"></i>
-                        </a>
-                    </div>
+            <div class="general-dashboard__section-title"><span>Finanzas</span></div>
+            <div class="general-dashboard__grid general-dashboard__grid--finance">
+                <DashboardCard Href="/sells" Label="Facturación" Title="Facturas" Description="Revise los cobros generados desde las órdenes terminadas." Icon="fa fa-file-invoice" CssClass="general-card--finance" />
+                <DashboardCard Href="/cxcbills" Label="Cobros" Title="Cuentas por cobrar" Description="Controle saldos, pagos y compromisos de los clientes." Icon="fa fa-file-invoice-dollar" CssClass="general-card--prepay" />
+                <AuthorizeView Roles="Administrator,Auxiliar,Cachier">
+                    <DashboardCard Href="/cxpbills" Label="Pagos" Title="Cuentas por pagar" Description="Registre las obligaciones y pagos del taller." Icon="fa fa-money-check-dollar" CssClass="general-card--contracts" />
                 </AuthorizeView>
             </div>
         </div>
 
         <AuthorizeView Roles="Administrator">
             <div class="general-dashboard__section">
-                <div class="general-dashboard__section-title">
-                    <span>Cobros y Facturacion</span>
-                </div>
-
-                <div class="general-dashboard__grid general-dashboard__grid--finance">
-                    <div class="general-card general-card--billing">
-                        <a href="/billingnotes" class="general-card__link">
-                            <div class="general-card__content">
-                                <span class="general-card__label">Facturacion</span>
-                                <h2>Notas Generales</h2>
-                                <p>Tiraje mensual para contratos activos.</p>
-                            </div>
-                            <i class="fa fa-file-invoice general-card__icon"></i>
-                        </a>
-                    </div>
-
-                    <div class="general-card general-card--finance">
-                        <a href="/cxcbills" class="general-card__link">
-                            <div class="general-card__content">
-                                <span class="general-card__label">Cobros</span>
-                                <h2>Cuentas por Cobrar</h2>
-                                <p>Pagos, facturas, notas y saldos pendientes.</p>
-                            </div>
-                            <i class="fa fa-file-invoice-dollar general-card__icon"></i>
-                        </a>
-                    </div>
-
-                    <div class="general-card general-card--prepay">
-                        <a href="/prepayments" class="general-card__link">
-                            <div class="general-card__content">
-                                <span class="general-card__label">Anticipos</span>
-                                <h2>Pagos Adelantados</h2>
-                                <p>Abonos de plan listos para aplicar en facturacion.</p>
-                            </div>
-                            <i class="fa fa-money-check-dollar general-card__icon"></i>
-                        </a>
-                    </div>
+                <div class="general-dashboard__section-title"><span>Configuración</span></div>
+                <div class="general-dashboard__grid">
+                    <DashboardCard Href="/servicecategories" Label="Catálogo" Title="Servicios" Description="Defina los trabajos y tarifas que ofrece el taller." Icon="fa fa-screwdriver-wrench" CssClass="general-card--requests" />
+                    <DashboardCard Href="/productcategories" Label="Catálogo" Title="Productos" Description="Organice los repuestos y productos de inventario." Icon="fa fa-cubes" CssClass="general-card--inventory" />
+                    <DashboardCard Href="/technicians" Label="Equipo" Title="Técnicos" Description="Configure perfiles, pagos y acceso del personal técnico." Icon="fa fa-user-tie" CssClass="general-card--technicians" />
                 </div>
             </div>
         </AuthorizeView>
     </div>
-
-    <div class="general-dashboard__panel">
-        <div>
-            <h2>Actividad del sistema</h2>
-            <p>Accesos rapidos para controlar operacion, red, inventario y facturacion.</p>
-        </div>
-        <i class="fa fa-bell"></i>
-    </div>
 </section>
+

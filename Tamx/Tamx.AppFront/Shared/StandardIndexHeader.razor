@@ -1,0 +1,18 @@
+﻿@* Cabecera estandar de los Index: glifo + titulo + subtitulo.
+   Centralizado aqui: un cambio de estilo se propaga a todas las paginas. *@
+<div class="idx-head">
+    <span class="idx-glifo"><i class="@Icon"></i></span>
+    <div class="idx-head-text">
+        <h3>@Title</h3>
+
+        @if (!string.IsNullOrWhiteSpace(Description))
+        {
+            <p>@Description</p>
+        }
+    </div>
+
+    @if (Tools is not null)
+    {
+        <div class="idx-head-tools">@Tools</div>
+    }
+</div>

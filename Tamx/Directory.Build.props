@@ -1,0 +1,13 @@
+<Project>
+
+  <!--
+    Silencia los avisos de vulnerabilidad de NuGet en TODA la solucion para que el build
+    y Add-Migration no se detengan (la consola PMC tiene ErrorActionPreference=Stop).
+    - NU1902/NU1903: ImageSharp 2.x (3.0+ es de pago) y System.Security.Cryptography.Pkcs
+      (transitivo de Microsoft.Data.SqlClient). Se silencian, NO se suben de version.
+  -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);NU1902;NU1903</NoWarn>
+  </PropertyGroup>
+
+</Project>

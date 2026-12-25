@@ -1,11 +1,9 @@
 ﻿
     <div class="modal show d-block fade" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                <h5 class="modal-title">@Localizer[nameof(Resource.LogoutTitle)]</h5>
-                <ButtonModalClose OnClick="CloseModal" CssClass="btn-close" Icon="" />
-                </div>
+            <div class="modal-content tamx-modal-content position-relative">
+                <StandardModalHeader Title="@Localizer[nameof(Resource.LogoutTitle)]"
+                                     OnClose="CloseModal" />
                 <div class="modal-body">
                 <p>@Localizer[nameof(Resource.LogoutMsg)]</p>
                 </div>
@@ -24,5 +22,3 @@
     </div>
 
     <div class="modal-backdrop fade show"></div>
-
-

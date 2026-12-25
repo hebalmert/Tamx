@@ -3,6 +3,7 @@ using Tamx.Domain.EntitiesGen;
 using Tamx.Domain.EntitiesPersonas;
 using Tamx.DomainLogic.EnumTypes;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Tamx.Domain.EntitiesDent;
 
@@ -37,4 +38,7 @@ public class WorkOrder
     public Vehicle? Vehicle { get; set; }
     public ICollection<WorkOrderDetail>? Details { get; set; }
     public ICollection<WorkOrderHistory>? History { get; set; }
+
+    // Suma de horas estimadas de los servicios de la orden (tiempo estimado de terminado para el cliente).
+    [NotMapped] public int TotalEstimatedHours { get; set; }
 }

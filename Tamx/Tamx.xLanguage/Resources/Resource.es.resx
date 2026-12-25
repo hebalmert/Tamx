@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
 		Microsoft ResX Schema
@@ -1659,5 +1659,34 @@
   <data name="Manager_ResendEmailFailed" xml:space="preserve">
     <value>No se pudo enviar el correo de activación.</value>
   </data>
+  <data name="App_Authorizing" xml:space="preserve"><value>Verificando tu sesion...</value></data>
+  <data name="App_NotAuthorizedTitle" xml:space="preserve"><value>Acceso restringido</value></data>
+  <data name="App_NotAuthorizedMessage" xml:space="preserve"><value>No tienes permiso para acceder a esta seccion.</value></data>
+  <data name="App_NotFoundTitle" xml:space="preserve"><value>Pagina no encontrada</value></data>
+  <data name="App_NotFoundMessage" xml:space="preserve"><value>La pagina que buscas no existe o ya no esta disponible.</value></data>
+  <data name="App_ReturnHome" xml:space="preserve"><value>Ir al inicio</value></data>
+  <data name="Idx_Corporation_Subtitle" xml:space="preserve"><value>Empresas registradas en la plataforma</value></data>
+  <data name="Idx_Manager_Subtitle" xml:space="preserve"><value>Responsables administrativos de cada empresa</value></data>
+  <data name="Idx_SoftPlan_Subtitle" xml:space="preserve"><value>Planes disponibles para contratar la plataforma</value></data>
+  <data name="Idx_Users_Subtitle" xml:space="preserve"><value>Usuarios con acceso al sistema</value></data>
+  <data name="Idx_Sell_Subtitle" xml:space="preserve"><value>Cobros generados desde las ordenes terminadas</value></data>
+  <data name="Idx_Product_Subtitle" xml:space="preserve"><value>Repuestos y productos organizados por categoria</value></data>
+  <data name="Idx_WorkOrder_Subtitle" xml:space="preserve"><value>Recepcion y seguimiento de cada vehiculo</value></data>
+  <data name="Idx_Email_Subtitle" xml:space="preserve"><value>Configuracion del correo de salida</value></data>
+  <data name="Idx_DocumentType_Subtitle" xml:space="preserve"><value>Tipos de documento de identificacion</value></data>
+  <data name="Idx_Service_Subtitle" xml:space="preserve"><value>Trabajos y tarifas que ofrece el taller</value></data>
+  <data name="Idx_Tax_Subtitle" xml:space="preserve"><value>Impuestos aplicados al facturar</value></data>
+  <data name="Idx_Zone_Subtitle" xml:space="preserve"><value>Sectores donde se ubican los clientes</value></data>
+  <data name="Idx_Inventory_Subtitle" xml:space="preserve"><value>Existencias, traslados y bajas</value></data>
+  <data name="Idx_Storage_Subtitle" xml:space="preserve"><value>Lugares donde se guardan repuestos y productos</value></data>
+  <data name="Idx_Purchase_Subtitle" xml:space="preserve"><value>Ingresos que aumentan las existencias por bodega</value></data>
+  <data name="Idx_CxC_Subtitle" xml:space="preserve"><value>Saldos y pagos de los clientes</value></data>
+  <data name="Idx_CxP_Subtitle" xml:space="preserve"><value>Obligaciones y pagos del taller</value></data>
+  <data name="Idx_TechPayment_Subtitle" xml:space="preserve"><value>Lo pendiente y pagado a cada tecnico</value></data>
+  <data name="Idx_Employee_Subtitle" xml:space="preserve"><value>Personal del taller con sueldo</value></data>
+  <data name="Idx_Payroll_Subtitle" xml:space="preserve"><value>Liquidaciones de sueldo por periodo</value></data>
+  <data name="Idx_Client_Subtitle" xml:space="preserve"><value>Propietarios de vehiculos y sus datos de contacto</value></data>
+  <data name="Idx_Technician_Subtitle" xml:space="preserve"><value>Personal tecnico y su forma de pago</value></data>
+  <data name="Idx_Vehicle_Subtitle" xml:space="preserve"><value>Placa, VIN, marca y modelo</value></data>
+  <data name="Idx_VehicleHistory_Subtitle" xml:space="preserve"><value>Trabajos realizados a cada vehiculo</value></data>
 </root>
-

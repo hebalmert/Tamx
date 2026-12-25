@@ -1,3 +1,5 @@
+using Tamx.xLanguage.Resources;
+using Microsoft.Extensions.Localization;
 using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
@@ -9,6 +11,7 @@ namespace Tamx.AppFront.Pages.EntitiesInven.ProductStoragePage;
 
 public partial class IndexProductStorage
 {
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
     [Inject]
     private IRepository Repository { get; set; } = null!;
 

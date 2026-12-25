@@ -8,9 +8,12 @@ using Tamx.Domain.EntitiesDent;
 using Tamx.Domain.EntitiesInven;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ModelUtility;
+using Tamx.DomainLogic.SettingModels;
+using Tamx.xFiles.FileHelper;
 using Tamx.xLanguage.Resources;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Options;
 
 namespace Tamx.AppService.ImplementEntitiesDent;
 
@@ -21,15 +24,20 @@ public class WorkOrderDetailPartService : IWorkOrderDetailPartService
     private readonly IUserHelper _users;
     private readonly HttpErrorHandler _errors;
     private readonly IStringLocalizer _localizer;
+    private readonly IFileStorage _files;
+    private readonly ImgSetting _images;
 
     public WorkOrderDetailPartService(DataContext context, ITransactionManager transaction,
-        IUserHelper users, HttpErrorHandler errors, IStringLocalizer localizer)
+        IUserHelper users, HttpErrorHandler errors, IStringLocalizer localizer,
+        IFileStorage files, IOptions<ImgSetting> images)
     {
         _context = context;
         _transaction = transaction;
         _users = users;
         _errors = errors;
         _localizer = localizer;
+        _files = files;
+        _images = images.Value;
     }
 
     public async Task<ActionResponse<IEnumerable<WorkOrderDetailPart>>> GetAsync(Guid workOrderDetailId, string username)
@@ -46,6 +54,18 @@ public class WorkOrderDetailPartService : IWorkOrderDetailPartService
                 .Where(item => item.WorkOrderDetailId == workOrderDetailId && item.CorporationId == user.CorporationId)
                 .OrderBy(item => item.Product!.Name)
                 .ToListAsync();
+
+            // Se resuelve la foto de cada repuesto (son pocos por servicio) para identificarlo en la tabla.
+            foreach (var part in parts)
+            {
+                if (part.Product != null)
+                {
+                    part.Product.ImageFullPath1 = string.IsNullOrWhiteSpace(part.Product.Imagen1)
+                        ? _images.ImgNoImage
+                        : await _files.GetBlobSasUrlAsync(part.Product.Imagen1, _images.ImgProduct, TimeSpan.FromMinutes(3)) ?? _images.ImgNoImage;
+                }
+            }
+
             return Success<IEnumerable<WorkOrderDetailPart>>(parts);
         }
         catch (Exception exception)
@@ -195,7 +215,14 @@ public class WorkOrderDetailPartService : IWorkOrderDetailPartService
     {
         var product = await _context.Products.Include(item => item.Tax)
             .FirstAsync(item => item.ProductId == model.ProductId && item.CorporationId == corporationId);
-        model.UnitPrice = product.Price;
+
+        // Se congela el precio segun el nivel elegido (1=Price, 2=Price2, 3=Price3).
+        model.UnitPrice = model.PriceLevel switch
+        {
+            2 => product.Price2,
+            3 => product.Price3,
+            _ => product.Price
+        };
         model.TaxRate = product.Tax?.Rate ?? 0;
     }
 

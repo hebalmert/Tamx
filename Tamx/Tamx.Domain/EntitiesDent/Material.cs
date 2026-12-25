@@ -27,6 +27,15 @@ public class Product
     [Column(TypeName = "decimal(18,2)")]
     public decimal Price { get; set; }
 
+    // Tres niveles de precio (precio1 = Price). Se elige cual aplicar al cargar el repuesto.
+    [Range(0, 999999999999.99)]
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal Price2 { get; set; }
+
+    [Range(0, 999999999999.99)]
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal Price3 { get; set; }
+
     public Guid? TaxId { get; set; }
 
     [MaxLength(150)]

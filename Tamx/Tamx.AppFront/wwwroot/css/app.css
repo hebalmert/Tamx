@@ -1,4 +1,4 @@
-html, body {
+﻿html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 
@@ -63,91 +63,82 @@ html, body {
     box-shadow: 5px 10px 8px #888888;
 }
 
-.btn-mini {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    display: flex;
+.btn-mini,
+.btn-mini-danger,
+.btn-mini-success {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    display: inline-flex;
     justify-content: center;
     align-items: center;
-    /* Fondo inicial */
-    background-color: #ffffff;
-    color: #000;
-    /* Borde estilo Bootstrap */
-    border: 1px solid #ced4da;
-    /* SOMBRA flotante estilo tu botón original */
-    box-shadow: 4px 6px 10px rgba(0,0,0,0.55);
-    /* Transición estilo btn-dark */
-    transition: background-color .25s ease, color .25s ease, transform .15s ease;
     padding: 0;
+    background-color: #ffffff;
+    transition: transform .14s ease, box-shadow .14s ease, background-color .14s ease, color .14s ease;
 }
 
-    /* Hover: blanco → negro */
+/* En reposo el boton es blanco y solo el icono lleva color: en una tabla de 15 filas
+   el dato es el protagonista, no el boton. Al apuntarlo se rellena y despega; al
+   pulsarlo cae sobre su sombra. */
+    .btn-mini:hover,
+    .btn-mini-danger:hover,
+    .btn-mini-success:hover {
+        transform: translate(-2px, -2px);
+        color: #ffffff;
+    }
+
+    .btn-mini:active,
+    .btn-mini-danger:active,
+    .btn-mini-success:active {
+        transform: translate(3px, 3px);
+    }
+
+/* Editar y acciones generales */
+.btn-mini {
+    color: #212529;
+    border: 2px solid #212529;
+    box-shadow: 3px 3px 0 #212529;
+}
+
     .btn-mini:hover {
-        background-color: #000;
-        color: #fff;
-        transform: translateY(-2px); /* levita */
+        background-color: #212529;
+        box-shadow: 5px 5px 0 #212529;
     }
 
-    /* Active: más oscuro y baja */
     .btn-mini:active {
-        background-color: #333;
-        color: #fff;
-        transform: translateY(0);
+        box-shadow: 0 0 0 #212529;
     }
 
+/* Borrar */
 .btn-mini-danger {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: #ffffff;
-    color: #dc3545;
-    border: 1px solid #ced4da;
-    box-shadow: 4px 6px 10px rgba(0,0,0,0.55);
-    transition: background-color .25s ease, color .25s ease, transform .15s ease;
-    padding: 0;
+    color: #DC2626;
+    border: 2px solid #b02a37;
+    box-shadow: 3px 3px 0 #b02a37;
 }
 
     .btn-mini-danger:hover {
-        background-color: #dc3545;
-        color: #fff;
-        transform: translateY(-2px);
+        background-color: #DC2626;
+        box-shadow: 5px 5px 0 #b02a37;
     }
 
     .btn-mini-danger:active {
-        background-color: #b02a37;
-        color: #fff;
-        transform: translateY(0);
+        box-shadow: 0 0 0 #b02a37;
     }
 
+/* Confirmar */
 .btn-mini-success {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: #ffffff;
     color: #198754;
-    border: 1px solid #ced4da;
-    box-shadow: 4px 6px 10px rgba(0,0,0,0.55);
-    transition: background-color .25s ease, color .25s ease, transform .15s ease;
-    padding: 0;
+    border: 2px solid #146c44;
+    box-shadow: 3px 3px 0 #146c44;
 }
 
     .btn-mini-success:hover {
         background-color: #198754;
-        color: #fff;
-        transform: translateY(-2px);
+        box-shadow: 5px 5px 0 #146c44;
     }
 
     .btn-mini-success:active {
-        background-color: #146c43;
-        color: #fff;
-        transform: translateY(0);
+        box-shadow: 0 0 0 #146c44;
     }
 
 
@@ -591,4 +582,1057 @@ code {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
+}
+
+/* Standard nested card used inside a parent surface. */
+.card-floating-section {
+    border: 1px solid rgba(45, 91, 160, .45);
+    border-radius: 12px;
+    box-shadow: 5px 6px 0 rgba(44, 95, 173, .24);
+    overflow: hidden;
+}
+
+.card-floating-section .card-body {
+    background: linear-gradient(135deg, #ffffff 0%, #f6f9ff 100%);
+}
+
+/* ================================================================
+   ACORDEON DE DOS NIVELES  (categoria -> hijos)  -- DISENO POR DEFECTO
+   ----------------------------------------------------------------
+   Estilo unico para todas las pantallas de acordeon. Hoy lo usan
+   ProductCategory, Mark/MarkModel, ServiceCategory y PlanCategory.
+   Para llevarlo a otro proyecto se copia este bloque completo.
+
+   No poner estilos de acordeon en el .razor.css de cada pagina: se
+   duplican y las pantallas terminan distintas entre si.
+
+   Markup canonico (copiar tal cual al crear una pantalla nueva):
+
+   <table class="table align-middle acc-table">
+     <thead class="table-dark"> ... </thead>
+     <tbody>
+       <tr class="acc-row @(abierta ? "is-open" : null)">
+         <td class="acc-toggle" @onclick="...">
+           <button class="acc-disc" type="button"><i class="fa fa-chevron-right"></i></button>
+         </td>
+         <td><span class="acc-name">Nombre</span></td>
+         <td><span class="acc-count @(n == 0 ? "is-zero" : null)">@n</span></td>
+         <td><span class="acc-pill @(activo ? "is-on" : "is-off")">Activo</span></td>
+         <td><div class="acc-actions"> ButtonEdit / ButtonDelete </div></td>
+       </tr>
+
+       <tr class="acc-expanded">
+         <td colspan="5">
+           <section class="acc-panel">
+             <div class="acc-card card-floating-section">   <-- las DOS clases
+               <div class="acc-card-bar"> boton "nuevo hijo" </div>
+               <table class="acc-list"> ... </table>
+               <!-- o, si no hay hijos: -->
+               <div class="acc-empty">
+                 <span class="acc-empty-glyph"><i class="fa fa-..."></i></span>
+                 <strong>@Localizer["NoRecordsFound"]</strong>
+                 <span>@Localizer[nameof(Resource.Accordion_EmptyHint)]</span>
+               </div>
+             </div>
+           </section>
+         </td>
+       </tr>
+     </tbody>
+   </table>
+
+   Reglas del patron:
+   - El estado NUNCA es un checkbox deshabilitado: va en .acc-pill.
+   - El contador de hijos va en .acc-count (gris con .is-zero).
+   - El boton de "nuevo hijo" vive dentro de .acc-card-bar, no flotando.
+   - Las acciones solo se alinean con .acc-actions: la forma la ponen
+     los componentes Shared (.btn-mini / .btn-mini-danger).
+   - Cifras que se comparan: .acc-num (+ .is-low / .is-none).
+   ================================================================ */
+
+/* --- Fila padre --- */
+.acc-table > tbody > tr.acc-row > td {
+    border-bottom: 1px solid #eef1f5;
+    padding: .85rem 1rem;
+    transition: background .15s ease;
+}
+
+.acc-table > tbody > tr.acc-row.is-open > td {
+    background: #f5f8ff;
+    border-bottom-color: transparent;
+}
+
+.acc-table > tbody > tr.acc-row.is-open > td:first-child {
+    box-shadow: inset 3px 0 0 #3b3fd8;
+}
+
+.acc-table > tbody > tr.acc-row:hover > td {
+    background: #fafbfe;
+}
+
+.acc-table > tbody > tr.acc-row.is-open:hover > td {
+    background: #f5f8ff;
+}
+
+/* --- Disco que abre y cierra --- */
+.acc-toggle {
+    cursor: pointer;
+    width: 3rem;
+}
+
+.acc-disc {
+    align-items: center;
+    background: #fff;
+    border: 1px solid #d7dde7;
+    border-radius: 50%;
+    color: #41506b;
+    display: inline-flex;
+    font-size: .7rem;
+    height: 2rem;
+    justify-content: center;
+    padding: 0;
+    transition: transform .18s ease, background .18s ease, color .18s ease;
+    width: 2rem;
+}
+
+.acc-row.is-open .acc-disc {
+    background: #3b3fd8;
+    border-color: #3b3fd8;
+    color: #fff;
+    transform: rotate(90deg);
+}
+
+/* --- Nombre de la categoria --- */
+.acc-name {
+    color: #152238;
+    font-weight: 600;
+}
+
+.acc-sub {
+    color: #7c8798;
+    display: block;
+    font-size: .78rem;
+    font-weight: 400;
+}
+
+/* --- Conteo de hijos --- */
+.acc-count {
+    align-items: center;
+    background: #eef1f8;
+    border-radius: 999px;
+    color: #33405a;
+    display: inline-flex;
+    font-size: .82rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    padding: .15rem .6rem;
+}
+
+.acc-count.is-zero {
+    background: #f4f5f7;
+    color: #8b95a5;
+}
+
+/* --- Estado (reemplaza al checkbox deshabilitado) --- */
+.acc-pill {
+    align-items: center;
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: .78rem;
+    font-weight: 600;
+    gap: .4rem;
+    padding: .15rem .65rem;
+}
+
+.acc-pill::before {
+    background: currentColor;
+    border-radius: 50%;
+    content: "";
+    height: .45rem;
+    width: .45rem;
+}
+
+.acc-pill.is-on {
+    background: #e7f5ee;
+    color: #116b45;
+}
+
+.acc-pill.is-off {
+    background: #f1f2f4;
+    color: #79828f;
+}
+
+/* --- Acciones ---
+   Solo se acomodan en fila. La forma la ponen los propios componentes Shared
+   (.btn-mini y .btn-mini-danger ya son cuadrados de 38px): pisarlos desde aqui
+   los dejaba distintos entre si. */
+.acc-actions {
+    align-items: center;
+    display: flex;
+    gap: .4rem;
+    justify-content: flex-end;
+}
+
+/* --- Panel desplegado --- */
+.acc-table > tbody > tr.acc-expanded > td {
+    background: #f5f8ff;
+    padding: 0;
+}
+
+.acc-panel {
+    padding: 0 1rem 1.15rem;
+}
+
+/* El borde, el radio y el sombreado azul los pone .card-floating-section,
+   el mismo estilo de "card dentro de card" que usa el resto del sistema. */
+.acc-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f6f9ff 100%);
+    overflow: hidden;
+}
+
+.acc-card-bar {
+    align-items: center;
+    border-bottom: 1px solid #dfe8f5;
+    display: flex;
+    gap: .875rem;
+    justify-content: flex-start;
+    padding: .7rem .95rem;
+}
+
+.acc-card-title {
+    color: #41506b;
+    font-size: .83rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    margin: 0;
+    text-transform: uppercase;
+}
+
+/* --- Tabla de hijos --- */
+.acc-list {
+    border-collapse: collapse;
+    font-size: .9rem;
+    margin: 0;
+    width: 100%;
+}
+
+.acc-list th {
+    background: #16305e;
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    padding: .6rem .95rem;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.acc-list td {
+    border-bottom: 1px solid #f2f5f9;
+    padding: .6rem .95rem;
+    vertical-align: middle;
+}
+
+.acc-list tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Zebra: fila blanca / fila gris azulada muy suave.
+   Va ANTES del hover para que el hover gane (misma especificidad, manda el orden). */
+.acc-list tbody tr:nth-child(odd) td {
+    background: #ffffff;
+}
+
+.acc-list tbody tr:nth-child(even) td {
+    background: #e9f0fb;
+}
+
+.acc-list tbody tr:hover td {
+    background: #dae5f7;
+}
+
+.acc-item-name {
+    color: #152238;
+    font-weight: 500;
+}
+
+.acc-item-meta {
+    color: #8b95a5;
+    font-size: .76rem;
+}
+
+/* --- Numeros: el inventario critico salta a la vista --- */
+.acc-num {
+    color: #152238;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.acc-num.is-low {
+    color: #8a5a06;
+}
+
+.acc-num.is-none {
+    color: #a52218;
+}
+
+.acc-chip {
+    background: #eef1f8;
+    border-radius: .35rem;
+    color: #41506b;
+    display: inline-block;
+    font-size: .74rem;
+    font-weight: 600;
+    padding: .1rem .45rem;
+}
+
+.acc-chip.is-muted {
+    background: #f4f5f7;
+    color: #9aa3b0;
+}
+
+.acc-center {
+    text-align: center;
+}
+
+/* --- Estado vacio: dice que falta y ofrece la accion --- */
+.acc-empty {
+    align-items: center;
+    color: #8b95a5;
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+    padding: 1.9rem 1rem;
+    text-align: center;
+}
+
+.acc-empty-glyph {
+    align-items: center;
+    background: #f1f4fa;
+    border-radius: 50%;
+    color: #9aa8c2;
+    display: flex;
+    font-size: 1rem;
+    height: 2.6rem;
+    justify-content: center;
+    width: 2.6rem;
+}
+
+.acc-empty strong {
+    color: #41506b;
+    font-size: .92rem;
+    font-weight: 600;
+}
+
+.acc-empty span {
+    font-size: .83rem;
+}
+
+@media (max-width: 768px) {
+    .acc-panel {
+        padding: 0 .5rem 1rem;
+    }
+
+    .acc-card-bar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .acc-disc,
+    .acc-table > tbody > tr.acc-row > td {
+        transition: none;
+    }
+}
+
+/* ================================================================
+   ZEBRA ESTANDAR DE TODAS LAS TABLAS DE INDICE
+   Mismo gris azulado del acordeon, para que las listas del sistema
+   se vean iguales vengan de donde vengan. Bootstrap pinta la zebra
+   con variables, asi que basta redefinirlas una vez aqui.
+   No afecta al <thead class="table-dark">: ese trae sus propias
+   variables mas arriba en este archivo.
+   ================================================================ */
+.table-striped {
+    --bs-table-striped-bg: #e9f0fb;
+    --bs-table-striped-color: inherit;
+}
+
+.table-hover {
+    --bs-table-hover-bg: #dae5f7;
+    --bs-table-hover-color: inherit;
+}
+
+/* ===== UI compartida: estados, modales, cabeceras y botones ===== */
+/* La validación de sesión prolonga el splash sin quedar limitada por el Router. */
+.tamx-authorizing-screen {
+    position: fixed !important;
+    inset: 0;
+    width: 100vw;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.tamx-system-state-screen {
+    z-index: 1;
+}
+
+.tamx-system-state-card {
+    max-width: 34rem;
+}
+
+.tamx-system-state-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.7rem;
+    height: 4.7rem;
+    margin-bottom: 1.6rem;
+    border: 1px solid rgba(131, 185, 255, .6);
+    border-radius: 50%;
+    background: rgba(26, 91, 187, .42);
+    box-shadow: 0 .7rem 1.8rem rgba(0, 10, 42, .32), inset 0 1px 0 rgba(255, 255, 255, .16);
+    color: #ffca3a;
+    font-size: 2rem;
+}
+
+.tamx-system-state-card .tamx-boot-company {
+    margin: 0 0 .9rem;
+}
+
+.tamx-system-state-title {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(1.8rem, 5vw, 2.45rem);
+    font-weight: 800;
+    line-height: 1.18;
+}
+
+.tamx-system-state-message {
+    max-width: 27rem;
+    margin: 1rem auto 1.85rem;
+    color: #d7e5ff;
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+.tamx-system-state-action {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .82rem 1.25rem;
+    border: 1px solid rgba(108, 165, 255, .85);
+    border-radius: .75rem;
+    background: linear-gradient(135deg, #6d3fd5, #1478ff);
+    box-shadow: 0 .65rem 1.4rem rgba(2, 16, 57, .35);
+    color: #ffffff;
+    font-size: .95rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.tamx-system-state-action:hover,
+.tamx-system-state-action:focus-visible {
+    color: #ffffff;
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+}
+
+/* Capa única para todos los modales abiertos mediante ModalService. */
+.tamx-modal-host {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: block;
+    background-color: rgba(3, 14, 39, .68);
+    backdrop-filter: blur(4px) saturate(.72);
+    -webkit-backdrop-filter: blur(4px) saturate(.72);
+}
+
+.tamx-modal-host .modal {
+    inset: 0 !important;
+    width: 100% !important;
+    z-index: 1 !important;
+    background-color: transparent !important;
+}
+
+.tamx-modal-host .modal-backdrop {
+    display: none;
+}
+
+/* SweetAlert es una interacción posterior al modal y debe quedar por encima. */
+.swal2-container {
+    z-index: 11000 !important;
+}
+
+@keyframes modalFadeIn {
+    from {
+        transform: scale(0.97);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.modal-create-shadow {
+    box-shadow: 0 8px 28px rgba(0,0,0,0.25);
+    border-radius: 10px;
+}
+
+/* Modal estándar: cabecera, cierre y profundidad reutilizables en todas las páginas. */
+.tamx-modal-content {
+    border: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 10px 10px 0 rgba(10, 26, 63, .35), 0 22px 48px rgba(12, 83, 164, .26);
+}
+
+/* Tarjeta y cabecera estándar para los índices del sistema. */
+.main-content .card.tamx-index-card {
+    border: 1px solid rgba(255, 255, 255, .78);
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 10px 10px 0 rgba(10, 26, 63, .35), 0 22px 48px rgba(12, 83, 164, .26) !important;
+}
+
+.tamx-index-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 116px;
+    padding: 1.6rem 1.9rem;
+    overflow: hidden;
+    color: #ffffff;
+    border: 0;
+    background:
+        repeating-linear-gradient(100deg, transparent 0 74px, rgba(47, 123, 246, .13) 74px 122px, transparent 122px 168px, rgba(255, 255, 255, .035) 168px 214px, transparent 214px 300px),
+        radial-gradient(760px 320px at 88% 0%, rgba(47, 123, 246, .30), transparent 62%),
+        linear-gradient(155deg, #0a1c3d 0%, #0e2a5e 48%, #173f82 100%);
+}
+
+.tamx-index-header--embedded {
+    margin: -1.5rem -1.5rem 1.5rem;
+}
+
+.tamx-index-header__dotgrid {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    width: 168px;
+    height: 106px;
+    pointer-events: none;
+    opacity: .75;
+    background-image: radial-gradient(circle, #6f8de1 1.7px, transparent 1.7px);
+    background-size: 16px 16px;
+    -webkit-mask-image: linear-gradient(215deg, #000 20%, transparent 76%);
+    mask-image: linear-gradient(215deg, #000 20%, transparent 76%);
+}
+
+.tamx-index-header__text {
+    position: relative;
+    z-index: 1;
+}
+
+.tamx-index-header h1 {
+    margin: 0 0 .35rem;
+    color: #ffc345;
+    font-size: clamp(1.35rem, 2vw, 1.7rem);
+    font-weight: 800;
+    letter-spacing: -.04rem;
+}
+
+.tamx-index-header p {
+    max-width: 640px;
+    margin: 0;
+    color: #ffffff;
+    font-size: .95rem;
+}
+
+.tamx-modal-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 84px;
+    padding: 1.4rem 5rem 1.35rem 1.5rem;
+    overflow: hidden;
+    color: #ffffff;
+    background:
+        repeating-linear-gradient(100deg, transparent 0 74px, rgba(47, 123, 246, .13) 74px 122px, transparent 122px 168px, rgba(255, 255, 255, .035) 168px 214px, transparent 214px 300px),
+        radial-gradient(760px 320px at 88% 0%, rgba(47, 123, 246, .30), transparent 62%),
+        linear-gradient(155deg, #0a1c3d 0%, #0e2a5e 48%, #173f82 100%);
+}
+
+.tamx-modal-header__dotgrid {
+    position: absolute;
+    top: 12px;
+    right: 76px;
+    width: 132px;
+    height: 74px;
+    pointer-events: none;
+    opacity: .75;
+    background-image: radial-gradient(circle, #6f8de1 1.7px, transparent 1.7px);
+    background-size: 16px 16px;
+    -webkit-mask-image: linear-gradient(215deg, #000 20%, transparent 76%);
+    mask-image: linear-gradient(215deg, #000 20%, transparent 76%);
+}
+
+.tamx-modal-header h2 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    color: #ffc345;
+    font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+    font-weight: 800;
+    letter-spacing: .01em;
+}
+
+.tamx-modal__close {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1;
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 10px;
+    background: rgba(10, 26, 63, .55);
+    box-shadow: 0 2px 8px rgba(10, 26, 63, .25);
+}
+
+.tamx-modal__close:hover,
+.tamx-modal__close:focus-visible {
+    color: #ffffff;
+    background: rgba(10, 26, 63, .78);
+}
+
+.tamx-modal-content > :not(.tamx-modal-header) {
+    margin-right: 1.5rem;
+    margin-left: 1.5rem;
+}
+
+.tamx-modal-header + * {
+    margin-top: 1.5rem;
+}
+
+.tamx-modal-content > :last-child {
+    margin-bottom: 1.5rem;
+}
+
+.tamx-modal-content .input-group-text,
+.tamx-index-card .input-group-text {
+    display: flex;
+    align-items: center;
+    min-height: 2.35rem;
+    padding: .35rem .6rem;
+    color: #173b76;
+    font-size: .88rem;
+    font-weight: 700;
+    white-space: nowrap;
+    background: #f3f7fd;
+}
+
+.tamx-modal-content .form-control,
+.tamx-modal-content .form-select,
+.tamx-index-card .form-control,
+.tamx-index-card .form-select {
+    min-height: 2.35rem;
+    padding: .35rem .6rem;
+}
+
+/* El checkbox ocupa la misma celda de control que los demás campos del formulario. */
+.tamx-form-toggle {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-height: 2.35rem;
+    padding: .35rem .8rem;
+    border: 1px solid #dee2e6;
+    border-left: 0;
+    border-radius: 0 .375rem .375rem 0;
+    background: #ffffff;
+}
+
+.tamx-form-toggle .form-check-input {
+    margin-top: 0;
+}
+
+/* Botones compartidos de formulario: misma elevación compacta. */
+.btn.btn-bor {
+    box-shadow: 2px 4px 4px rgba(0, 0, 0, .65);
+}
+
+.btn.btn-bor.btn-gradient-primary:hover {
+    box-shadow: 2px 4px 4px rgba(0, 0, 0, .65);
+    filter: brightness(1.06);
+    transform: scale(1.03);
+}
+
+.btn.btn-bor.btn-gradient-black:hover {
+    box-shadow: 1px 2px 3px rgba(0, 0, 0, .6);
+    transform: scale(1.03);
+}
+
+.btn.btn-bor:active {
+    transform: scale(.97);
+}
+
+@media (max-width: 575.98px) {
+    .tamx-index-header {
+        min-height: 92px;
+        padding: 1.2rem 1.15rem;
+    }
+
+    .tamx-index-header--embedded {
+        margin: -1.5rem -1.5rem 1.15rem;
+    }
+
+    .tamx-index-header__dotgrid {
+        display: none;
+    }
+
+    .tamx-modal-header {
+        min-height: 72px;
+        padding: 1.1rem 4.25rem 1.05rem 1.15rem;
+    }
+
+    .tamx-modal-header__dotgrid {
+        display: none;
+    }
+
+    .tamx-modal-content > :not(.tamx-modal-header) {
+        margin-right: 1.15rem;
+        margin-left: 1.15rem;
+    }
+
+    .tamx-modal-header + * {
+        margin-top: 1.15rem;
+    }
+
+    .tamx-modal-content .input-group-text,
+    .tamx-index-card .input-group-text {
+        width: 8.25rem !important;
+        font-size: .82rem;
+    }
+}
+
+/* ===== Cabecera de Index (idx-head) y fila con doble clic (row-dbl) ===== */
+.idx-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 40px;
+}
+
+.idx-glifo {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 19px;
+    background: linear-gradient(135deg, #0a1a3f 0%, #1478ff 100%);
+    box-shadow: 4px 5px 10px rgba(10, 26, 63, .35);
+}
+
+.idx-head-text h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.idx-head-text p {
+    margin: 4px 0 0;
+    color: #5b6784;
+    font-size: 14px;
+}
+
+.idx-head-tools {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.row-dbl {
+    cursor: pointer;
+    user-select: none;
+}
+
+    .row-dbl:hover {
+        background-color: #dce8fa !important;
+    }
+
+/* ===== Botones de accion por color =====
+   El color vive en la franja del icono; el texto va oscuro sobre blanco, por eso
+   pueden convivir cinco colores en una misma barra sin competir. ===== */
+.btn-gradient-blue,
+.btn-gradient-green,
+.btn-gradient-dark,
+.btn-gradient-red,
+.btn-gradient-purple {
+    align-items: stretch;
+    background: #fff;
+    border: 1px solid #D7DEEC;
+    border-radius: 8px;
+    color: #16305E;
+    display: inline-flex;
+    font-weight: 500;
+    gap: 0;
+    height: 44px;
+    min-width: 124px;
+    overflow: hidden;
+    padding: 0;
+    text-decoration: none;
+    box-shadow: 2px 2px 0 #7C8CA8;
+    transition: background .18s ease, transform .14s ease, box-shadow .14s ease;
+}
+
+    /* La franja con el icono dentro */
+    .btn-gradient-blue > i,
+    .btn-gradient-green > i,
+    .btn-gradient-dark > i,
+    .btn-gradient-red > i,
+    .btn-gradient-purple > i {
+        align-items: center;
+        color: #fff;
+        display: flex;
+        flex: 0 0 42px;
+        font-size: 15px;
+        justify-content: center;
+        margin: 0 !important;
+    }
+
+    /* Sin icono la franja se encoge, pero no desaparece */
+    .btn-gradient-blue:not(:has(i))::before,
+    .btn-gradient-green:not(:has(i))::before,
+    .btn-gradient-dark:not(:has(i))::before,
+    .btn-gradient-red:not(:has(i))::before,
+    .btn-gradient-purple:not(:has(i))::before {
+        content: "";
+        flex: 0 0 5px;
+    }
+
+    .btn-gradient-blue > span:not([class*="spinner"]),
+    .btn-gradient-green > span:not([class*="spinner"]),
+    .btn-gradient-dark > span:not([class*="spinner"]),
+    .btn-gradient-red > span:not([class*="spinner"]),
+    .btn-gradient-purple > span:not([class*="spinner"]) {
+        align-self: center;
+        flex: 1;
+        padding: 0 18px;
+        text-align: center;
+    }
+
+    /* Mientras guarda no hay icono: el girador necesita su propio aire */
+    .btn-gradient-blue > [class*="spinner"],
+    .btn-gradient-green > [class*="spinner"],
+    .btn-gradient-dark > [class*="spinner"],
+    .btn-gradient-red > [class*="spinner"],
+    .btn-gradient-purple > [class*="spinner"] {
+        align-self: center;
+        margin-left: 14px;
+    }
+
+    /* Al pasar el mouse solo se tinta el fondo: el boton NO se mueve de sitio */
+    /* Mismo gesto que los botones de fila: despega y la sombra crece */
+    .btn-gradient-blue:hover,
+    .btn-gradient-green:hover,
+    .btn-gradient-dark:hover,
+    .btn-gradient-red:hover,
+    .btn-gradient-purple:hover {
+        background: #E8EEFA;
+        text-decoration: none;
+        transform: translate(-2px, -2px);
+        box-shadow: 4px 4px 0 #7C8CA8;
+    }
+
+    /* Al pulsar cae sobre su sombra */
+    .btn-gradient-blue:active,
+    .btn-gradient-green:active,
+    .btn-gradient-dark:active,
+    .btn-gradient-red:active,
+    .btn-gradient-purple:active {
+        opacity: .86;
+        transform: translate(2px, 2px);
+        box-shadow: 0 0 0 #7C8CA8;
+    }
+
+    .btn-gradient-blue:disabled,
+    .btn-gradient-green:disabled,
+    .btn-gradient-dark:disabled,
+    .btn-gradient-red:disabled,
+    .btn-gradient-purple:disabled {
+        cursor: default;
+        opacity: .55;
+    }
+
+/* Talla chica: para las barras de accion de un panel, donde el boton de 44px
+   pesa demasiado. Mismo diseno, solo mas compacto. Se usa como
+   CssClass="btn-gradient-green is-sm". */
+.btn-gradient-blue.is-sm,
+.btn-gradient-green.is-sm,
+.btn-gradient-dark.is-sm,
+.btn-gradient-red.is-sm,
+.btn-gradient-purple.is-sm {
+    height: 32px;
+    min-width: 0;
+    font-size: 12px;
+}
+
+    .btn-gradient-blue.is-sm > i,
+    .btn-gradient-green.is-sm > i,
+    .btn-gradient-dark.is-sm > i,
+    .btn-gradient-red.is-sm > i,
+    .btn-gradient-purple.is-sm > i {
+        flex: 0 0 30px;
+        font-size: 13px;
+    }
+
+    .btn-gradient-blue.is-sm > span:not([class*="spinner"]),
+    .btn-gradient-green.is-sm > span:not([class*="spinner"]),
+    .btn-gradient-dark.is-sm > span:not([class*="spinner"]),
+    .btn-gradient-red.is-sm > span:not([class*="spinner"]),
+    .btn-gradient-purple.is-sm > span:not([class*="spinner"]) {
+        padding: 0 12px;
+    }
+
+/* Accion principal: crear, guardar */
+.btn-gradient-blue {
+    color: #16305E;
+}
+
+    .btn-gradient-blue > i,
+    .btn-gradient-blue:not(:has(i))::before {
+        background: #2C5FAD;
+    }
+
+/* Accion afirmativa: activar, aprobar */
+.btn-gradient-green {
+    color: #146C44;
+}
+
+    .btn-gradient-green > i,
+    .btn-gradient-green:not(:has(i))::before {
+        background: #198754;
+    }
+
+/* Accion secundaria: volver, procesos en bloque. Gris, para no competirle
+   al principal. */
+.btn-gradient-dark {
+    color: #5B6B85;
+}
+
+    .btn-gradient-dark > i,
+    .btn-gradient-dark:not(:has(i))::before {
+        background: #8A96AB;
+    }
+
+/* Accion especial, de una sola vez. Morado para que no se
+   confunda con guardar (azul) ni con aprobar (verde). */
+.btn-gradient-purple {
+    color: #4a2a85;
+}
+
+    .btn-gradient-purple > i,
+    .btn-gradient-purple:not(:has(i))::before {
+        background: #6f42c1;
+    }
+
+/* Accion destructiva en bloque */
+.btn-gradient-red {
+    color: #B02A37;
+}
+
+    .btn-gradient-red > i,
+    .btn-gradient-red:not(:has(i))::before {
+        background: #DC2626;
+    }
+
+/* Paleta comun para las barras de titulo de todas las tablas de indices. */
+.table-dark {
+    --bs-table-color: #ffffff;
+    --bs-table-bg: #0e2a5e;
+    --bs-table-border-color: #173f82;
+    --bs-table-striped-bg: #12346d;
+    --bs-table-hover-bg: #173f82;
+}
+
+/* Panel único para capturar fotos o logos desde cámara y disco. */
+.tamx-image-picker {
+    width: min(100%, 390px);
+    margin: 0 auto;
+    padding: 1.25rem 1.75rem 1.7rem;
+    text-align: center;
+    background: #f6f9ff;
+    border: 1px solid #d7e1f3;
+    border-radius: 16px;
+}
+
+.tamx-image-picker__content {
+    width: 100%;
+}
+
+.tamx-image-picker__title {
+    margin: 0 0 .95rem;
+    color: #0e2a5e;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.tamx-image-picker .tamx-image-picker__preview {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 180px !important;
+    height: 180px !important;
+    margin: 0 auto !important;
+    overflow: hidden;
+    background: #e8effa;
+    border: 4px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 10px 20px rgba(14, 42, 94, .18);
+}
+
+.tamx-image-picker .camera-layer {
+    overflow: hidden;
+    border-radius: 50%;
+}
+
+.tamx-image-picker .camera-layer video,
+.tamx-image-picker .camera-layer img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tamx-image-picker__placeholder {
+    color: #7f99c9;
+    font-size: 4.5rem;
+}
+
+.tamx-image-picker__actions {
+    display: flex;
+    gap: .75rem;
+    margin-top: 1.35rem;
+}
+
+.tamx-image-picker__actions > button {
+    flex: 1 1 0;
+    min-width: 0;
 }

@@ -4,8 +4,10 @@
 
 
 <div class="container pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius: 12px;">
-        <h3 class="mb-4">@Localizer[nameof(Resource.UserSetting)]</h3>
+    <div class="card p-4 mb-5 tamx-index-card">
+        <StandardIndexHeader Icon="fa fa-users-gear"
+                             Title="@Localizer[nameof(Resource.UserSetting)]"
+                             Description="@Localizer["Idx_Users_Subtitle"]" />
 
         <!-- Botón + Filtro -->
         <div class="row align-items-center mb-3">
@@ -38,9 +40,9 @@
                         <tbody>
                             @foreach (var item in Usuarios!)
                             {
-                                <tr>
+                                <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.UsuarioId, true)">
                                     <td>
-                                        <img src="@item.ImageFullPath" alt="Picture" width="90" height="90" style="border-radius:50%" />
+                                        <AvatarImage Url="@item.ImageFullPath" Icon="fa fa-user" Size="90" />
                                     </td>
                                     <td>
                                         @item.FirstName @item.LastName
@@ -54,7 +56,7 @@
                                     <td>
                                         <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
                                     </td>
-                                    <td style="width:1px;">
+                                    <td @ondblclick:stopPropagation style="width:1px;">
                                         @if (item.Active)
                                         {
                                             <ButtonGeneric OnClick="() => ResendActivationEmailAsync(item.UsuarioId)"
@@ -62,15 +64,15 @@
                                                            Icon="fa fa-envelope" />
                                         }
                                     </td>
-                                    <td style="width:1px;">
+                                    <td @ondblclick:stopPropagation style="width:1px;">
                                         <ButtonEdit OnClick="() => ShowModalAsync(item.UsuarioId, true)" />
                                     </td>
 
-                                    <td style="width:1px;">
+                                    <td @ondblclick:stopPropagation style="width:1px;">
                                         <ButtonGeneric OnClick="() => ShowModalDetailsAsync(item.UsuarioId)" TooTip="@Localizer[nameof(Resource.ButtonRoles)]"
                                                        Icon="fa fa-users" />
                                     </td>
-                                    <td style="width:1px;">
+                                    <td @ondblclick:stopPropagation style="width:1px;">
                                         <ButtonDelete OnClick="() => DeleteAsync(item.UsuarioId)" />
                                     </td>
                                 </tr>

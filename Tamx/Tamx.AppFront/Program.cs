@@ -5,7 +5,7 @@ using Tamx.AppFront.AuthenticationProviders;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
 using Tamx.AppFront.Helpers.Security;
-using Tamx.AppInfra.EnumMultilLanguage;
+using Tamx.AppFront.Helper.EnumMultilLanguage;
 using Tamx.DomainLogic.AppResponses;
 using Tamx.DomainLogic.ResponcesSec;
 using Tamx.HttpService;
@@ -19,7 +19,7 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-builder.Services.AddSingleton(sp => new HttpClient { BaseAddress = new Uri("https://localhost:7162") });
+builder.Services.AddSingleton(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 //builder.Services.AddSingleton(sp => new HttpClient { BaseAddress = new Uri("https://spixappbacken-dpfwefhghfd9fvdh.canadacentral-01.azurewebsites.net") });
 
 // Almacenamiento Local para persistir data
@@ -43,15 +43,14 @@ builder.Services.AddScoped<ICryptoService>(sp =>
 // Reemplazar la configuraciÃ³n del IRepository
 builder.Services.AddScoped(sp =>
 {
-    var localStorage = sp.GetRequiredService<ILocalStorageService>();
+    var authenticationProvider = sp.GetRequiredService<AuthenticationProviderJWT>();
     var httpClient = sp.GetRequiredService<HttpClient>();
 
     return new Repository(
         httpClient,
         async () =>
         {
-            var token = await localStorage.GetItemAsync<string>("TOKEN_KEY");
-            return string.IsNullOrWhiteSpace(token) ? null : token;
+            return await authenticationProvider.GetAccessTokenAsync();
         }
     );
 });

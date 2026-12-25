@@ -31,12 +31,18 @@
             }
         </div>
 
-        @if (!ReadOnly)
+        @if (!ReadOnly && (MaxImages <= 0 || Images.Count < MaxImages))
         {
             <div class="image-gallery-add">
                 <InputImageGeneral @key="_uploadKey"
                                    Label="@Title"
                                    ImageSelected="OnImageSelectedAsync" />
+            </div>
+        }
+        else if (!ReadOnly && MaxImages > 0 && Images.Count >= MaxImages)
+        {
+            <div class="image-gallery-full text-muted small mt-2">
+                <i class="fa fa-circle-info"></i> Maximo @MaxImages fotos.
             </div>
         }
     }

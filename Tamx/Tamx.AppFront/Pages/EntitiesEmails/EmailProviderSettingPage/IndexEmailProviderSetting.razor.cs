@@ -1,3 +1,5 @@
+using Tamx.xLanguage.Resources;
+using Microsoft.Extensions.Localization;
 using CurrieTechnologies.Razor.SweetAlert2;
 using Microsoft.AspNetCore.Components;
 using Tamx.AppFront.GenericModel;
@@ -9,6 +11,7 @@ namespace Tamx.AppFront.Pages.EntitiesEmails.EmailProviderSettingPage;
 
 public partial class IndexEmailProviderSetting
 {
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
     [Inject] private IRepository _repository { get; set; } = null!;
     [Inject] private NavigationManager _navigationManager { get; set; } = null!;
     [Inject] private ModalService _modalService { get; set; } = null!;

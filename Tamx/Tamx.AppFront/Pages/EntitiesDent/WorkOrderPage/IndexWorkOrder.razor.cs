@@ -1,7 +1,7 @@
 using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
-using Tamx.AppInfra.EnumMultilLanguage;
+using Tamx.AppFront.Helper.EnumMultilLanguage;
 using Tamx.Domain.EntitiesDent;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.HttpService;
@@ -83,6 +83,17 @@ public partial class IndexWorkOrder
         TotalPages = int.Parse(
             response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
         await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ShowPaymentsAsync(Guid workOrderId, decimal total)
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            { "WorkOrderId", workOrderId },
+            { "Total", total }
+        };
+
+        await Modal.ShowAsync(typeof(WorkOrderPayments), parameters, _ => Task.CompletedTask);
     }
 
     private async Task ShowModalAsync(Guid? id = null, bool isEdit = false)

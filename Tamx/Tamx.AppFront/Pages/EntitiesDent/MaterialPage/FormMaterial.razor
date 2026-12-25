@@ -49,10 +49,24 @@
 
     <div class="mb-3">
         <div class="input-group">
-            <span class="input-group-text" style="width:150px">Precio</span>
+            <span class="input-group-text" style="width:150px">Precio 1</span>
             <InputNumber class="form-control" @bind-Value="Product.Price" />
         </div>
         <ValidationMessage For="@(() => Product.Price)" />
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">Precio 2</span>
+            <InputNumber class="form-control" @bind-Value="Product.Price2" />
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <div class="input-group">
+            <span class="input-group-text" style="width:150px">Precio 3</span>
+            <InputNumber class="form-control" @bind-Value="Product.Price3" />
+        </div>
     </div>
 
     <div class="mb-3">

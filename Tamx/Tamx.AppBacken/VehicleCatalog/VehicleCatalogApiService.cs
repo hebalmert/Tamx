@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 using Microsoft.Extensions.Caching.Memory;
 using Tamx.DomainLogic.EntitiesDentDTO;
 
-namespace Tamx.AppBack.LoadCountries;
+namespace Tamx.AppBack.VehicleCatalog;
 
 public class VehicleCatalogApiService : IVehicleCatalogApiService
 {
@@ -117,7 +117,7 @@ public class VehicleCatalogApiService : IVehicleCatalogApiService
             Model = result?.Model,
             VehicleType = result?.BodyClass ?? result?.VehicleType,
             Year = int.TryParse(result?.ModelYear, out int year) ? year : null,
-            Message = found ? null : "No se encontrÃ³ informaciÃ³n para este VIN."
+            Message = found ? null : "No se encontro informacion para este VIN."
         };
     }
 

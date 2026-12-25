@@ -1,6 +1,6 @@
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
-using Tamx.AppInfra.EnumMultilLanguage;
+using Tamx.AppFront.Helper.EnumMultilLanguage;
 using Tamx.Domain.EntitiesDent;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.HttpService;

@@ -64,7 +64,9 @@ public class ClientService : IClientService
             var result = await query.OrderBy(x => x.BusinessName).ThenBy(x => x.FirstName)
                 .Select(x => new GuidItemModel { Value = x.ClientId, Name = string.IsNullOrWhiteSpace(x.BusinessName) ? x.FirstName + " " + x.LastName : x.BusinessName })
                 .ToListAsync();
-            result.Insert(0, new GuidItemModel { Value = Guid.Empty, Name = "[Seleccione Cliente]" });
+            // El placeholder solo aplica al <select> completo; en busquedas (autocomplete) no se agrega.
+            if (string.IsNullOrWhiteSpace(filter))
+                result.Insert(0, new GuidItemModel { Value = Guid.Empty, Name = "[Seleccione Cliente]" });
             return Success<IEnumerable<GuidItemModel>>(result);
         }
         catch (Exception ex)

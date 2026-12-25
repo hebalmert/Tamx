@@ -3,10 +3,9 @@
     width: 100vw;
     height: 100vh;
     background:
-        radial-gradient(1000px 600px at 80% -10%, rgba(43, 139, 255, .5), transparent 60%),
-        radial-gradient(750px 520px at 0% 25%, rgba(34, 193, 232, .24), transparent 55%),
-        linear-gradient(160deg, rgba(8, 26, 63, .92), rgba(16, 54, 120, .88) 55%, rgba(11, 35, 80, .9)),
-        url("https://spiximage.blob.core.windows.net/imgwwwroot/bgCenterImg.jpg?v=20260708-3");
+        radial-gradient(900px 600px at 20% 10%, rgba(6,182,212,.35), transparent 60%),
+        linear-gradient(135deg, rgba(7,26,62,.93), rgba(18,65,127,.88)),
+        url("https://storagespix.blob.core.windows.net/imgwwwroot/bgCenterImg.jpg");
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center;
@@ -21,3 +20,39 @@
         position: relative;
         z-index: 1;
     }
+
+/* Misma atmosfera visual del splash inicial de Tamx, solo para el Login. */
+.authFull {
+    isolation: isolate;
+    background:
+        radial-gradient(circle at 75% 8%, rgba(51, 138, 255, .48), transparent 29%),
+        radial-gradient(circle at 19% 86%, rgba(93, 70, 255, .38), transparent 34%),
+        linear-gradient(135deg, rgba(4, 18, 51, .92), rgba(9, 40, 101, .88) 56%, rgba(5, 27, 73, .93)),
+        url("https://storagespix.blob.core.windows.net/imgwwwroot/bgCenterImg.jpg");
+    background-position: center;
+    background-size: auto, auto, auto, cover;
+    background-repeat: no-repeat;
+}
+
+.authFull::before,
+.authFull::after {
+    position: absolute;
+    z-index: 0;
+    width: 18rem;
+    height: 18rem;
+    content: "";
+    opacity: .45;
+    pointer-events: none;
+    background-image: radial-gradient(circle, #72a8ff 1.6px, transparent 1.8px);
+    background-size: 22px 22px;
+}
+
+.authFull::before {
+    top: -3rem;
+    left: -2rem;
+}
+
+.authFull::after {
+    right: -2rem;
+    bottom: -4rem;
+}

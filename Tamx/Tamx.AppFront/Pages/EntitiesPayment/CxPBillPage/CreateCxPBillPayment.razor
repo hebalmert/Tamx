@@ -4,11 +4,9 @@
      tabindex="-1"
      style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content modal-create-shadow p-4 position-relative">
-            <div class="modal-header d-flex justify-content-between align-items-center mb-3">
-                <h5>@Title</h5>
-                <ButtonModalClose OnClick="Return" />
-            </div>
+        <div class="modal-content tamx-modal-content position-relative">
+            <StandardModalHeader Title="@Title"
+                                 OnClose="Return" />
 
             <div class="input-group mb-3">
                 <span class="input-group-text" style="width:150px">
@@ -42,10 +40,9 @@
             </div>
 
             <div class="d-flex justify-content-end mb-2">
-                <ButtonFormSaveOnClick Icon=""
+                <ButtonFormSaveOnClick Icon="fa fa-money-bill-wave"
                                        TooTip="@Localizer[nameof(Resource.PayInFull)]"
-                                       CssClass="btn btn-outline-primary btn-bor"
-                                       Style="width:120px"
+                                       Style="width:auto"
                                        OnClick="PayInFull" />
             </div>
 

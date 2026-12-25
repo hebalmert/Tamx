@@ -1,10 +1,12 @@
-@page "/servicecategories"
+﻿@page "/servicecategories"
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
-<div class="container pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px">
-        <h3>@Localizer[nameof(Resource.ServiceCategory)]</h3>
+<div class="container-fluid pt-4">
+    <div class="card p-4 mb-5 tamx-index-card">
+        <StandardIndexHeader Icon="fa fa-screwdriver-wrench"
+                             Title="@Localizer[nameof(Resource.ServiceCategory)]"
+                             Description="@Localizer["Idx_Service_Subtitle"]" />
 
         <div class="row align-items-center mb-3">
             <div class="col-md-3 d-flex justify-content-start">
@@ -22,94 +24,112 @@
         <GenericList MyList="ServiceCategories">
             <Body>
                 <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle service-category-table">
+                    <table class="table align-middle acc-table">
                         <thead class="table-dark">
                             <tr>
-                                <th style="width:1px"></th>
+                                <th style="width:3rem"></th>
                                 <th>@Localizer[nameof(Resource.Category)]</th>
-                                <th>@Localizer[nameof(Resource.Service)]</th>
-                                <th>@Localizer[nameof(Resource.Active)]</th>
-                                <th></th>
-                                <th></th>
+                                <th style="width:9rem">@Localizer[nameof(Resource.Service)]</th>
+                                <th style="width:9rem">@Localizer[nameof(Resource.Active)]</th>
+                                <th style="width:7rem"></th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (ServiceCategory item in ServiceCategories!)
                             {
-                                <tr class="service-category-row @(ExpandedCategoryId == item.ServiceCategoryId ? "is-expanded" : null)">
+                                <tr class="row-dbl acc-row @(ExpandedCategoryId == item.ServiceCategoryId ? "is-open" : null)" @ondblclick="() => ShowCategoryModalAsync(item.ServiceCategoryId, true)">
+                                    <td @ondblclick:stopPropagation class="acc-toggle" @onclick="() => ToggleExpandedCategoryAsync(item.ServiceCategoryId)">
+                                        <button class="acc-disc" type="button" title="Ver servicios">
+                                            <i class="fa fa-chevron-right"></i>
+                                        </button>
+                                    </td>
                                     <td>
-                                        <ButtonGeneric Icon="@(ExpandedCategoryId == item.ServiceCategoryId ? "fa fa-chevron-down" : "fa fa-chevron-right")"
-                                                       TooTip="@(ExpandedCategoryId == item.ServiceCategoryId ? "Ocultar servicios" : "Ver servicios")"
-                                                       OnClick="() => ToggleExpandedCategoryAsync(item.ServiceCategoryId)" />
+                                        <span class="acc-name">@item.Name</span>
                                     </td>
-                                    <td class="service-category-name">@item.Name</td>
-                                    <td>@item.ServicesNumber</td>
                                     <td>
-                                        <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
+                                        <span class="acc-count @(item.ServicesNumber == 0 ? "is-zero" : null)">@item.ServicesNumber</span>
                                     </td>
-                                    <td style="width:1px">
-                                        <ButtonEdit OnClick="() => ShowCategoryModalAsync(item.ServiceCategoryId, true)" />
+                                    <td>
+                                        <span class="acc-pill @(item.Active ? "is-on" : "is-off")">@(item.Active ? "Activo" : "Inactivo")</span>
                                     </td>
-                                    <td style="width:1px">
-                                        <ButtonDelete OnClick="() => DeleteCategoryAsync(item.ServiceCategoryId)" />
+                                    <td @ondblclick:stopPropagation>
+                                        <div class="acc-actions">
+                                            <ButtonEdit OnClick="() => ShowCategoryModalAsync(item.ServiceCategoryId, true)" />
+                                            <ButtonDelete OnClick="() => DeleteCategoryAsync(item.ServiceCategoryId)" />
+                                        </div>
                                     </td>
                                 </tr>
 
                                 @if (ExpandedCategoryId == item.ServiceCategoryId)
                                 {
-                                    <tr class="services-expanded-row">
-                                        <td colspan="6">
-                                            <section class="services-panel">
-                                                <div class="services-panel-header">
-                                                    <h5>Servicios de @item.Name</h5>
-                                                    <ButtonFormNew Style="width:180px"
-                                                                   TooTip="Nuevo servicio"
-                                                                   OnClick="() => ShowServiceModalAsync(item.ServiceCategoryId)" />
-                                                </div>
-
-                                                @if (LoadingCategoryIds.Contains(item.ServiceCategoryId))
-                                                {
-                                                    <div class="services-empty-state">
-                                                        <Loading />
+                                    <tr class="acc-expanded">
+                                        <td colspan="5">
+                                            <section class="acc-panel">
+                                                <div class="acc-card card-floating-section">
+                                                    <div class="acc-card-bar">
+                                                        <ButtonFormNew Style="width:180px"
+                                                                       TooTip="Nuevo servicio"
+                                                                       OnClick="() => ShowServiceModalAsync(item.ServiceCategoryId)" />
                                                     </div>
-                                                }
-                                                else if (ServicesByCategoryId.TryGetValue(item.ServiceCategoryId, out List<ServiceClient>? services) && services.Any())
-                                                {
-                                                    <div class="services-list">
-                                                        <div class="services-list-header">
-                                                            <span>Servicio</span>
-                                                            <span>Costo</span>
-                                                            <span>Precio</span>
-                                                            <span>Impuesto</span>
-                                                            <span>Activo</span>
-                                                            <span>Acciones</span>
+
+                                                    @if (LoadingCategoryIds.Contains(item.ServiceCategoryId))
+                                                    {
+                                                        <div class="acc-empty">
+                                                            <Loading />
                                                         </div>
-
-                                                        @foreach (ServiceClient service in services)
-                                                        {
-                                                            <div class="services-list-row">
-                                                                <span>@service.ServiceName</span>
-                                                                <span>@service.Cost.ToString("C2")</span>
-                                                                <span>@service.Price.ToString("C2")</span>
-                                                                <span>@service.Tax?.TaxName</span>
-                                                                <span class="text-center">
-                                                                    <input type="checkbox" class="form-check-input" checked="@service.Active" disabled />
-                                                                </span>
-                                                                <span class="service-actions">
-                                                                    <ButtonEdit OnClick="() => ShowServiceModalAsync(item.ServiceCategoryId, service.ServiceClientId)" />
-                                                                    <ButtonDelete OnClick="() => DeleteServiceAsync(item.ServiceCategoryId, service.ServiceClientId)" />
-                                                                </span>
-                                                            </div>
-                                                        }
-                                                    </div>
-                                                }
-                                                else
-                                                {
-                                                    <div class="services-empty-state">
-                                                        <i class="fa fa-info-circle"></i>
-                                                        <span>No hay servicios registrados en esta categoría.</span>
-                                                    </div>
-                                                }
+                                                    }
+                                                    else if (ServicesByCategoryId.TryGetValue(item.ServiceCategoryId, out List<ServiceClient>? services) && services.Any())
+                                                    {
+                                                        <table class="acc-list">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Servicio</th>
+                                                                    <th class="acc-center" style="width:8rem">Costo</th>
+                                                                    <th class="acc-center" style="width:8rem">Precio</th>
+                                                                    <th class="acc-center" style="width:8rem">Impuesto</th>
+                                                                    <th class="acc-center" style="width:8rem">Activo</th>
+                                                                    <th style="width:7rem"></th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                @foreach (ServiceClient service in services)
+                                                                {
+                                                                    <tr class="row-dbl" @ondblclick="() => ShowServiceModalAsync(item.ServiceCategoryId, service.ServiceClientId)">
+                                                                        <td>
+                                                                            <div class="acc-item-name">@service.ServiceName</div>
+                                                                        </td>
+                                                                        <td class="acc-center">
+                                                                            <span class="acc-num">@service.Cost.ToString("C2")</span>
+                                                                        </td>
+                                                                        <td class="acc-center">
+                                                                            <span class="acc-num">@service.Price.ToString("C2")</span>
+                                                                        </td>
+                                                                        <td class="acc-center">
+                                                                            <span class="acc-chip">@service.Tax?.TaxName</span>
+                                                                        </td>
+                                                                        <td class="acc-center">
+                                                                            <span class="acc-pill @(service.Active ? "is-on" : "is-off")">@(service.Active ? "Activo" : "Inactivo")</span>
+                                                                        </td>
+                                                                        <td @ondblclick:stopPropagation>
+                                                                            <div class="acc-actions">
+                                                                                <ButtonEdit OnClick="() => ShowServiceModalAsync(item.ServiceCategoryId, service.ServiceClientId)" />
+                                                                                <ButtonDelete OnClick="() => DeleteServiceAsync(item.ServiceCategoryId, service.ServiceClientId)" />
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="acc-empty">
+                                                            <span class="acc-empty-glyph"><i class="fa fa-screwdriver-wrench"></i></span>
+                                                            <strong>No hay servicios en esta categoría</strong>
+                                                            <span>Agrega el primero para empezar a gestionarla.</span>
+                                                        </div>
+                                                    }
+                                                </div>
                                             </section>
                                         </td>
                                     </tr>

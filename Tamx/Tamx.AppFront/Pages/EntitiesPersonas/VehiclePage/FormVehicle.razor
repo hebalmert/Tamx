@@ -7,19 +7,13 @@
     <div class="container-fluid">
         <div class="row g-3">
             <div class="col-md-12">
-                <GenericSelectWrapper Tmodel="GuidItemModel" Items="Clients">
-                    <Body>
-                        <div class="input-group">
-                            <span class="input-group-text" style="width:150px">Cliente</span>
-                            <select class="form-select" value="@Vehicle.ClientId" @onchange="ClientChanged">
-                                @foreach (var item in Clients)
-                                {
-                                    <option value="@item.Value">@item.Name</option>
-                                }
-                            </select>
-                        </div>
-                    </Body>
-                </GenericSelectWrapper>
+                <AutoCompleteGuidSelect Label="Cliente"
+                                        ApiUrl="api/v1/clients/loadCombo"
+                                        MinLength="2"
+                                        Value="@(Vehicle.ClientId == Guid.Empty ? null : Vehicle.ClientId)"
+                                        ValueText="@EditClientName"
+                                        OnSelected="ClientSelected" />
+                <ValidationMessage For="@(() => Vehicle.ClientId)" />
             </div>
 
             <div class="col-md-4">
@@ -50,15 +44,27 @@
             <div class="col-md-4">
                 <GenericSelectWrapper Tmodel="VehicleCatalogItemDTO" Items="Makes">
                     <Body>
-                        <div class="input-group">
+                        <div class="input-group position-relative">
                             <span class="input-group-text" style="width:150px">Marca</span>
-                            <select class="form-select" value="@SelectedMakeId" @onchange="MakeChanged" disabled="@(!Vehicle.Year.HasValue)">
-                                <option value="">[Seleccione marca]</option>
-                                @foreach (var item in Makes!)
-                                {
-                                    <option value="@item.Value">@item.Name</option>
-                                }
-                            </select>
+                            <input class="form-control"
+                                   placeholder="Escriba la marca..."
+                                   @bind="MakeSearch"
+                                   @bind:event="oninput"
+                                   @bind:after="OnMakeSearchChanged"
+                                   disabled="@(!Vehicle.Year.HasValue)" />
+                            @if (MakeResults?.Any() == true)
+                            {
+                                <ul class="list-group position-absolute w-100 shadow-sm"
+                                    style="top:100%; left:0; z-index:2000; max-height:240px; overflow-y:auto;">
+                                    @foreach (var item in MakeResults)
+                                    {
+                                        <li class="list-group-item list-group-item-action"
+                                            @onclick="() => SelectMakeAsync(item)">
+                                            @item.Name
+                                        </li>
+                                    }
+                                </ul>
+                            }
                         </div>
                     </Body>
                 </GenericSelectWrapper>
@@ -118,7 +124,10 @@
                 <div class="input-group">
                     <span class="input-group-text" style="width:150px">VIN</span>
                     <InputText class="form-control text-uppercase" maxlength="17" @bind-Value="Vehicle.Vin" />
-                    <button type="button" class="btn btn-outline-primary" @onclick="DecodeVinAsync">Consultar VIN</button>
+                    <ButtonFormBlue Icon="fa fa-magnifying-glass"
+                                    CssClass="btn-gradient-blue is-sm h-auto"
+                                    TooTip="Consultar VIN"
+                                    OnClick="DecodeVinAsync" />
                 </div>
                 <small class="text-muted">Identificador del vehículo. Debe contener 17 caracteres.</small>
                 @if (!string.IsNullOrWhiteSpace(VinMessage))

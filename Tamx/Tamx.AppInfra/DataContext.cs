@@ -26,6 +26,7 @@ public class DataContext : IdentityDbContext<User>
 
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<UsuarioRole> UsuarioRoles => Set<UsuarioRole>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     //Manejo de UserRoles por Usuario
 
@@ -54,6 +55,7 @@ public class DataContext : IdentityDbContext<User>
     public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
     public DbSet<WorkOrderDetail> WorkOrderDetails => Set<WorkOrderDetail>();
     public DbSet<WorkOrderDetailPart> WorkOrderDetailParts => Set<WorkOrderDetailPart>();
+    public DbSet<WorkOrderPayment> WorkOrderPayments => Set<WorkOrderPayment>();
     public DbSet<WorkOrderHistory> WorkOrderHistories => Set<WorkOrderHistory>();
     public DbSet<WorkOrderDetailHistory> WorkOrderDetailHistories => Set<WorkOrderDetailHistory>();
     public DbSet<WorkOrderDetailImage> WorkOrderDetailImages => Set<WorkOrderDetailImage>();

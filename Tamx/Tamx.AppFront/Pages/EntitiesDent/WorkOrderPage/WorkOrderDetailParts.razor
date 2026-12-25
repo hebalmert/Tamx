@@ -1,4 +1,4 @@
-@using Tamx.Domain.EntitiesDent
+﻿@using Tamx.Domain.EntitiesDent
 @using Tamx.Domain.EntitiesDentDTO
 @using Tamx.Domain.EntitiesInven
 
@@ -27,7 +27,12 @@ else
                     @foreach (var item in Parts)
                     {
                         <tr>
-                            <td>@item.Product?.Name</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <AvatarImage Url="@item.Product?.ImageFullPath1" Icon="fa fa-box" Size="34" />
+                                    <span>@item.Product?.Name</span>
+                                </div>
+                            </td>
                             <td>@item.ProductStorage?.StorageName</td>
                             <td>@item.Quantity.ToString("N2")</td>
                             <td>@item.UnitPrice.ToString("N2")</td>
@@ -44,7 +49,7 @@ else
         <EditForm Model="Model" OnValidSubmit="AddAsync">
             <DataAnnotationsValidator />
             <div class="row g-3">
-                <div class="col-md-5">
+                <div class="col-md-4">
                     <GenericSelectWrapper Tmodel="Product" Items="FormData.Products">
                         <Body>
                             <div class="input-group">
@@ -59,7 +64,7 @@ else
                         </Body>
                     </GenericSelectWrapper>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <GenericSelectWrapper Tmodel="ProductStorage" Items="FormData.ProductStorages">
                         <Body>
                             <div class="input-group">
@@ -73,6 +78,16 @@ else
                             </div>
                         </Body>
                     </GenericSelectWrapper>
+                </div>
+                <div class="col-md-2">
+                    <div class="input-group">
+                        <span class="input-group-text" style="width:70px">Precio</span>
+                        <select class="form-select" @bind="Model.PriceLevel">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="col-md-3">
                     <div class="input-group">

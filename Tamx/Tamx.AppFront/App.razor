@@ -3,10 +3,25 @@
         <Found Context="routeData">
             <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(LoginLayout)">
                 <Authorizing>
-                    <p>Autorizando...</p>
+                    <main class="tamx-boot-screen tamx-authorizing-screen" role="status" aria-live="polite" aria-label="@Localizer["App_Authorizing"]">
+                        <section class="tamx-boot-card">
+                            <h1 class="tamx-boot-brand">Tam<span>x</span></h1>
+                            <p class="tamx-boot-company">Nexxtplanet</p>
+                            <p class="tamx-boot-message">@Localizer["App_Authorizing"]</p>
+                            <div class="tamx-boot-dots" aria-hidden="true">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <div class="tamx-boot-track" aria-hidden="true"></div>
+                        </section>
+                    </main>
                 </Authorizing>
                 <NotAuthorized>
-                    <p>No se encuentra autorizado...</p>
+                    <SystemStateScreen Title="@Localizer["App_NotAuthorizedTitle"]"
+                                       Message="@Localizer["App_NotAuthorizedMessage"]"
+                                       HomeText="@Localizer["App_ReturnHome"]"
+                                       Icon="fa-lock" />
                 </NotAuthorized>
             </AuthorizeRouteView>
 
@@ -14,9 +29,10 @@
         </Found>
         <NotFound>
             <PageTitle>Recurso no Encontrado</PageTitle>
-            <LayoutView Layout="@typeof(MainLayout)">
-                <p role="alert">No hay ningún recurso en esta ruta...</p>
-            </LayoutView>
+            <SystemStateScreen Title="@Localizer["App_NotFoundTitle"]"
+                               Message="@Localizer["App_NotFoundMessage"]"
+                               HomeText="@Localizer["App_ReturnHome"]"
+                               Icon="fa-compass" />
         </NotFound>
     </Router>
 </CascadingAuthenticationState>

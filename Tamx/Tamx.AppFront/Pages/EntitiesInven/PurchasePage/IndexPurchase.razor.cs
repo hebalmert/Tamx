@@ -1,7 +1,10 @@
+using Tamx.xLanguage.Resources;
+using Microsoft.Extensions.Localization;
 using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.AppFront.Helper;
 using Tamx.Domain.EntitiesDent;
 using Tamx.Domain.EntitiesInven;
+using Tamx.DomainLogic.EnumTypes;
 using Tamx.HttpService;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -10,49 +13,69 @@ namespace Tamx.AppFront.Pages.EntitiesInven.PurchasePage;
 
 public partial class IndexPurchase
 {
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
     [Inject] private IRepository Repository { get; set; } = null!;
     [Inject] private HttpResponseHandler Responses { get; set; } = null!;
     [Inject] private SweetAlertService Alerts { get; set; } = null!;
     private Purchase PurchaseModel { get; set; } = new() { PurchaseDate = DateTime.Today };
     private PurchaseDetail DetailModel { get; set; } = new() { Quantity = 1 };
     private Purchase? CurrentPurchase { get; set; }
-    private List<ProductStorage> Storages { get; set; } = [];
-    private List<ProductCategory> Categories { get; set; } = [];
-    private List<Product> Products { get; set; } = [];
+    private List<ProductStorage>? Storages { get; set; }
+    private List<ProductCategory>? Categories { get; set; }
+    private List<Product>? Products { get; set; }
+    private List<Purchase>? Purchases { get; set; }
     private Guid SelectedCategoryId { get; set; }
+    private string Filter { get; set; } = string.Empty;
+    private int CurrentPage { get; set; } = 1;
+    private int TotalPages { get; set; }
     private bool IsSaving { get; set; }
     private bool IsAddingDetail { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
         var storageResponse = await Repository.GetAsync<List<ProductStorage>>("api/v1/productstorages/loadCombo");
-        if (storageResponse.Response != null) Storages = storageResponse.Response;
+        Storages = storageResponse.Response ?? [];
         var categoryResponse = await Repository.GetAsync<List<ProductCategory>>("api/v1/productcategories/loadCombo");
-        if (categoryResponse.Response != null) Categories = categoryResponse.Response;
+        Categories = categoryResponse.Response ?? [];
+        await LoadPurchasesAsync();
     }
 
     private async Task CreatePurchaseAsync()
     {
         if (IsSaving) return;
         IsSaving = true;
-        try { var response = await Repository.PostAsync<Purchase, Purchase>("api/v1/purchases", PurchaseModel); if (!await Responses.HandleErrorAsync(response)) { CurrentPurchase = response.Response; } }
+        try
+        {
+            var response = await Repository.PostAsync<Purchase, Purchase>("api/v1/purchases", PurchaseModel);
+            if (!await Responses.HandleErrorAsync(response))
+            {
+                CurrentPurchase = response.Response;
+                await ReloadPurchaseAsync();
+                await LoadPurchasesAsync(CurrentPage);
+            }
+        }
         finally { IsSaving = false; }
     }
 
     private async Task CategoryChangedAsync(ChangeEventArgs args)
     {
         SelectedCategoryId = Guid.TryParse(args.Value?.ToString(), out var id) ? id : Guid.Empty;
-        Products = [];
+        Products = null;
         DetailModel.ProductId = Guid.Empty;
-        if (SelectedCategoryId == Guid.Empty) return;
+        if (SelectedCategoryId == Guid.Empty)
+        {
+            Products = [];
+            return;
+        }
+
         var response = await Repository.GetAsync<List<Product>>($"api/v1/products/loadCombo/{SelectedCategoryId}");
-        if (response.Response != null) Products = response.Response;
+        Products = response.Response ?? [];
     }
 
     private void ProductChanged(ChangeEventArgs args)
     {
         DetailModel.ProductId = Guid.TryParse(args.Value?.ToString(), out var id) ? id : Guid.Empty;
-        var product = Products.FirstOrDefault(item => item.ProductId == DetailModel.ProductId);
+        var product = Products?.FirstOrDefault(item => item.ProductId == DetailModel.ProductId);
         if (product != null) DetailModel.UnitCost = product.Cost;
     }
 
@@ -66,18 +89,44 @@ public partial class IndexPurchase
 
     private async Task CompleteAsync()
     {
-        if (CurrentPurchase == null) return;
+        if (CurrentPurchase == null || CurrentPurchase.Status != PurchaseStatus.Draft || IsSaving) return;
         var confirmation = await Alerts.FireAsync(new SweetAlertOptions { Title = "Cerrar compra", Text = "Esta acción ingresará el inventario y no se puede revertir desde esta pantalla.", Icon = SweetAlertIcon.Question, ShowCancelButton = true });
         if (confirmation.IsDismissed || confirmation.Value != "true") return;
-        var response = await Repository.PostAsync($"api/v1/purchases/{CurrentPurchase.PurchaseId}/complete", new { });
-        if (!await Responses.HandleErrorAsync(response)) { CurrentPurchase = null; PurchaseModel = new Purchase { PurchaseDate = DateTime.Today }; }
+        IsSaving = true;
+        try
+        {
+            var response = await Repository.PostAsync($"api/v1/purchases/{CurrentPurchase.PurchaseId}/complete", new { });
+            if (!await Responses.HandleErrorAsync(response))
+            {
+                StartNewPurchase();
+                await LoadPurchasesAsync(CurrentPage);
+            }
+        }
+        finally
+        {
+            IsSaving = false;
+        }
     }
 
     private async Task CancelAsync()
     {
-        if (CurrentPurchase == null) return;
+        if (CurrentPurchase == null || CurrentPurchase.Status != PurchaseStatus.Draft || IsSaving) return;
+        var confirmation = await Alerts.FireAsync(new SweetAlertOptions { Title = "Cancelar compra", Text = "La compra quedará cancelada y no ingresará inventario.", Icon = SweetAlertIcon.Question, ShowCancelButton = true });
+        if (confirmation.IsDismissed || confirmation.Value != "true") return;
+        IsSaving = true;
+        try
+        {
         var response = await Repository.PostAsync($"api/v1/purchases/{CurrentPurchase.PurchaseId}/cancel", new { });
-        if (!await Responses.HandleErrorAsync(response)) { CurrentPurchase = null; PurchaseModel = new Purchase { PurchaseDate = DateTime.Today }; }
+            if (!await Responses.HandleErrorAsync(response))
+            {
+                StartNewPurchase();
+                await LoadPurchasesAsync(CurrentPage);
+            }
+        }
+        finally
+        {
+            IsSaving = false;
+        }
     }
 
     private async Task ReloadPurchaseAsync()
@@ -85,5 +134,58 @@ public partial class IndexPurchase
         if (CurrentPurchase == null) return;
         var response = await Repository.GetAsync<Purchase>($"api/v1/purchases/{CurrentPurchase.PurchaseId}");
         if (!await Responses.HandleErrorAsync(response)) CurrentPurchase = response.Response;
+    }
+
+    private async Task SetFilterValue(string value)
+    {
+        Filter = value;
+        await LoadPurchasesAsync();
+    }
+
+    private Task SelectedPageAsync(int page)
+    {
+        return LoadPurchasesAsync(page);
+    }
+
+    private async Task LoadPurchasesAsync(int page = 1)
+    {
+        CurrentPage = page;
+        string url = $"api/v1/purchases?page={page}&recordsnumber=15";
+        if (!string.IsNullOrWhiteSpace(Filter))
+        {
+            url += $"&filter={Uri.EscapeDataString(Filter)}";
+        }
+
+        var response = await Repository.GetAsync<List<Purchase>>(url);
+        if (await Responses.HandleErrorAsync(response))
+        {
+            Purchases = [];
+            return;
+        }
+
+        Purchases = response.Response ?? [];
+        string? totalPages = response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault();
+        TotalPages = int.TryParse(totalPages, out int parsedTotalPages) ? parsedTotalPages : 0;
+    }
+
+    private async Task OpenPurchaseAsync(Guid purchaseId)
+    {
+        var response = await Repository.GetAsync<Purchase>($"api/v1/purchases/{purchaseId}");
+        if (!await Responses.HandleErrorAsync(response))
+        {
+            CurrentPurchase = response.Response;
+            DetailModel = new PurchaseDetail { Quantity = 1 };
+            SelectedCategoryId = Guid.Empty;
+            Products = [];
+        }
+    }
+
+    private void StartNewPurchase()
+    {
+        CurrentPurchase = null;
+        PurchaseModel = new Purchase { PurchaseDate = DateTime.Today };
+        DetailModel = new PurchaseDetail { Quantity = 1 };
+        SelectedCategoryId = Guid.Empty;
+        Products = [];
     }
 }

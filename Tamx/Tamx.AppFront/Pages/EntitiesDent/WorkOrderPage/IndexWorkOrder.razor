@@ -1,10 +1,12 @@
-@page "/workorders"
+﻿@page "/workorders"
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
 <div class="container pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
-        <h3 class="mb-4">@Localizer["WorkOrder_Title"]</h3>
+    <div class="card p-4 mb-5 tamx-index-card">
+        <StandardIndexHeader Icon="fa fa-clipboard-list"
+                             Title="@Localizer["WorkOrder_Title"]"
+                             Description="@Localizer["Idx_WorkOrder_Subtitle"]" />
 
         <div class="row align-items-center mb-3">
             <div class="col-md-3 d-flex justify-content-start">
@@ -38,7 +40,7 @@
                         <tbody>
                             @foreach (var item in WorkOrders ?? [])
                             {
-                                <tr>
+                                <tr class="row-dbl" @ondblclick="() => CanModify(item) ? ShowModalAsync(item.WorkOrderId, true) : Task.CompletedTask">
                                     <td>@item.WorkOrderNumber</td>
                                     <td>@item.DateCreated?.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</td>
                                     <td>@GetClientName(item)</td>
@@ -49,18 +51,21 @@
                                         </span>
                                     </td>
                                     <td>@GetPriorityName(item.Priority)</td>
-                                    <td style="width:1px;">
+                                    <td @ondblclick:stopPropagation style="width:1px;">
                                         <ButtonGeneric Icon="fa fa-list"
                                                        TooTip="@Localizer[nameof(Resource.ButtonDetails)]"
                                                        OnClick="() => NavigateToDetails(item.WorkOrderId)" />
                                     </td>
-                                    <td style="width:1px;">
+                                    <td @ondblclick:stopPropagation style="width:1px;">
                                         @if (CanModify(item))
                                         {
                                             <ButtonEdit OnClick="() => ShowModalAsync(item.WorkOrderId, true)" />
+                                            <ButtonGeneric Icon="fa fa-money-bill-wave"
+                                                           TooTip="Abonos"
+                                                           OnClick="() => ShowPaymentsAsync(item.WorkOrderId, item.Total)" />
                                         }
                                     </td>
-                                    <td style="width:1px;">
+                                    <td @ondblclick:stopPropagation style="width:1px;">
                                         @if (item.Status == WorkOrderStatus.Done)
                                         {
                                             <ButtonGeneric Icon="fa fa-file-signature"
@@ -74,7 +79,7 @@
                                                            OnClick="() => StartSigningAsync(item.WorkOrderId)" />
                                         }
                                     </td>
-                                    <td style="width:1px;">
+                                    <td @ondblclick:stopPropagation style="width:1px;">
                                         @if (CanModify(item))
                                         {
                                             <ButtonDelete OnClick="() => DeleteAsync(item.WorkOrderId)" />
@@ -102,15 +107,18 @@
 @if (SigningWorkOrderId.HasValue)
 {
     <div class="modal fade show d-block" style="background-color:rgba(0,0,0,.5)">
-        <div class="modal-dialog modal-dialog-centered"><div class="modal-content p-4">
-            <h5>Firma de aceptación</h5>
+        <div class="modal-dialog modal-dialog-centered"><div class="modal-content tamx-modal-content position-relative">
+            <StandardModalHeader Title="Firma de aceptación"
+                                 OnClose="CancelSigning" />
+            <div>
             <p class="text-muted">El cliente debe firmar dentro del recuadro.</p>
             <canvas id="tamx-acceptance-signature" width="500" height="180" class="border w-100"></canvas>
             <div class="d-flex justify-content-end gap-2 mt-3">
-                <button class="btn btn-outline-secondary" @onclick="ClearSignatureAsync">Limpiar</button>
-                <button class="btn btn-outline-secondary" @onclick="CancelSigning">Cancelar</button>
-                <button class="btn btn-success" @onclick="SaveSignatureAsync">Guardar firma</button>
+                <ButtonFormDark Icon="fa fa-eraser" TooTip="Limpiar" OnClick="ClearSignatureAsync" />
+                <ButtonFormDark Icon="fa fa-xmark" TooTip="Cancelar" OnClick="CancelSigning" />
+                <ButtonFormGreen Icon="fa fa-floppy-disk" TooTip="Guardar firma" OnClick="SaveSignatureAsync" />
             </div>
+        </div>
         </div></div>
     </div>
 }

@@ -16,45 +16,58 @@
 
         <GenericList MyList="Bills">
             <Body>
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>@Localizer[nameof(Resource.Date)]</th>
-                                <th>@Localizer[nameof(Resource.CollectionNumber)]</th>
-                                <th>@Localizer[nameof(Resource.Description)]</th>
-                                <th class="text-end">@Localizer[nameof(Resource.Total)]</th>
-                                <th class="text-end">@Localizer[nameof(Resource.Paid)]</th>
-                                <th class="text-end">@Localizer[nameof(Resource.Balance)]</th>
-                                <th>@Localizer[nameof(Resource.Status)]</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Bills ?? [])
-                            {
-                                <tr>
-                                    <td>@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</td>
-                                    <td>@item.CollectionNumber</td>
-                                    <td>@item.Description</td>
-                                    <td class="text-end">@item.Total.ToString("N2")</td>
-                                    <td class="text-end">@GetPaidAmount(item).ToString("N2")</td>
-                                    <td class="text-end fw-bold">@item.Balance.ToString("N2")</td>
-                                    <td>
-                                        <span class="@GetStatusCss(item)">
-                                            @GetStatusText(item)
-                                        </span>
-                                    </td>
-                                    <td style="width:1px;">
-                                        <ButtonGeneric Icon="fa fa-clock-rotate-left"
-                                                       TooTip="@Localizer[nameof(Resource.PaymentHistory)]"
-                                                       OnClick="() => ShowHistoryAsync(item)" />
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                @foreach (var group in (Bills ?? []).GroupBy(b => string.IsNullOrWhiteSpace(b.VehicleName) ? "Sin vehiculo" : b.VehicleName))
+                {
+                    <div class="mb-4">
+                        <h5 class="mb-2"><i class="fa fa-car-side me-2"></i>@group.Key</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped align-middle">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>@Localizer[nameof(Resource.Date)]</th>
+                                        <th>@Localizer[nameof(Resource.CollectionNumber)]</th>
+                                        <th>@Localizer[nameof(Resource.Description)]</th>
+                                        <th class="text-end">@Localizer[nameof(Resource.Total)]</th>
+                                        <th class="text-end">@Localizer[nameof(Resource.Paid)]</th>
+                                        <th class="text-end">@Localizer[nameof(Resource.Balance)]</th>
+                                        <th>@Localizer[nameof(Resource.Status)]</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in group)
+                                    {
+                                        <tr>
+                                            <td>@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</td>
+                                            <td>@item.CollectionNumber</td>
+                                            <td>@item.Description</td>
+                                            <td class="text-end">@item.Total.ToString("N2")</td>
+                                            <td class="text-end">@GetPaidAmount(item).ToString("N2")</td>
+                                            <td class="text-end fw-bold">@item.Balance.ToString("N2")</td>
+                                            <td>
+                                                <span class="@GetStatusCss(item)">
+                                                    @GetStatusText(item)
+                                                </span>
+                                            </td>
+                                            <td style="width:1px;">
+                                                <ButtonGeneric Icon="fa fa-clock-rotate-left"
+                                                               TooTip="@Localizer[nameof(Resource.PaymentHistory)]"
+                                                               OnClick="() => ShowHistoryAsync(item)" />
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-bold">
+                                        <td colspan="5" class="text-end">Saldo del vehiculo</td>
+                                        <td class="text-end">@group.Sum(b => b.Balance).ToString("N2")</td>
+                                        <td colspan="2"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                }
             </Body>
         </GenericList>
 

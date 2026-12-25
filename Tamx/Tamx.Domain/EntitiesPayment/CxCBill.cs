@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesBilling;
 
@@ -48,4 +49,7 @@ public class CxCBill
     public Corporation? Corporation { get; set; }
     public Sell? Sell { get; set; }
     public ICollection<CxCBillDetail>? CxCBillDetails { get; set; }
+
+    // Vehiculo de la cuenta (se resuelve desde el Sell) para agrupar las cuentas del cliente por vehiculo.
+    [NotMapped] public string? VehicleName { get; set; }
 }

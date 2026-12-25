@@ -1,4 +1,4 @@
-using Tamx.AppInfra.EnumMultilLanguage;
+using Tamx.AppFront.Helper.EnumMultilLanguage;
 using Tamx.Domain.EntitiesTechnical;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ItemsGeneric;

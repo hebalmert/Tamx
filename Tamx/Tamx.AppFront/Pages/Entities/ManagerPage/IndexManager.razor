@@ -4,8 +4,10 @@
 
 
 <div class="container pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius: 12px;">
-        <h3 class="mb-4">@Localizer[nameof(Resource.Manager)]</h3>
+    <div class="card p-4 mb-5 tamx-index-card">
+        <StandardIndexHeader Icon="fa fa-user-shield"
+                             Title="@Localizer[nameof(Resource.Manager)]"
+                             Description="@Localizer["Idx_Manager_Subtitle"]" />
 
         <!-- Botón + Filtro -->
         <div class="row align-items-center mb-3">
@@ -39,21 +41,9 @@
                             <tbody>
                                 @foreach (var item in Managers!)
                                 {
-                                    <tr>
+                                    <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.ManagerId, true)">
                                         <td>
-                                            @if (!string.IsNullOrEmpty(item.ImageFullPath))
-                                            {
-                                                <img src="@item.ImageFullPath" alt="Picture" width="90" height="90"
-                                                     style="border-radius:50%" onerror="this.src='/Images/NoImage.png'" />
-                                            }
-                                            else
-                                            {
-                                                <img src="https://spiximage.blob.core.windows.net/imgwwwroot/NoImage.png"
-                                                     alt="NotPicture"
-                                                     width="90"
-                                                     height="90"
-                                                     style="border-radius:50%" />
-                                            }
+                                            <AvatarImage Url="@item.ImageFullPath" Icon="fa fa-user-tie" Size="90" />
                                         </td>
                                         <td>
                                             @item.FirstName @item.LastName
@@ -67,7 +57,7 @@
                                         <td>
                                             <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
                                         </td>
-                                        <td style="width:1px;">
+                                        <td @ondblclick:stopPropagation style="width:1px;">
                                             @if (item.Active)
                                             {
                                                 <ButtonGeneric OnClick="() => ResendActivationEmailAsync(item.ManagerId)"
@@ -75,10 +65,10 @@
                                                                Icon="fa fa-envelope" />
                                             }
                                         </td>
-                                        <td style="width:1px;">
+                                        <td @ondblclick:stopPropagation style="width:1px;">
                                             <ButtonEdit OnClick="() => ShowModalAsync(item.ManagerId, true)" />
                                         </td>
-                                        <td style="width:1px;">
+                                        <td @ondblclick:stopPropagation style="width:1px;">
                                             <ButtonDelete OnClick="() => DeleteAsync(item.ManagerId)" />
                                         </td>
                                     </tr>

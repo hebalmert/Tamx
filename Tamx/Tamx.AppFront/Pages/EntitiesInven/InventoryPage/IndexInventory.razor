@@ -1,4 +1,4 @@
-@page "/inventory"
+﻿@page "/inventory"
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
@@ -9,18 +9,21 @@
 else
 {
     <div class="container pt-4">
-        <div class="card shadow-lg p-4 mb-4" style="border-radius:12px">
-            <div class="d-flex justify-content-between align-items-center flex-wrap mb-2">
-                <h3 class="mb-0">Inventario por producto y bodega</h3>
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-primary" @onclick="ShowTransferAsync">
-                        <i class="bi bi-arrow-left-right"></i> Traslado
-                    </button>
-                    <button type="button" class="btn btn-outline-danger" @onclick="ShowWriteOffAsync">
-                        <i class="bi bi-box-arrow-down"></i> Dar de baja
-                    </button>
-                </div>
-            </div>
+        <div class="card p-4 mb-4 tamx-index-card">
+            <StandardIndexHeader Icon="fa fa-boxes-stacked"
+                                 Title="Inventario por producto y bodega"
+                                 Description="@Localizer["Idx_Inventory_Subtitle"]">
+                <Tools>
+                    <ButtonFormNew Icon="fa fa-right-left"
+                                   TooTip="Traslado"
+                                   Style="width:auto"
+                                   OnClick="ShowTransferAsync" />
+                    <ButtonFormNew Icon="fa fa-box-arrow-down"
+                                   TooTip="Dar de baja"
+                                   Style="width:auto"
+                                   OnClick="ShowWriteOffAsync" />
+                </Tools>
+            </StandardIndexHeader>
             <div class="row align-items-center mb-3">
                 <div class="col-md-6"><FilterComponent ApplyFilter="SetFilterAsync" /></div>
             </div>
@@ -38,7 +41,7 @@ else
             <Pagination CurrentPage="StockPage" SelectedPage="LoadStocksAsync" TotalPages="StockPages" />
         </div>
 
-        <div class="card shadow-lg p-4 mb-5" style="border-radius:12px">
+        <div class="card p-4 mb-5 tamx-index-card">
             <h3>Auditoría de movimientos</h3>
             <div class="table-responsive">
                 <table class="table table-hover table-striped align-middle">

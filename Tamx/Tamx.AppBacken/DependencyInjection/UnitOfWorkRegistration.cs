@@ -101,6 +101,8 @@ namespace Tamx.AppBack.DependencyInjection
             services.AddScoped<IWorkOrderDetailService, WorkOrderDetailService>();
             services.AddScoped<IWorkOrderDetailPartServiceX, WorkOrderDetailPartServiceX>();
             services.AddScoped<IWorkOrderDetailPartService, WorkOrderDetailPartService>();
+            services.AddScoped<IWorkOrderPaymentServiceX, WorkOrderPaymentServiceX>();
+            services.AddScoped<IWorkOrderPaymentService, WorkOrderPaymentService>();
             services.AddScoped<IWorkOrderDetailImageServiceX, WorkOrderDetailImageServiceX>();
             services.AddScoped<IWorkOrderDetailImageService, WorkOrderDetailImageService>();
             services.AddScoped<IWorkOrderAcceptanceServiceX, WorkOrderAcceptanceServiceX>();

@@ -1,4 +1,4 @@
-.main-content {
+﻿.main-content {
     position: relative;
     flex: 1;
     min-height: 100vh;
@@ -6,7 +6,7 @@
         radial-gradient(1000px 600px at 80% -10%, rgba(43, 139, 255, .5), transparent 60%),
         radial-gradient(750px 520px at 0% 25%, rgba(34, 193, 232, .24), transparent 55%),
         linear-gradient(160deg, rgba(8, 26, 63, .92), rgba(16, 54, 120, .88) 55%, rgba(11, 35, 80, .9)),
-        url('https://spiximage.blob.core.windows.net/imgwwwroot/bgCenterImg.jpg?v=20260708-3');
+        url('https://storagespix.blob.core.windows.net/imgwwwroot/bgCenterImg.jpg?v=20260708-3');
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center;
@@ -137,6 +137,39 @@ main {
     top: 100%;
     min-width: 18rem;
     z-index: 5000;
+}
+
+.my-account-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.4rem;
+    padding: .45rem .8rem;
+    border: 1px solid #1e5cae;
+    border-radius: .55rem;
+    background: linear-gradient(135deg, #16498f, #2469bd);
+    box-shadow: 2px 4px 7px rgba(8, 28, 70, .32);
+    color: #ffffff;
+    font-size: .88rem;
+    font-weight: 700;
+    transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+}
+
+.my-account-trigger:hover,
+.my-account-trigger:focus-visible {
+    color: #ffffff;
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 3px 6px 10px rgba(8, 28, 70, .38);
+}
+
+.my-account-trigger:focus-visible {
+    outline: 3px solid rgba(61, 155, 255, .42);
+    outline-offset: 2px;
+}
+
+.my-account-trigger__chevron {
+    font-size: .7rem;
 }
 
     .top-row ::deep a, .top-row ::deep .btn-link {

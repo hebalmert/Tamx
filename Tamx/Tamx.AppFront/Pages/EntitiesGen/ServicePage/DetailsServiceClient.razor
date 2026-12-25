@@ -35,17 +35,17 @@
                         <tbody>
                             @foreach (var item in ServiceClients!)
                             {
-                                <tr>
+                                <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.ServiceClientId, true)">
                                     <td>@item.ServiceName</td>
                                     <td>@item.Price.ToString("C2")</td>
                                     <td>@item.Tax?.TaxName</td>
                                     <td>
                                         <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
                                     </td>
-                                    <td style="width:1px">
+                                    <td @ondblclick:stopPropagation style="width:1px">
                                         <ButtonEdit OnClick="() => ShowModalAsync(item.ServiceClientId, true)" />
                                     </td>
-                                    <td style="width:1px">
+                                    <td @ondblclick:stopPropagation style="width:1px">
                                         <ButtonDelete OnClick="() => DeleteAsync(item.ServiceClientId)" />
                                     </td>
                                 </tr>

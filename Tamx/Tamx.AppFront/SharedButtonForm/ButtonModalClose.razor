@@ -1,4 +1,4 @@
-<button type="button" class="@CssClass" @onclick="OnClick" title="@TooTip" aria-label="@TooTip">
+﻿<button type="button" class="@CssClass" @onclick="OnClick" title="@TooTip" aria-label="@TooTip" autofocus="@AutoFocus">
     <i class="@Icon"></i>
 </button>
 
@@ -7,4 +7,5 @@
     [Parameter] public string CssClass { get; set; } = "btn-close-modal";
     [Parameter] public string Icon { get; set; } = "fa fa-times";
     [Parameter] public string TooTip { get; set; } = "Close";
+    [Parameter] public bool AutoFocus { get; set; }
 }
