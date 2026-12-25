@@ -1,3 +1,4 @@
+﻿using Tamx.AppFront.Pages.Entities.SoftSecPage;
 using CurrieTechnologies.Razor.SweetAlert2;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
@@ -143,5 +144,21 @@ public partial class IndexManager
             Localizer[nameof(Resource.Manager_ResendActivation)],
             Localizer[nameof(Resource.Manager_ResendSuccess)],
             SweetAlertIcon.Success);
+    }
+
+    //El administrador le apaga la verificacion a quien perdio el telefono
+    private async Task ShowModalDosPasosAsync(string userName, string firstName, string lastName)
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            { "UserName", userName },
+            { "FullName", $"{firstName} {lastName}" }
+        };
+
+        await _modalService.ShowAsync(typeof(TwoFactorReset), parameters, async result =>
+        {
+            if (result.Succeeded)
+                await Cargar(CurrentPage);
+        });
     }
 }

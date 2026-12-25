@@ -35,6 +35,7 @@
                                 <th></th>
                                 <th></th>
                                 <th></th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -62,6 +63,14 @@
                                             <ButtonGeneric OnClick="() => ResendActivationEmailAsync(item.UsuarioId)"
                                                            TooTip="Re-Email"
                                                            Icon="fa fa-envelope" />
+                                        }
+                                    </td>
+                                    <td @ondblclick:stopPropagation style="width:1px;">
+                                        @if (item.TwoFactorEnabled)
+                                        {
+                                            <ButtonGeneric OnClick="() => ShowModalDosPasosAsync(item.UserName, item.FirstName, item.LastName)"
+                                                           TooTip="@Localizer[nameof(Resource.TwoFa_ResetTitle)]"
+                                                           Icon="fa fa-shield-halved" />
                                         }
                                     </td>
                                     <td @ondblclick:stopPropagation style="width:1px;">

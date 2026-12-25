@@ -1,4 +1,4 @@
-using Tamx.xLanguage.Resources;
+﻿using Tamx.xLanguage.Resources;
 using System.ComponentModel.DataAnnotations;
 
 namespace Tamx.DomainLogic.AppResponses;
@@ -30,4 +30,9 @@ public class LoginDTO
         ErrorMessageResourceType = typeof(Resource))]
     [Display(Name = nameof(Resource.Password), ResourceType = typeof(Resource))]
     public string Password { get; set; } = null!;
+
+    //Verificacion en dos pasos. Va vacio en el primer intento: solo si el usuario la
+    //tiene activa el servidor pide el codigo y la pantalla vuelve a enviar, ahora con el.
+    [Display(Name = nameof(Resource.TwoFa_Code), ResourceType = typeof(Resource))]
+    public string? Code { get; set; }
 }

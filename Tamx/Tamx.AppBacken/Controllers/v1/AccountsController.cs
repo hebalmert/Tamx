@@ -1,4 +1,4 @@
-using Asp.Versioning;
+﻿using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -35,7 +35,9 @@ namespace Tamx.AppBack.Controllers
             try
             {
                 var response = await _unitOfWork.LoginAsync(modelo);
-                if (response.WasSuccess)
+                // Si falta el codigo del segundo paso todavia no entro: sin cookie de refresco,
+                // porque con ella pediria un token sin haber pasado la verificacion.
+                if (response.WasSuccess && response.Result?.RequiresTwoFactor != true)
                 {
                     var refresh = await _unitOfWork.CreateRefreshTokenAsync(modelo.UserName);
                     if (!refresh.WasSuccess)

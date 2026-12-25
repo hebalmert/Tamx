@@ -1,0 +1,97 @@
+﻿/* Aqui y no en Dashboard.razor.css: el estilo aislado no pasa a los componentes hijos */
+
+.general-card {
+    position: relative;
+    min-height: 190px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .72);
+    border-radius: 12px;
+    background: #0e7490;
+    color: #fff;
+    box-shadow: 0 14px 24px rgba(5, 18, 47, .24), 4px 6px 10px rgba(14, 42, 94, .14), 6px 8px 11px rgba(173, 220, 255, .72);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.general-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 32px rgba(5, 18, 47, .3), 6px 8px 12px rgba(14, 42, 94, .18), 8px 10px 14px rgba(196, 231, 255, .84);
+}
+
+.general-card__link {
+    display: block;
+    min-height: 190px;
+    padding: 1.5rem;
+    color: #fff;
+    text-decoration: none;
+}
+
+.general-card__link:hover {
+    color: inherit;
+}
+
+.general-card__link:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, .75);
+    outline-offset: -6px;
+}
+
+.general-card--clients { background: linear-gradient(135deg, #0f766e, #0e9f96); }
+
+.general-card--contract-client { background: linear-gradient(135deg, #1e40af, #2563eb); }
+
+.general-card--network { background: linear-gradient(135deg, #115e59, #0f8a7a); }
+
+.general-card--nodes { background: linear-gradient(135deg, #334155, #526477); }
+
+.general-card--inventory { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+
+.general-card--schedule { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
+
+.general-card--contracts { background: linear-gradient(135deg, #0e7490, #1291b0); }
+
+.general-card--requests { background: linear-gradient(135deg, #b91c3b, #e23b5c); }
+
+.general-card--technicians { background: linear-gradient(135deg, #475569, #64748b); }
+
+.general-card--billing { background: linear-gradient(135deg, #5b21b6, #7c3aed); }
+
+.general-card--finance { background: linear-gradient(135deg, #a16207, #d68a14); }
+
+.general-card--prepay { background: linear-gradient(135deg, #15803d, #22a35a); }
+
+.general-card__content {
+    position: relative;
+    z-index: 1;
+    max-width: 78%;
+}
+
+.general-card__label {
+    display: block;
+    margin-bottom: .75rem;
+    font-weight: 700;
+    opacity: .9;
+}
+
+.general-card h2 {
+    margin: 0 0 .5rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.general-card p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.general-card__icon {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1rem;
+    font-size: 4.5rem;
+    opacity: .28;
+}
+
+@media (max-width: 576px) {
+    .general-card__content {
+        max-width: 100%;
+    }
+}

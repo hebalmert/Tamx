@@ -1,4 +1,4 @@
-using Tamx.Domain.Entities;
+﻿using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesGen;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.xLanguage.Resources;
@@ -58,4 +58,7 @@ public class Client
 
     [NotMapped] public string? ImageFullPath { get; set; }
     [NotMapped] public string? ImgBase64 { get; set; }
+
+    //Vive en Identity y se consulta al armar la lista, para mostrar el boton de apagarla
+    [NotMapped] public bool TwoFactorEnabled { get; set; }
 }

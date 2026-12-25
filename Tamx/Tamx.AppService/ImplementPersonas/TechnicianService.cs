@@ -1,4 +1,4 @@
-using Tamx.AppInfra;
+﻿using Tamx.AppInfra;
 using Tamx.AppInfra.ErrorHandling;
 using Tamx.AppInfra.Extensions;
 using Tamx.AppInfra.Mappings;
@@ -104,6 +104,13 @@ public class TechnicianService : ITechnicianService
 
             await _httpContextAccessor.HttpContext!.InsertParameterPagination(query, pagination.RecordsNumber);
             var result = await query.OrderBy(x => x.FirstName).ThenBy(x => x.LastName).Paginate(pagination).ToListAsync();
+            var names = result.Select(x => x.UserName).ToList();
+            var protegidos = await _context.Users
+                .AsNoTracking()
+                .Where(x => x.CorporationId == user.CorporationId && x.UserName != null && names.Contains(x.UserName) && x.TwoFactorEnabled)
+                .Select(x => x.UserName!)
+                .ToListAsync();
+            foreach (var item in result) item.TwoFactorEnabled = protegidos.Contains(item.UserName);
             await SetImageUrlsAsync(result);
             return Success<IEnumerable<Technician>>(result);
         }

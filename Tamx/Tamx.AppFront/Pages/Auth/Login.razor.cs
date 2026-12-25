@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Tamx.AppFront.AuthenticationProviders;
 using Tamx.AppFront.GenericModel;
@@ -27,6 +27,10 @@ public partial class Login
     private bool rememberMe;
     private bool isProcessing = false;
     private bool showPassword = false;
+
+    //La clave ya fue correcta y el servidor pidio el segundo paso
+    private bool requiereCodigo = false;
+
     private async Task LoginAsync()
     {
         isProcessing = true;
@@ -38,7 +42,16 @@ public partial class Login
             return;
         }
 
-        var token = responseHttp.Response!.Token;
+        //Verificacion en dos pasos: no viene token todavia, viene la peticion del codigo
+        if (responseHttp.Response!.RequiresTwoFactor)
+        {
+            requiereCodigo = true;
+            loginDTO.Code = string.Empty;
+            isProcessing = false;
+            return;
+        }
+
+        var token = responseHttp.Response.Token;
         await _loginService.LoginAsync(token);
 
         // Extraer claims directamente del token
@@ -84,6 +97,14 @@ public partial class Login
     private async Task OpenRecoverPasswordModal()
     {
         await _modalService.ShowAsync<RecoverPassword>();
+    }
+
+    //Se equivoco de cuenta: vuelve a usuario y clave
+    private void VolverAlUsuario()
+    {
+        requiereCodigo = false;
+        loginDTO.Code = string.Empty;
+        loginDTO.Password = string.Empty;
     }
 
     private void TogglePasswordVisibility()

@@ -1,4 +1,4 @@
-using Tamx.Domain.Entities;
+﻿using Tamx.Domain.Entities;
 using Tamx.xLanguage.Resources;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -67,6 +67,10 @@ public class Usuario
 
     [NotMapped]
     public string? ImgBase64 { get; set; }
+
+    //Vive en Identity y se consulta al armar la lista, para mostrar el boton de apagarla
+    [NotMapped]
+    public bool TwoFactorEnabled { get; set; }
 
     public int CorporationId { get; set; }
     public Corporation? Corporation { get; set; }

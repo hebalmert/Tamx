@@ -14,41 +14,72 @@
     <EditForm Model="loginDTO" OnValidSubmit="LoginAsync">
         <DataAnnotationsValidator />
 
-        <div class="mb-4">
-            <div class="input-group">
-                <span class="input-group-text" style="width: 120px">
-                    <i class="fa fa-lock me-2"></i> @Localizer[nameof(Resource.UserName)]
-                </span>
-                <InputText class="form-control" @bind-Value="loginDTO.UserName" />
+        @if (!requiereCodigo)
+        {
+            <div class="mb-4">
+                <div class="input-group">
+                    <span class="input-group-text" style="width: 120px">
+                        <i class="fa fa-lock me-2"></i> @Localizer[nameof(Resource.UserName)]
+                    </span>
+                    <InputText class="form-control" @bind-Value="loginDTO.UserName" />
+                </div>
+                <ValidationMessage For="@(() => loginDTO.UserName)" />
             </div>
-            <ValidationMessage For="@(() => loginDTO.UserName)" />
-        </div>
 
-        <div class="mb-4">
-            <div class="input-group">
-                <span class="input-group-text" style="width: 120px">
-                    <i class="fa fa-envelope me-2"></i> @Localizer[nameof(Resource.Password)]
-                </span>
-                <InputText class="form-control"
-                           type="@(showPassword ? "text" : "password")"
-                           @bind-Value="loginDTO.Password" />
-                <ButtonShowHidePassword IsVisible="showPassword" OnClick="TogglePasswordVisibility" />
+            <div class="mb-4">
+                <div class="input-group">
+                    <span class="input-group-text" style="width: 120px">
+                        <i class="fa fa-envelope me-2"></i> @Localizer[nameof(Resource.Password)]
+                    </span>
+                    <InputText class="form-control"
+                               type="@(showPassword ? "text" : "password")"
+                               @bind-Value="loginDTO.Password" />
+                    <ButtonShowHidePassword IsVisible="showPassword" OnClick="TogglePasswordVisibility" />
+                </div>
+                <ValidationMessage For="@(() => loginDTO.Password)" />
             </div>
-            <ValidationMessage For="@(() => loginDTO.Password)" />
-        </div>
 
-        <div class="mb-4 d-flex justify-content-between align-items-center">
-            <div class="form-check">
-                @*             <InputCheckbox id="remember" class="form-check-input" @bind-Value="rememberMe" /> *@
-                @*             <label class="form-check-label" for="remember">Keep me signed in</label> *@
+            <div class="mb-4 d-flex justify-content-between align-items-center">
+                <div class="form-check">
+                    @*             <InputCheckbox id="remember" class="form-check-input" @bind-Value="rememberMe" /> *@
+                    @*             <label class="form-check-label" for="remember">Keep me signed in</label> *@
+                </div>
+                <a @onclick="OpenRecoverPasswordModal" class="small link-primary text-decoration-none"
+                   style="cursor:pointer">@Localizer[nameof(Resource.PasswordRecovery)]</a>
             </div>
-            <a @onclick="OpenRecoverPasswordModal" class="small link-primary text-decoration-none"
-               style="cursor:pointer">@Localizer[nameof(Resource.PasswordRecovery)]</a>
-        </div>
+        }
+        else
+        {
+            @* La clave ya fue correcta: ahora el codigo del Authenticator *@
+            <div class="login-2fa mb-4">
+                <div class="login-2fa__title">
+                    <i class="fa fa-shield-halved me-2"></i>@Localizer[nameof(Resource.TwoFa_LoginTitle)]
+                </div>
+                <div class="small text-muted">@Localizer[nameof(Resource.TwoFa_LoginHelp)]</div>
+            </div>
+
+            <div class="mb-3 d-flex justify-content-center">
+                <InputText class="form-control login-2fa__input"
+                           inputmode="numeric" autocomplete="one-time-code" maxlength="11"
+                           placeholder="000000"
+                           @bind-Value="loginDTO.Code" />
+            </div>
+
+            <div class="mb-4 text-center">
+                <span class="small text-muted">@Localizer[nameof(Resource.TwoFa_UseRecovery)]</span>
+            </div>
+        }
 
         <button type="submit" class="btn btn-gradient-primary w-100">
             <i class="fa fa-lock me-2"></i> @Localizer[nameof(Resource.ButtonLogin)]
         </button>
+
+        @if (requiereCodigo)
+        {
+            <ButtonFormBack OnClick="VolverAlUsuario"
+                            CssClass="btn-gradient-dark mt-2"
+                            Style="width:100%" />
+        }
     </EditForm>
 
 </div>

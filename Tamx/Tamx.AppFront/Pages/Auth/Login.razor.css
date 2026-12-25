@@ -20,3 +20,23 @@
         border-top-left-radius: 12px;
         border-bottom-left-radius: 12px;
     }
+
+/* Segundo paso: el codigo del Authenticator */
+.login-2fa {
+    text-align: center;
+}
+
+.login-2fa__title {
+    color: #0e2a5e;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+/* InputText es un componente hijo: el estilo necesita ::deep */
+::deep .login-2fa__input {
+    max-width: 240px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 1.5rem;
+    letter-spacing: 8px;
+    text-align: center;
+}

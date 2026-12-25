@@ -1,4 +1,4 @@
-<div class="general-card @CssClass">
+﻿<div class="general-card @CssClass">
     <a href="@Href" class="general-card__link">
         <div class="general-card__content">
             <span class="general-card__label">@Label</span>
@@ -8,12 +8,3 @@
         <i class="@Icon general-card__icon"></i>
     </a>
 </div>
-
-@code {
-    [Parameter, EditorRequired] public string Href { get; set; } = null!;
-    [Parameter, EditorRequired] public string Label { get; set; } = null!;
-    [Parameter, EditorRequired] public string Title { get; set; } = null!;
-    [Parameter, EditorRequired] public string Description { get; set; } = null!;
-    [Parameter, EditorRequired] public string Icon { get; set; } = null!;
-    [Parameter] public string? CssClass { get; set; }
-}

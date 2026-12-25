@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -53,7 +53,10 @@ public class AccountService : IAccountService
         string BaseUrl = _imgOption.ImgBaseUrl;
 
         var result = await _userHelper.LoginAsync(modelo);
-        if (result.Succeeded)
+
+        //RequiresTwoFactor: la CLAVE fue correcta y falta el segundo paso. Pasa por las
+        //mismas validaciones de siempre y mas abajo se le pide el codigo.
+        if (result.Succeeded || result.RequiresTwoFactor)
         {
             //Consulto User de IdentityUser
             var user = await _userHelper.GetUserByUserNameAsync(modelo.UserName);
@@ -124,6 +127,33 @@ public class AccountService : IAccountService
                         break;
                 }
             }
+            //Ya paso todo lo demas: ahora se le pide demostrar que es esta persona
+            if (user.TwoFactorEnabled)
+            {
+                if (string.IsNullOrWhiteSpace(modelo.Code))
+                {
+                    return new ActionResponse<TokenDTO>
+                    {
+                        WasSuccess = true,
+                        Result = new TokenDTO { RequiresTwoFactor = true }
+                    };
+                }
+
+                if (!await _userHelper.VerifyTwoFactorCodeAsync(user, modelo.Code))
+                {
+                    //Cuenta como intento fallido: sin esto se podrian probar codigos sin limite
+                    await _userHelper.AccessFailedAsync(user);
+
+                    return new ActionResponse<TokenDTO>
+                    {
+                        WasSuccess = false,
+                        Message = _localizer[nameof(Resource.TwoFa_CodeInvalid)]
+                    };
+                }
+
+                await _userHelper.ResetAccessFailedAsync(user);
+            }
+
             return new ActionResponse<TokenDTO>
             {
                 WasSuccess = true,

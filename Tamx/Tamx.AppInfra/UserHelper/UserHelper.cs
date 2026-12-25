@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Tamx.AppInfra.UtilityTools;
 using Tamx.Domain.Entities;
@@ -170,6 +170,74 @@ public class UserHelper : IUserHelper
 
     public async Task<SignInResult> ValidatePasswordAsync(User user, string password)
         => await _signInManager.CheckPasswordSignInAsync(user, password, false);
+
+    // ============================================================
+    // VERIFICACION EN DOS PASOS (Authenticator)
+    // ============================================================
+
+    //La clave secreta que comparten el servidor y la app del telefono. Identity la guarda
+    //en AspNetUserTokens; la primera vez no existe y hay que pedirle que la cree.
+    public async Task<string> GetAuthenticatorKeyAsync(User user)
+    {
+        string? clave = await _userManager.GetAuthenticatorKeyAsync(user);
+
+        if (string.IsNullOrWhiteSpace(clave))
+        {
+            await _userManager.ResetAuthenticatorKeyAsync(user);
+            clave = await _userManager.GetAuthenticatorKeyAsync(user);
+        }
+
+        return clave ?? string.Empty;
+    }
+
+    //Los 6 digitos. La gente los copia con espacios o guiones.
+    public async Task<bool> VerifyAuthenticatorCodeAsync(User user, string code)
+    {
+        string digitos = (code ?? string.Empty).Replace(" ", string.Empty).Replace("-", string.Empty);
+
+        return await _userManager.VerifyTwoFactorTokenAsync(
+            user, _userManager.Options.Tokens.AuthenticatorTokenProvider, digitos);
+    }
+
+    //Acepta el Authenticator o un codigo de respaldo (que se gasta al usarlo).
+    //El codigo de respaldo de Identity es XXXXX-XXXXX: el guion hace parte del codigo.
+    public async Task<bool> VerifyTwoFactorCodeAsync(User user, string code)
+    {
+        if (await VerifyAuthenticatorCodeAsync(user, code))
+            return true;
+
+        string respaldo = (code ?? string.Empty).Replace(" ", string.Empty).Replace("-", string.Empty).ToUpperInvariant();
+
+        if (respaldo.Length != 10)
+            return false;
+
+        IdentityResult resultado = await _userManager.RedeemTwoFactorRecoveryCodeAsync(user, respaldo.Insert(5, "-"));
+        return resultado.Succeeded;
+    }
+
+    //Al apagarla se descarta la clave: la proxima activacion genera un QR nuevo y la
+    //entrada vieja de la app del telefono deja de servir.
+    public async Task SetTwoFactorEnabledAsync(User user, bool enabled)
+    {
+        await _userManager.SetTwoFactorEnabledAsync(user, enabled);
+
+        if (!enabled)
+            await _userManager.ResetAuthenticatorKeyAsync(user);
+    }
+
+    //Diez codigos de un solo uso. Generarlos BORRA los anteriores.
+    public async Task<IEnumerable<string>> GenerateRecoveryCodesAsync(User user)
+        => await _userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, 10) ?? Enumerable.Empty<string>();
+
+    public async Task<int> CountRecoveryCodesAsync(User user)
+        => await _userManager.CountRecoveryCodesAsync(user);
+
+    //Un codigo equivocado cuenta como intento fallido, igual que una clave equivocada
+    public async Task AccessFailedAsync(User user)
+        => await _userManager.AccessFailedAsync(user);
+
+    public async Task ResetAccessFailedAsync(User user)
+        => await _userManager.ResetAccessFailedCountAsync(user);
 
     // ============================================================
     // PASSWORDS

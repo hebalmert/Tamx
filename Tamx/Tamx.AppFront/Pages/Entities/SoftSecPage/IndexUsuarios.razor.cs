@@ -1,4 +1,4 @@
-using CurrieTechnologies.Razor.SweetAlert2;
+﻿using CurrieTechnologies.Razor.SweetAlert2;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Tamx.AppFront.GenericModel;
@@ -152,5 +152,21 @@ public partial class IndexUsuarios
             return;
 
         await _sweetAlert.FireAsync("Re-Email", "Correo de activacion enviado correctamente.", SweetAlertIcon.Success);
+    }
+
+    //El administrador le apaga la verificacion a quien perdio el telefono
+    private async Task ShowModalDosPasosAsync(string userName, string firstName, string lastName)
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            { "UserName", userName },
+            { "FullName", $"{firstName} {lastName}" }
+        };
+
+        await _modalService.ShowAsync(typeof(TwoFactorReset), parameters, async result =>
+        {
+            if (result.Succeeded)
+                await Cargar(CurrentPage);
+        });
     }
 }

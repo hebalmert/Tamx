@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Tamx.Domain.Entities;
 using Tamx.DomainLogic.AppResponses;
 using Tamx.DomainLogic.EnumTypes;
@@ -37,6 +37,18 @@ public interface IUserHelper
     Task<SignInResult> LoginAsync(LoginDTO model);
     Task LogoutAsync();
     Task<SignInResult> ValidatePasswordAsync(User user, string password);
+
+    // ============================================================
+    // VERIFICACION EN DOS PASOS (Authenticator)
+    // ============================================================
+    Task<string> GetAuthenticatorKeyAsync(User user);
+    Task<bool> VerifyAuthenticatorCodeAsync(User user, string code);
+    Task<bool> VerifyTwoFactorCodeAsync(User user, string code);
+    Task SetTwoFactorEnabledAsync(User user, bool enabled);
+    Task<IEnumerable<string>> GenerateRecoveryCodesAsync(User user);
+    Task<int> CountRecoveryCodesAsync(User user);
+    Task AccessFailedAsync(User user);
+    Task ResetAccessFailedAsync(User user);
 
     // ============================================================
     // PASSWORDS

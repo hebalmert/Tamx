@@ -1,5 +1,7 @@
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.Extensions.Localization;
+using Tamx.xLanguage.Resources;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
 using Tamx.AppFront.Pages.Auth;
@@ -11,6 +13,7 @@ public partial class AuthLinks
 {
     [Inject] private ISessionServiceModel<SessionModelDTO> _sessionModel { get; set; } = null!;
     [Inject] private ModalService _modalService { get; set; } = null!;
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
     [CascadingParameter] private Task<AuthenticationState> AuthenticationStateTask { get; set; } = null!;
 
     private bool mostrarModalLogout = false;
@@ -32,6 +35,11 @@ public partial class AuthLinks
     private async Task ShowModalLogIn()
     {
         await _modalService.ShowAsync<Login>();
+    }
+
+    private async Task ShowModalDosPasos()
+    {
+        await _modalService.ShowAsync<TwoFactorSetup>();
     }
 
     private async Task ShowModalLogOut()

@@ -1,4 +1,4 @@
-using Tamx.AppInfra;
+﻿using Tamx.AppInfra;
 using Tamx.AppInfra.ErrorHandling;
 using Tamx.AppInfra.Extensions;
 using Tamx.AppInfra.Mappings;
@@ -92,6 +92,13 @@ public class ClientService : IClientService
             }
             await _httpContextAccessor.HttpContext!.InsertParameterPagination(query, pagination.RecordsNumber);
             var result = await query.OrderBy(x => x.BusinessName).ThenBy(x => x.FirstName).Paginate(pagination).ToListAsync();
+            var names = result.Select(x => x.UserName).ToList();
+            var protegidos = await _context.Users
+                .AsNoTracking()
+                .Where(x => x.CorporationId == owner.CorporationId && x.UserName != null && names.Contains(x.UserName) && x.TwoFactorEnabled)
+                .Select(x => x.UserName!)
+                .ToListAsync();
+            foreach (var item in result) item.TwoFactorEnabled = protegidos.Contains(item.UserName);
             await Task.WhenAll(result.Select(async x => x.ImageFullPath = await GetImageUrlAsync(x.Imagen)));
             return Success<IEnumerable<Client>>(result);
         }

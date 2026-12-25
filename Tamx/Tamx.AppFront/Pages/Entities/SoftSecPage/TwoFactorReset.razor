@@ -1,0 +1,32 @@
+﻿@* El mismo cascaron de los demas modales. Es la salida para quien perdio el telefono y
+   no tiene codigos de respaldo: el administrador le apaga la verificacion. *@
+<div class="modal show d-block fade" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content tamx-modal-content position-relative">
+
+            <StandardModalHeader Title="@Localizer[nameof(Resource.TwoFa_ResetTitle)]"
+                                 OnClose="ReturnAction" />
+            <div class="modal-body">
+
+            <div class="tfr-user mb-3">
+                <i class="fa fa-user me-2"></i>
+                <b>@FullName</b>
+                <span class="small text-muted ms-2">@UserName</span>
+            </div>
+
+            <div class="tfr-warn mb-4">
+                <i class="fa fa-triangle-exclamation me-2"></i>@Localizer[nameof(Resource.TwoFa_ResetHelp)]
+            </div>
+
+            <div class="d-flex justify-content-center gap-3">
+                <ButtonFormRed TooTip="@Localizer[nameof(Resource.TwoFa_Disable)]"
+                               Icon="fa fa-lock-open"
+                               OnClick="ApagarAsync" />
+                <ButtonFormBack TooTip="@Localizer[nameof(Resource.ButtonCancel)]"
+                                OnClick="ReturnAction" />
+            </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-backdrop fade show"></div>

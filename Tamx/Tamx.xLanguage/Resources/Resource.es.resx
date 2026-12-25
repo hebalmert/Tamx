@@ -1689,4 +1689,82 @@
   <data name="Idx_Technician_Subtitle" xml:space="preserve"><value>Personal tecnico y su forma de pago</value></data>
   <data name="Idx_Vehicle_Subtitle" xml:space="preserve"><value>Placa, VIN, marca y modelo</value></data>
   <data name="Idx_VehicleHistory_Subtitle" xml:space="preserve"><value>Trabajos realizados a cada vehiculo</value></data>
+  <data name="TwoFa_Code" xml:space="preserve">
+    <value>Codigo de verificacion</value>
+  </data>
+  <data name="TwoFa_CodeInvalid" xml:space="preserve">
+    <value>El codigo no es valido. Revise su app de Authenticator e intente de nuevo.</value>
+  </data>
+  <data name="TwoFa_AlreadyEnabled" xml:space="preserve">
+    <value>La verificacion en dos pasos ya esta activa en esta cuenta.</value>
+  </data>
+  <data name="TwoFa_NotEnabled" xml:space="preserve">
+    <value>La verificacion en dos pasos no esta activa en esta cuenta.</value>
+  </data>
+  <data name="TwoFa_Title" xml:space="preserve">
+    <value>Verificacion en dos pasos</value>
+  </data>
+  <data name="TwoFa_Subtitle" xml:space="preserve">
+    <value>Un codigo extra desde su telefono, para que su clave sola no alcance.</value>
+  </data>
+  <data name="TwoFa_Enabled" xml:space="preserve">
+    <value>Activa</value>
+  </data>
+  <data name="TwoFa_Disabled" xml:space="preserve">
+    <value>Inactiva</value>
+  </data>
+  <data name="TwoFa_Enable" xml:space="preserve">
+    <value>Activar</value>
+  </data>
+  <data name="TwoFa_Disable" xml:space="preserve">
+    <value>Desactivar</value>
+  </data>
+  <data name="TwoFa_StepScan" xml:space="preserve">
+    <value>Escanee este codigo con Google Authenticator, Microsoft Authenticator o la app que use.</value>
+  </data>
+  <data name="TwoFa_StepManual" xml:space="preserve">
+    <value>No puede escanearlo? Escriba esta clave en la app:</value>
+  </data>
+  <data name="TwoFa_StepConfirm" xml:space="preserve">
+    <value>Escriba los 6 digitos que le muestra la app:</value>
+  </data>
+  <data name="TwoFa_RecoveryTitle" xml:space="preserve">
+    <value>Codigos de respaldo</value>
+  </data>
+  <data name="TwoFa_RecoveryHelp" xml:space="preserve">
+    <value>Guarde estos codigos. Cada uno sirve una sola vez y son la unica entrada si pierde el telefono. Solo se muestran ahora.</value>
+  </data>
+  <data name="TwoFa_RecoveryLeft" xml:space="preserve">
+    <value>Codigos de respaldo restantes</value>
+  </data>
+  <data name="TwoFa_RecoveryNew" xml:space="preserve">
+    <value>Generar codigos nuevos</value>
+  </data>
+  <data name="TwoFa_Enrolled" xml:space="preserve">
+    <value>La verificacion en dos pasos quedo activa.</value>
+  </data>
+  <data name="TwoFa_TurnedOff" xml:space="preserve">
+    <value>La verificacion en dos pasos quedo desactivada.</value>
+  </data>
+  <data name="TwoFa_LoginTitle" xml:space="preserve">
+    <value>Verifique que es usted</value>
+  </data>
+  <data name="TwoFa_LoginHelp" xml:space="preserve">
+    <value>Abra su app de Authenticator y escriba los 6 digitos.</value>
+  </data>
+  <data name="TwoFa_UseRecovery" xml:space="preserve">
+    <value>Tambien puede usar uno de sus codigos de respaldo.</value>
+  </data>
+  <data name="TwoFa_ResetTitle" xml:space="preserve">
+    <value>Apagar la verificacion en dos pasos</value>
+  </data>
+  <data name="TwoFa_ResetHelp" xml:space="preserve">
+    <value>Este usuario podra entrar solo con su clave hasta que la vuelva a configurar. Hagalo solo si perdio el telefono y ya no le quedan codigos de respaldo.</value>
+  </data>
+  <data name="TwoFa_ResetDone" xml:space="preserve">
+    <value>La verificacion en dos pasos quedo apagada para este usuario.</value>
+  </data>
+  <data name="ButtonContinue" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
 </root>

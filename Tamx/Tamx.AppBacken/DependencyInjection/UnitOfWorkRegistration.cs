@@ -1,4 +1,4 @@
-using Tamx.AppServiceX.InterfacesSecure;
+﻿using Tamx.AppServiceX.InterfacesSecure;
 using Tamx.UnitOfWork.ImplementSecure;
 using Tamx.AppServiceX.InterfaceEntities;
 using Tamx.Services.ImplementSecure;
@@ -61,6 +61,8 @@ namespace Tamx.AppBack.DependencyInjection
             //EntitiesSecurities Software
             services.AddScoped<IAccountServiceX, AccountServiceX>();
             services.AddScoped<IAccountService, AccountService>();
+            services.AddScoped<ITwoFactorServiceX, TwoFactorServiceX>();
+            services.AddScoped<ITwoFactorService, TwoFactorService>();
             services.AddScoped<IUsuarioServiceX, UsuarioServiceX>();
             services.AddScoped<IUsuarioService, UsuarioService>();
             services.AddScoped<IUsuarioRoleServiceX, UsuarioRoleServiceX>();

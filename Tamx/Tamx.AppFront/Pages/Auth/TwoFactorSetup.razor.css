@@ -1,0 +1,100 @@
+﻿/* La verificacion en dos pasos. El QR manda la vista: grande, con marco claro y aire
+   alrededor, porque es lo que la camara tiene que leer. */
+
+.tfa-qr {
+    display: inline-block;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid #dfe3ea;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(14, 42, 94, .12);
+}
+
+    .tfa-qr img {
+        display: block;
+        width: 100%;
+        max-width: 220px;
+        height: auto;
+        image-rendering: pixelated; /* el QR es una rejilla: sin suavizado lee mejor */
+    }
+
+/* La clave de respaldo para quien no puede escanear */
+.tfa-key {
+    padding: 10px 14px;
+    background: #f3f7ff;
+    border: 1px dashed #9bb4dd;
+    border-radius: 10px;
+    color: #0e2a5e;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+    user-select: all; /* un clic selecciona toda la clave */
+}
+
+/* Los 6 digitos: la caja mas visible del modal */
+.tfa-input {
+    max-width: 240px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 1.5rem;
+    letter-spacing: 8px;
+    text-align: center;
+}
+
+.tfa-state {
+    padding: 14px 16px;
+    background: #f3f7ff;
+    border-left: 4px solid #0e2a5e;
+    border-radius: 10px;
+}
+
+.tfa-left {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #f7f8fa;
+    border-radius: 10px;
+}
+
+    .tfa-left b {
+        color: #0e2a5e;
+        font-size: 1.3rem;
+    }
+
+.tfa-ok {
+    padding: 12px 16px;
+    background: #eaf7ee;
+    border-left: 4px solid #1a7f37;
+    border-radius: 10px;
+    color: #1a7f37;
+    font-weight: 600;
+}
+
+.tfa-warn {
+    padding: 12px 16px;
+    background: #fff6e0;
+    border-left: 4px solid #9a6700;
+    border-radius: 10px;
+    color: #7a5200;
+}
+
+/* Los diez codigos de respaldo, en rejilla para que se lean y se copien de un vistazo */
+.tfa-codes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    padding: 14px;
+    background: #f7f8fa;
+    border: 1px solid #dfe3ea;
+    border-radius: 10px;
+    user-select: all;
+}
+
+    .tfa-codes span {
+        padding: 6px 0;
+        color: #1e2b3c;
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 1rem;
+        letter-spacing: 1px;
+        text-align: center;
+    }

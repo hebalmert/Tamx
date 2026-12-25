@@ -17,6 +17,7 @@
             <div class="text-center mb-3 fw-bold">@context.User.Identity!.Name</div>
             <div class="d-grid gap-2">
                 <ButtonFormBlue Icon="fa fa-shield-halved" TooTip="Change Password" OnClick="ShowModalCambiarClave" />
+                <ButtonFormGreen Icon="fa fa-mobile-screen" TooTip="@Localizer["TwoFa_Title"]" OnClick="ShowModalDosPasos" />
                 <ButtonFormRed Icon="fa fa-right-from-bracket" TooTip="Sign Out" OnClick="ShowModalLogOut" />
 
             </div>

@@ -340,6 +340,15 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Continue.
+        /// </summary>
+        public static string ButtonContinue {
+            get {
+                return ResourceManager.GetString("ButtonContinue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Delete.
         /// </summary>
         public static string ButtonDelete {
@@ -5088,6 +5097,231 @@ namespace Tamx.xLanguage.Resources {
         public static string TransferNumber {
             get {
                 return ResourceManager.GetString("TransferNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Two-step verification is already active on this account..
+        /// </summary>
+        public static string TwoFa_AlreadyEnabled {
+            get {
+                return ResourceManager.GetString("TwoFa_AlreadyEnabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verification code.
+        /// </summary>
+        public static string TwoFa_Code {
+            get {
+                return ResourceManager.GetString("TwoFa_Code", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The code is not valid. Check your Authenticator app and try again..
+        /// </summary>
+        public static string TwoFa_CodeInvalid {
+            get {
+                return ResourceManager.GetString("TwoFa_CodeInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn off.
+        /// </summary>
+        public static string TwoFa_Disable {
+            get {
+                return ResourceManager.GetString("TwoFa_Disable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inactive.
+        /// </summary>
+        public static string TwoFa_Disabled {
+            get {
+                return ResourceManager.GetString("TwoFa_Disabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Activate.
+        /// </summary>
+        public static string TwoFa_Enable {
+            get {
+                return ResourceManager.GetString("TwoFa_Enable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Active.
+        /// </summary>
+        public static string TwoFa_Enabled {
+            get {
+                return ResourceManager.GetString("TwoFa_Enabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Two-step verification is now active..
+        /// </summary>
+        public static string TwoFa_Enrolled {
+            get {
+                return ResourceManager.GetString("TwoFa_Enrolled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open your Authenticator app and type the 6 digits..
+        /// </summary>
+        public static string TwoFa_LoginHelp {
+            get {
+                return ResourceManager.GetString("TwoFa_LoginHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verify it is you.
+        /// </summary>
+        public static string TwoFa_LoginTitle {
+            get {
+                return ResourceManager.GetString("TwoFa_LoginTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Two-step verification is not active on this account..
+        /// </summary>
+        public static string TwoFa_NotEnabled {
+            get {
+                return ResourceManager.GetString("TwoFa_NotEnabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save these codes. Each one works once and they are the only way in if you lose your phone. They are shown only now..
+        /// </summary>
+        public static string TwoFa_RecoveryHelp {
+            get {
+                return ResourceManager.GetString("TwoFa_RecoveryHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backup codes left.
+        /// </summary>
+        public static string TwoFa_RecoveryLeft {
+            get {
+                return ResourceManager.GetString("TwoFa_RecoveryLeft", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Generate new codes.
+        /// </summary>
+        public static string TwoFa_RecoveryNew {
+            get {
+                return ResourceManager.GetString("TwoFa_RecoveryNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Backup codes.
+        /// </summary>
+        public static string TwoFa_RecoveryTitle {
+            get {
+                return ResourceManager.GetString("TwoFa_RecoveryTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Two-step verification was turned off for this user..
+        /// </summary>
+        public static string TwoFa_ResetDone {
+            get {
+                return ResourceManager.GetString("TwoFa_ResetDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This user will be able to sign in with just their password until they set it up again. Do it only when they lost their phone and have no backup codes left..
+        /// </summary>
+        public static string TwoFa_ResetHelp {
+            get {
+                return ResourceManager.GetString("TwoFa_ResetHelp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn off two-step verification.
+        /// </summary>
+        public static string TwoFa_ResetTitle {
+            get {
+                return ResourceManager.GetString("TwoFa_ResetTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Type the 6 digits the app shows you:.
+        /// </summary>
+        public static string TwoFa_StepConfirm {
+            get {
+                return ResourceManager.GetString("TwoFa_StepConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cannot scan it? Type this key in the app:.
+        /// </summary>
+        public static string TwoFa_StepManual {
+            get {
+                return ResourceManager.GetString("TwoFa_StepManual", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Scan this code with Google Authenticator, Microsoft Authenticator or the app you use..
+        /// </summary>
+        public static string TwoFa_StepScan {
+            get {
+                return ResourceManager.GetString("TwoFa_StepScan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An extra code from your phone, so your password alone is not enough..
+        /// </summary>
+        public static string TwoFa_Subtitle {
+            get {
+                return ResourceManager.GetString("TwoFa_Subtitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Two-step verification.
+        /// </summary>
+        public static string TwoFa_Title {
+            get {
+                return ResourceManager.GetString("TwoFa_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Two-step verification was turned off..
+        /// </summary>
+        public static string TwoFa_TurnedOff {
+            get {
+                return ResourceManager.GetString("TwoFa_TurnedOff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can also use one of your backup codes..
+        /// </summary>
+        public static string TwoFa_UseRecovery {
+            get {
+                return ResourceManager.GetString("TwoFa_UseRecovery", resourceCulture);
             }
         }
         

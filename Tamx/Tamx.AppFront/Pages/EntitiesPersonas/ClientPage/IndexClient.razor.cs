@@ -1,3 +1,4 @@
+﻿using Tamx.AppFront.Pages.Entities.SoftSecPage;
 using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
@@ -161,5 +162,21 @@ public partial class IndexClient
         return string.IsNullOrWhiteSpace(client.BusinessName)
             ? $"{client.FirstName} {client.LastName}".Trim()
             : client.BusinessName;
+    }
+
+    //El administrador le apaga la verificacion a quien perdio el telefono
+    private async Task ShowModalDosPasosAsync(string userName, string firstName, string lastName)
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            { "UserName", userName },
+            { "FullName", $"{firstName} {lastName}" }
+        };
+
+        await Modal.ShowAsync(typeof(TwoFactorReset), parameters, async result =>
+        {
+            if (result.Succeeded)
+                await LoadAsync(CurrentPage);
+        });
     }
 }

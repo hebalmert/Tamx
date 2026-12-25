@@ -1,4 +1,4 @@
-using Tamx.DomainLogic.EnumTypes;
+﻿using Tamx.DomainLogic.EnumTypes;
 using Tamx.xLanguage.Resources;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -72,6 +72,10 @@ public class Manager
 
     [NotMapped]
     public string? ImgBase64 { get; set; }
+
+    //Vive en Identity y se consulta al armar la lista, para mostrar el boton de apagarla
+    [NotMapped]
+    public bool TwoFactorEnabled { get; set; }
 
     //Relaciones
     public Corporation? Corporation { get; set; }

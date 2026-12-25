@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
@@ -122,6 +122,18 @@ public class UsuarioService : IUsuarioService
             }
             await _httpContextAccessor.HttpContext!.InsertParameterPagination(queryable, pagination.RecordsNumber);
             var modelo = await queryable.OrderBy(x => x.FirstName).Paginate(pagination).ToListAsync();
+
+            var nombres = modelo.Select(x => x.UserName).ToList();
+            var conDosPasos = await _context.Users
+                .AsNoTracking()
+                .Where(x => x.CorporationId == user.CorporationId && x.UserName != null && nombres.Contains(x.UserName) && x.TwoFactorEnabled)
+                .Select(x => x.UserName!)
+                .ToListAsync();
+
+            foreach (var option in modelo)
+            {
+                option.TwoFactorEnabled = conDosPasos.Contains(option.UserName);
+            }
 
             await Task.WhenAll(modelo.Select(async option =>
             {
