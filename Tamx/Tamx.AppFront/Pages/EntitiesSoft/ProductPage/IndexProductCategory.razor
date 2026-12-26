@@ -3,26 +3,25 @@
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
 <div class="container-fluid pt-4">
-    <div class="card p-4 mb-5 tamx-index-card">
-        <div class="tamx-split__top">
-            <StandardIndexHeader Icon="fa fa-boxes-stacked"
-                                 Title="@Localizer["Split_ProductsTitle"]"
-                                 Description="@Localizer["Idx_Product_Subtitle"]" />
-            <ButtonFormNew Style="width:180px"
+    <IndexBanner Icon="fa fa-boxes-stacked"
+                 Title="@Localizer["Split_ProductsTitle"]"
+                 Description="@Localizer["Idx_Product_Subtitle"]"
+                 Summary="@Summary" />
+
+    <div class="card p-4 mb-5 tamx-index-card tamx-catalog">
+        <div class="tamx-split__finders">
+            <ButtonFormNew Style="width:100%"
                            TooTip="@Localizer["Split_NewCategory"]"
                            OnClick="() => ShowCategoryModalAsync()" />
-        </div>
-
-        <div class="tamx-split__finders">
             <AutoCompleteGuidSelect @key="@($"category-{categoryBoxVersion}")"
-                                    Label="@Localizer["Split_Category"]"
-                                    LabelWidth="100px"
+                                    Icon="fa fa-search"
+                                    Placeholder="Buscar categoria..."
                                     ApiUrl="api/v1/productcategories/search"
                                     MinLength="2"
                                     OnSelected="CategoryFoundAsync" />
             <AutoCompleteGuidSelect @key="@($"product-{productBoxVersion}")"
-                                    Label="@Localizer["Split_Product"]"
-                                    LabelWidth="100px"
+                                    Icon="fa fa-search"
+                                    Placeholder="Buscar producto..."
                                     ApiUrl="api/v1/products/search"
                                     MinLength="2"
                                     OnSelected="ProductFoundAsync"
@@ -43,7 +42,7 @@
                         <div class="tamx-split__item @(SelectedCategoryId is null ? "is-selected" : null)"
                              @onclick="() => SelectCategoryAsync(null)">
                             <span>@Localizer["Split_All"]</span>
-                            <span class="tamx-split__count">@Categories.Sum(category => category.ProductsNumber)</span>
+                            <span class="tamx-split__count">@Categories.Count</span>
                         </div>
 
                         @foreach (ProductCategory category in Categories)
@@ -68,7 +67,7 @@
                 </div>
             </aside>
 
-            <section class="tamx-split__main">
+            <section class="tamx-split__main tamx-grid">
                 <div class="tamx-split__head">
                     <div>
                         <div>@(SelectedCategory?.Name ?? Localizer["Split_AllProducts"])</div>
@@ -102,7 +101,7 @@
                 else
                 {
                     <div class="table-responsive">
-                        <table class="table table-hover table-striped align-middle">
+                        <table class="table table-hover table-striped align-middle mb-0">
                             <thead class="table-dark">
                                 <tr>
                                     <th>@Localizer["Split_Product"]</th>
@@ -125,7 +124,7 @@
                                         <td>
                                             <div class="d-flex align-items-center gap-2">
                                                 <AvatarImage Url="@item.ImageFullPath1" Icon="fa fa-box" Size="34" />
-                                                <span>@item.Name</span>
+                                                <span class="tamx-grid__name">@item.Name</span>
                                             </div>
                                         </td>
                                         @if (SelectedCategoryId is null)
@@ -152,9 +151,11 @@
 
                     @if (TotalPages > 1)
                     {
-                        <Pagination CurrentPage="CurrentPage"
-                                    SelectedPage="SelectedPage"
-                                    TotalPages="TotalPages" />
+                        <div class="tamx-grid__foot">
+                            <Pagination CurrentPage="CurrentPage"
+                                        SelectedPage="SelectedPage"
+                                        TotalPages="TotalPages" />
+                        </div>
                     }
                 }
             </section>

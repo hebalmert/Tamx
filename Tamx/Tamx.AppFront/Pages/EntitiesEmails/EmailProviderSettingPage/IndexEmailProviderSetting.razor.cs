@@ -21,6 +21,7 @@ public partial class IndexEmailProviderSetting
     private string Filter { get; set; } = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
+    private int TotalRecords;
     private int PageSize = 15;
     private const string BaseUrl = "api/v1/emailproviders";
 
@@ -63,6 +64,7 @@ public partial class IndexEmailProviderSetting
 
         EmailProviders = responseHttp.Response;
         TotalPages = int.Parse(responseHttp.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+        TotalRecords = int.Parse(responseHttp.HttpResponseMessage.Headers.GetValues("Counting").FirstOrDefault()!);
 
         await InvokeAsync(StateHasChanged);
     }

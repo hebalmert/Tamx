@@ -17,6 +17,8 @@ public partial class AutoCompleteGuidSelect
     [Parameter] public EventCallback<GuidItemModel> OnSelected { get; set; }
     [Parameter] public EventCallback OnCleared { get; set; }
     [Parameter] public string LabelWidth { get; set; } = "150px";
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string Placeholder { get; set; } = "Escriba para buscar...";
 
     //Para cargar desde Edit un dato ya existente
     [Parameter] public Guid? Value { get; set; }

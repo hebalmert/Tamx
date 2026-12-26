@@ -1,0 +1,84 @@
+﻿.band {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 92px;
+    margin-bottom: 18px;
+    padding: 18px 26px;
+    overflow: hidden;
+    color: #ffffff;
+    border-radius: 12px;
+    background: linear-gradient(104deg, #07183c 0%, #10306e 38%, #1c5bb5 72%, #2f84e8 100%);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .55), 0 14px 34px rgba(255, 255, 255, .18), 0 4px 14px rgba(4, 16, 40, .45);
+}
+
+.band__waves {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.band__icon {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 52px;
+    align-items: center;
+    justify-content: center;
+    height: 52px;
+    font-size: 22px;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #2f7bff 0%, #1358cc 100%);
+    box-shadow: 0 6px 16px rgba(4, 18, 48, .45);
+}
+
+.band__text {
+    position: relative;
+    min-width: 0;
+}
+
+.band__text h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 600;
+}
+
+.band__text p {
+    margin: 3px 0 0;
+    color: #a8c5f0;
+    font-size: 13px;
+}
+
+.band__count {
+    position: relative;
+    margin-left: auto;
+    margin-right: 165px;
+    padding: 4px 13px;
+    color: #0b2350;
+    font-size: 12px;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, .92);
+    border-radius: 999px;
+}
+
+.band__art {
+    position: absolute;
+    right: 22px;
+    bottom: 2px;
+    width: 160px;
+    height: 84px;
+    pointer-events: none;
+}
+
+@media (max-width: 767.98px) {
+    .band__art {
+        display: none;
+    }
+
+    .band__count {
+        margin-right: 0;
+    }
+}

@@ -1842,4 +1842,16 @@
   <data name="Split_HintProduct" xml:space="preserve">
     <value>Elija una categoria para agregar un producto.</value>
   </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactivo</value>
+  </data>
+  <data name="Records" xml:space="preserve">
+    <value>registros</value>
+  </data>
+  <data name="Split_Services" xml:space="preserve">
+    <value>Servicios</value>
+  </data>
+  <data name="Split_Products" xml:space="preserve">
+    <value>Productos</value>
+  </data>
 </root>

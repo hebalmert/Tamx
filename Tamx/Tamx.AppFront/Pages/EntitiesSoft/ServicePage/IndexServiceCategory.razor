@@ -3,26 +3,25 @@
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
 <div class="container-fluid pt-4">
-    <div class="card p-4 mb-5 tamx-index-card">
-        <div class="tamx-split__top">
-            <StandardIndexHeader Icon="fa fa-screwdriver-wrench"
-                                 Title="@Localizer["Split_ServicesTitle"]"
-                                 Description="@Localizer["Idx_Service_Subtitle"]" />
-            <ButtonFormNew Style="width:180px"
+    <IndexBanner Icon="fa fa-screwdriver-wrench"
+                 Title="@Localizer["Split_ServicesTitle"]"
+                 Description="@Localizer["Idx_Service_Subtitle"]"
+                 Summary="@Summary" />
+
+    <div class="card p-4 mb-5 tamx-index-card tamx-catalog">
+        <div class="tamx-split__finders">
+            <ButtonFormNew Style="width:100%"
                            TooTip="@Localizer["Split_NewCategory"]"
                            OnClick="() => ShowCategoryModalAsync()" />
-        </div>
-
-        <div class="tamx-split__finders">
             <AutoCompleteGuidSelect @key="@($"category-{categoryBoxVersion}")"
-                                    Label="@Localizer["Split_Category"]"
-                                    LabelWidth="100px"
+                                    Icon="fa fa-search"
+                                    Placeholder="Buscar categoria..."
                                     ApiUrl="api/v1/servicecategories/search"
                                     MinLength="2"
                                     OnSelected="CategoryFoundAsync" />
             <AutoCompleteGuidSelect @key="@($"service-{serviceBoxVersion}")"
-                                    Label="@Localizer["Split_Service"]"
-                                    LabelWidth="100px"
+                                    Icon="fa fa-search"
+                                    Placeholder="Buscar servicio..."
                                     ApiUrl="api/v1/serviceclients/search"
                                     MinLength="2"
                                     OnSelected="ServiceFoundAsync"
@@ -43,7 +42,7 @@
                         <div class="tamx-split__item @(SelectedCategoryId is null ? "is-selected" : null)"
                              @onclick="() => SelectCategoryAsync(null)">
                             <span>@Localizer["Split_All"]</span>
-                            <span class="tamx-split__count">@Categories.Sum(category => category.ServicesNumber)</span>
+                            <span class="tamx-split__count">@Categories.Count</span>
                         </div>
 
                         @foreach (ServiceCategory category in Categories)
@@ -68,7 +67,7 @@
                 </div>
             </aside>
 
-            <section class="tamx-split__main">
+            <section class="tamx-split__main tamx-grid">
                 <div class="tamx-split__head">
                     <div>
                         <div>@(SelectedCategory?.Name ?? Localizer["Split_AllServices"])</div>
@@ -102,7 +101,7 @@
                 else
                 {
                     <div class="table-responsive">
-                        <table class="table table-hover table-striped align-middle">
+                        <table class="table table-hover table-striped align-middle mb-0">
                             <thead class="table-dark">
                                 <tr>
                                     <th>@Localizer["Split_Service"]</th>
@@ -122,7 +121,7 @@
                                 @foreach (ServiceClient item in Items)
                                 {
                                     <tr @key="item.ServiceClientId" class="row-dbl" @ondblclick="() => ShowItemModalAsync(item.ServiceClientId)">
-                                        <td>@item.ServiceName</td>
+                                        <td class="tamx-grid__name">@item.ServiceName</td>
                                         @if (SelectedCategoryId is null)
                                         {
                                             <td>@CategoryName(item.ServiceCategoryId)</td>
@@ -147,9 +146,11 @@
 
                     @if (TotalPages > 1)
                     {
-                        <Pagination CurrentPage="CurrentPage"
-                                    SelectedPage="SelectedPage"
-                                    TotalPages="TotalPages" />
+                        <div class="tamx-grid__foot">
+                            <Pagination CurrentPage="CurrentPage"
+                                        SelectedPage="SelectedPage"
+                                        TotalPages="TotalPages" />
+                        </div>
                     }
                 }
             </section>

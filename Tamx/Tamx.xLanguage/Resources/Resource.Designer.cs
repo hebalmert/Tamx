@@ -2896,6 +2896,15 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Inactive.
+        /// </summary>
+        public static string Inactive {
+            get {
+                return ResourceManager.GetString("Inactive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Instructions.
         /// </summary>
         public static string Instructions {
@@ -4147,6 +4156,15 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to records.
+        /// </summary>
+        public static string Records {
+            get {
+                return ResourceManager.GetString("Records", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Reference.
         /// </summary>
         public static string Reference {
@@ -4966,6 +4984,15 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Products.
+        /// </summary>
+        public static string Split_Products {
+            get {
+                return ResourceManager.GetString("Split_Products", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Categories and products.
         /// </summary>
         public static string Split_ProductsTitle {
@@ -4989,6 +5016,15 @@ namespace Tamx.xLanguage.Resources {
         public static string Split_Service {
             get {
                 return ResourceManager.GetString("Split_Service", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Services.
+        /// </summary>
+        public static string Split_Services {
+            get {
+                return ResourceManager.GetString("Split_Services", resourceCulture);
             }
         }
         

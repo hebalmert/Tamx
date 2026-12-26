@@ -3,10 +3,11 @@
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
 <div class="container pt-4">
+    <IndexBanner Icon="fa fa-list-ol"
+                 Title="@Localizer[nameof(Resource.Register_Title)]"
+                 Description="@Localizer[nameof(Resource.Register_Description)]" />
+
     <div class="card p-4 mb-5 tamx-index-card">
-        <StandardIndexHeader Icon="fa fa-list-ol"
-                             Title="@Localizer[nameof(Resource.Register_Title)]"
-                             Description="@Localizer[nameof(Resource.Register_Description)]" />
 
         @if (Register is null)
         {

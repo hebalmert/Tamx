@@ -33,6 +33,7 @@ public partial class IndexDocumentType
     private string Filter = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
+    private int TotalRecords;
 
     public List<DocumentType>? DocumentTypes { get; set; }
 
@@ -75,6 +76,7 @@ public partial class IndexDocumentType
         DocumentTypes = response.Response;
         TotalPages = int.Parse(
             response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+        TotalRecords = int.Parse(response.HttpResponseMessage.Headers.GetValues("Counting").FirstOrDefault()!);
 
         await InvokeAsync(StateHasChanged);
     }

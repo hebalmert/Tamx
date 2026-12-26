@@ -49,6 +49,11 @@ public partial class IndexProductCategory
 
     private string? CategoryName(Guid id) => Categories?.FirstOrDefault(category => category.ProductCategoryId == id)?.Name;
 
+    //Lo que muestra la franja: categorias y productos por separado
+    private string? Summary => Categories is null
+        ? null
+        : $"{Localizer["Split_Categories"]}: {Categories.Count}  ·  {Localizer["Split_Products"]}: {Categories.Sum(category => category.ProductsNumber)}";
+
     protected override async Task OnInitializedAsync()
     {
         if (!await LoadCategoriesAsync())

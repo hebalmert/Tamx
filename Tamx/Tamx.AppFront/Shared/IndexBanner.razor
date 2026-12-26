@@ -1,0 +1,35 @@
+﻿@* Franja de un listado: icono, titulo, descripcion y total de registros. Va fuera del card.
+   Las olas y el dibujo son SVG aqui mismo: no hay imagen que copiar entre proyectos. *@
+<div class="band">
+    <svg class="band__waves" aria-hidden="true" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 96C140 56 300 118 470 90c190-31 300-96 520-74 90 9 160 34 210 52v52H0Z" fill="rgba(255,255,255,.07)"/><path d="M250 120c120-46 230-74 380-86 180-15 300 12 570 38v48Z" fill="rgba(255,255,255,.09)"/></svg>
+
+    <span class="band__icon"><i class="@Icon" aria-hidden="true"></i></span>
+
+    <div class="band__text">
+        <h3>@Title</h3>
+        @if (!string.IsNullOrWhiteSpace(Description))
+        {
+            <p>@Description</p>
+        }
+    </div>
+
+    @if (Summary is not null)
+    {
+        <span class="band__count">@Summary</span>
+    }
+    else if (Count is not null)
+    {
+        <span class="band__count">@Count @Localizer[nameof(Resource.Records)]</span>
+    }
+
+    <svg class="band__art" aria-hidden="true" viewBox="0 0 160 92"><rect x="16" y="4" width="98" height="60" rx="7" fill="#0b2042" stroke="rgba(166,206,255,.55)" stroke-width="2"/><rect x="24" y="12" width="82" height="44" rx="3" fill="#102f63"/><rect x="36" y="37" width="10" height="13" rx="2" fill="#6fb2ff"/><rect x="50" y="28" width="10" height="22" rx="2" fill="#93c8ff"/><rect x="64" y="33" width="10" height="17" rx="2" fill="#6fb2ff"/><rect x="78" y="20" width="10" height="30" rx="2" fill="#bcdfff"/><path d="M37 33l14-10 14 6 15-14" fill="none" stroke="#dcefff" stroke-width="2.4"/><path d="M6 68h118l8 10H0Z" fill="rgba(188,223,255,.55)"/><path d="M121 86c-6 0-10-4-10-10 0-5 4-9 9-10 1-6 6-10 12-10s11 4 12 10c5 0 9 4 9 10 0 6-4 10-10 10Z" fill="#fff"/></svg>
+</div>
+
+@code {
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = default!;
+    [Parameter] public string Icon { get; set; } = "fa fa-list";
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public int? Count { get; set; }
+    [Parameter] public string? Summary { get; set; }
+}

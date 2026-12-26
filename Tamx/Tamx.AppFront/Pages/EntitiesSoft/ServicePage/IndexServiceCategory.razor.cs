@@ -50,6 +50,11 @@ public partial class IndexServiceCategory
 
     private string? CategoryName(Guid id) => Categories?.FirstOrDefault(category => category.ServiceCategoryId == id)?.Name;
 
+    //Lo que muestra la franja: categorias y servicios por separado
+    private string? Summary => Categories is null
+        ? null
+        : $"{Localizer["Split_Categories"]}: {Categories.Count}  ·  {Localizer["Split_Services"]}: {Categories.Sum(category => category.ServicesNumber)}";
+
     protected override async Task OnInitializedAsync()
     {
         if (!await LoadCategoriesAsync())

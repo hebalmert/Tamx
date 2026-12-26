@@ -3,7 +3,7 @@
 </button>
 @code {
     [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = default!;
-    [Parameter] public string Icon { get; set; } = "fa fa-edit";
+    [Parameter] public string Icon { get; set; } = "fa fa-pen";
     [Parameter] public string CssClass { get; set; } = "btn-mini";
     [Parameter] public EventCallback OnClick { get; set; }
     [Parameter] public string? TooTip { get; set; }

@@ -35,6 +35,7 @@ public partial class IndexTax
     private string Filter = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
+    private int TotalRecords;
 
     public List<Tax>? Taxes { get; set; }
 
@@ -77,6 +78,7 @@ public partial class IndexTax
         Taxes = response.Response;
         TotalPages = int.Parse(
             response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+        TotalRecords = int.Parse(response.HttpResponseMessage.Headers.GetValues("Counting").FirstOrDefault()!);
 
         await InvokeAsync(StateHasChanged);
     }

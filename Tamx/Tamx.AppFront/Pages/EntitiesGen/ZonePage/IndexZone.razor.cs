@@ -22,6 +22,7 @@ public partial class IndexZone
 
     private int CurrentPage = 1;
     private int TotalPages;
+    private int TotalRecords;
     private int PageSize = 20;
 
     private const string BaseUrl = "api/v1/zones";
@@ -63,6 +64,7 @@ public partial class IndexZone
 
         Zones = responseHttp.Response;
         TotalPages = int.Parse(responseHttp.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+        TotalRecords = int.Parse(responseHttp.HttpResponseMessage.Headers.GetValues("Counting").FirstOrDefault()!);
 
         await InvokeAsync(StateHasChanged);
     }
