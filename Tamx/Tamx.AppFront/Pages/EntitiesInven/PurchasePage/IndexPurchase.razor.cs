@@ -2,7 +2,7 @@ using Tamx.xLanguage.Resources;
 using Microsoft.Extensions.Localization;
 using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.AppFront.Helper;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.EntitiesInven;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.HttpService;
@@ -92,10 +92,25 @@ public partial class IndexPurchase
         if (CurrentPurchase == null || CurrentPurchase.Status != PurchaseStatus.Draft || IsSaving) return;
         var confirmation = await Alerts.FireAsync(new SweetAlertOptions { Title = "Cerrar compra", Text = "Esta acción ingresará el inventario y no se puede revertir desde esta pantalla.", Icon = SweetAlertIcon.Question, ShowCancelButton = true });
         if (confirmation.IsDismissed || confirmation.Value != "true") return;
+
+        var prices = await Alerts.FireAsync(new SweetAlertOptions
+        {
+            Title = "¿Actualizar precios de venta?",
+            Text = "Los precios unitarios se recalculan con el nuevo costo y el porcentaje de ganancia de cada producto.",
+            Icon = SweetAlertIcon.Question,
+            ShowCancelButton = true,
+            ConfirmButtonText = "Sí, actualizar",
+            CancelButtonText = "No, dejar precios"
+        });
+
+        //Cerrar el aviso con Esc o tocando fuera no cierra la compra
+        bool updatePrices = prices.Value == "true";
+        if (!updatePrices && prices.Dismiss != DismissReason.Cancel) return;
+
         IsSaving = true;
         try
         {
-            var response = await Repository.PostAsync($"api/v1/purchases/{CurrentPurchase.PurchaseId}/complete", new { });
+            var response = await Repository.PostAsync($"api/v1/purchases/{CurrentPurchase.PurchaseId}/complete?updatePrices={updatePrices}", new { });
             if (!await Responses.HandleErrorAsync(response))
             {
                 StartNewPurchase();

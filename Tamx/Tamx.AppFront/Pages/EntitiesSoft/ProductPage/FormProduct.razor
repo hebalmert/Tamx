@@ -1,0 +1,92 @@
+<EditForm Model="Product" OnValidSubmit="OnSubmit" class="product-form">
+    <DataAnnotationsValidator />
+
+    <div class="product-grid">
+        <ProductPhotos ImageUrl1="@Product.ImageFullPath1"
+                       ImageUrl2="@Product.ImageFullPath2"
+                       Image1Selected="OnImage1Selected"
+                       Image2Selected="OnImage2Selected" />
+
+        <div class="product-data">
+            <div class="name-row">
+                <div class="name-field">
+                    <label class="field-label mb-0">Producto</label>
+                    <div class="name-line">
+                        <InputText class="name-input" @bind-Value="Product.Name" />
+                        <i class="fa fa-pencil-alt" aria-hidden="true"></i>
+                    </div>
+                    <ValidationMessage For="@(() => Product.Name)" />
+                </div>
+                <div class="active-box">
+                    <label class="field-label mb-0" for="productActive">Activo</label>
+                    <div class="form-check form-switch mb-0">
+                        <InputCheckbox id="productActive" class="form-check-input" role="switch" @bind-Value="Product.Active" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="field-label">Descripción</label>
+                <InputTextArea class="form-control field" rows="2" @bind-Value="Product.Description" />
+                <ValidationMessage For="@(() => Product.Description)" />
+            </div>
+
+            <div class="two-fields">
+                <div>
+                    <label class="field-label">Costo</label>
+                    <InputDecimal CssClass="form-control field" @bind-Value="Product.Cost" />
+                    <ValidationMessage For="@(() => Product.Cost)" />
+                </div>
+                <div>
+                    <label class="field-label">Impuesto</label>
+                    <GenericSelectWrapper Tmodel="GuidItemModel" Items="Taxes">
+                        <Body>
+                            <select class="form-select field"
+                                    value="@(Product.TaxId ?? Guid.Empty)"
+                                    @onchange="TaxChanged">
+                                @foreach (GuidItemModel item in Taxes!)
+                                {
+                                    <option value="@item.Value">@item.Name</option>
+                                }
+                            </select>
+                        </Body>
+                    </GenericSelectWrapper>
+                </div>
+            </div>
+
+            <h5 class="prices-title">Precios de venta</h5>
+            <div class="price-tabs">
+                <ul class="nav nav-tabs">
+                    <TabItem Text="Precio 1" IsActive="@(SelectedTab == 1)" OnClick="() => SelectTab(1)" />
+                    <TabItem Text="Precio 2" IsActive="@(SelectedTab == 2)" OnClick="() => SelectTab(2)" />
+                    <TabItem Text="Precio 3" IsActive="@(SelectedTab == 3)" OnClick="() => SelectTab(3)" />
+                </ul>
+            </div>
+
+            <div class="price-area">
+                <div class="price-fields">
+                    <span>Ganancia</span>
+                    <InputDecimal CssClass="form-control field" Format="#,##0.##" Suffix=" %"
+                                  Disabled="@(Product.Cost <= 0)"
+                                  Value="Gain" ValueChanged="SetGain" />
+
+                    <span>Precio unitario</span>
+                    <InputDecimal CssClass="form-control field" Value="UnitPrice" ValueChanged="SetUnitPrice" />
+
+                    <span>Impuesto</span>
+                    <InputDecimal CssClass="form-control field" ReadOnly="true" Value="TaxValue" />
+                </div>
+                <div class="total-side">
+                    <span>Precio total</span>
+                    <InputDecimal CssClass="total-input" Value="Total" ValueChanged="SetTotal" />
+                </div>
+            </div>
+            <ValidationMessage For="@(() => Product.Price)" />
+        </div>
+    </div>
+
+    <div class="product-footer">
+        <ButtonFormBack OnClick="ReturnAction" />
+        <ButtonFormSave IsSaving="IsSaving" />
+    </div>
+</EditForm>

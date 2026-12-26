@@ -1,6 +1,6 @@
 using Tamx.AppService.InterfacePersonas;
 using Tamx.AppServiceX.InterfacePersonas;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.Pagination;
 

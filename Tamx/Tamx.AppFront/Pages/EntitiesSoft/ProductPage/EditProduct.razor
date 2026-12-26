@@ -1,0 +1,24 @@
+@inherits ComponentBase
+
+<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-lg modal-dialog-centered tamx-modal-wide">
+        <div class="modal-content tamx-modal-content position-relative">
+            <StandardModalHeader Title="@Title"
+                                 OnClose="Return" />
+
+            @if (Model is null)
+            {
+                <div class="loading-overlay">
+                    <Loading />
+                </div>
+            }
+            else
+            {
+                <FormProduct Product="Model"
+                              IsSaving="IsSaving"
+                              OnSubmit="Edit"
+                              ReturnAction="Return" />
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,163 @@
+﻿@page "/productcategories"
+@layout MainLayout
+@attribute [Authorize(Roles = "Administrator,Auxiliar")]
+
+<div class="container-fluid pt-4">
+    <div class="card p-4 mb-5 tamx-index-card">
+        <div class="tamx-split__top">
+            <StandardIndexHeader Icon="fa fa-boxes-stacked"
+                                 Title="@Localizer["Split_ProductsTitle"]"
+                                 Description="@Localizer["Idx_Product_Subtitle"]" />
+            <ButtonFormNew Style="width:180px"
+                           TooTip="@Localizer["Split_NewCategory"]"
+                           OnClick="() => ShowCategoryModalAsync()" />
+        </div>
+
+        <div class="tamx-split__finders">
+            <AutoCompleteGuidSelect @key="@($"category-{categoryBoxVersion}")"
+                                    Label="@Localizer["Split_Category"]"
+                                    LabelWidth="100px"
+                                    ApiUrl="api/v1/productcategories/search"
+                                    MinLength="2"
+                                    OnSelected="CategoryFoundAsync" />
+            <AutoCompleteGuidSelect @key="@($"product-{productBoxVersion}")"
+                                    Label="@Localizer["Split_Product"]"
+                                    LabelWidth="100px"
+                                    ApiUrl="api/v1/products/search"
+                                    MinLength="2"
+                                    OnSelected="ProductFoundAsync"
+                                    OnCleared="ProductClearedAsync" />
+        </div>
+
+        <div class="tamx-split">
+            <aside class="tamx-split__side">
+                <div class="tamx-split__head">@Localizer["Split_Categories"]</div>
+
+                <div class="tamx-split__list tamx-split__list--top">
+                    @if (Categories is null)
+                    {
+                        <Loading />
+                    }
+                    else
+                    {
+                        <div class="tamx-split__item @(SelectedCategoryId is null ? "is-selected" : null)"
+                             @onclick="() => SelectCategoryAsync(null)">
+                            <span>@Localizer["Split_All"]</span>
+                            <span class="tamx-split__count">@Categories.Sum(category => category.ProductsNumber)</span>
+                        </div>
+
+                        @foreach (ProductCategory category in Categories)
+                        {
+                            <div @key="category.ProductCategoryId"
+                                 @ref="categoryElements[category.ProductCategoryId]"
+                                 tabindex="-1"
+                                 class="tamx-split__item row-dbl @(SelectedCategoryId == category.ProductCategoryId ? "is-selected" : null)"
+                                 @onclick="() => SelectCategoryAsync(category.ProductCategoryId)"
+                                 @ondblclick="() => ShowCategoryModalAsync(category.ProductCategoryId)">
+                                <span>
+                                    @category.Name
+                                    @if (!category.Active)
+                                    {
+                                        <span class="acc-pill is-off">@Localizer["Split_Inactive"]</span>
+                                    }
+                                </span>
+                                <span class="tamx-split__count">@category.ProductsNumber</span>
+                            </div>
+                        }
+                    }
+                </div>
+            </aside>
+
+            <section class="tamx-split__main">
+                <div class="tamx-split__head">
+                    <div>
+                        <div>@(SelectedCategory?.Name ?? Localizer["Split_AllProducts"])</div>
+                        <small>@TotalRecords @Localizer["Split_Registered"]</small>
+                    </div>
+
+                    @if (SelectedCategory is not null)
+                    {
+                        <div class="tamx-split__actions">
+                            <ButtonEdit OnClick="() => ShowCategoryModalAsync(SelectedCategory.ProductCategoryId)" />
+                            <ButtonDelete OnClick="() => DeleteCategoryAsync(SelectedCategory.ProductCategoryId)" />
+                            <ButtonFormNew Style="width:180px"
+                                           TooTip="@Localizer["Split_NewProduct"]"
+                                           OnClick="() => ShowItemModalAsync()" />
+                        </div>
+                    }
+                </div>
+
+                @if (Items is null)
+                {
+                    <Loading />
+                }
+                else if (Items.Count == 0)
+                {
+                    <div class="acc-empty">
+                        <span class="acc-empty-glyph"><i class="fa fa-boxes-stacked"></i></span>
+                        <strong>@Localizer["Split_NoProducts"]</strong>
+                        <span>@Localizer["Split_HintProduct"]</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>@Localizer["Split_Product"]</th>
+                                    @if (SelectedCategoryId is null)
+                                    {
+                                        <th>@Localizer["Split_Category"]</th>
+                                    }
+                                    <th>@Localizer["Split_Cost"]</th>
+                                    <th>@Localizer["Split_Price"]</th>
+                                    <th>@Localizer["Split_Tax"]</th>
+                                    <th>@Localizer["Split_Active"]</th>
+                                    <th></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (Product item in Items)
+                                {
+                                    <tr @key="item.ProductId" class="row-dbl" @ondblclick="() => ShowItemModalAsync(item.ProductId)">
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <AvatarImage Url="@item.ImageFullPath1" Icon="fa fa-box" Size="34" />
+                                                <span>@item.Name</span>
+                                            </div>
+                                        </td>
+                                        @if (SelectedCategoryId is null)
+                                        {
+                                            <td>@CategoryName(item.ProductCategoryId)</td>
+                                        }
+                                        <td>@item.Cost.ToString("C2")</td>
+                                        <td>@item.Price.ToString("C2")</td>
+                                        <td>@item.Tax?.TaxName</td>
+                                        <td>
+                                            <span class="acc-pill @(item.Active ? "is-on" : "is-off")">@Localizer[item.Active ? "Split_Active" : "Split_Inactive"]</span>
+                                        </td>
+                                        <td @ondblclick:stopPropagation style="width:1px;">
+                                            <ButtonEdit OnClick="() => ShowItemModalAsync(item.ProductId)" />
+                                        </td>
+                                        <td @ondblclick:stopPropagation style="width:1px;">
+                                            <ButtonDelete OnClick="() => DeleteItemAsync(item.ProductId)" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if (TotalPages > 1)
+                    {
+                        <Pagination CurrentPage="CurrentPage"
+                                    SelectedPage="SelectedPage"
+                                    TotalPages="TotalPages" />
+                    }
+                }
+            </section>
+        </div>
+    </div>
+</div>

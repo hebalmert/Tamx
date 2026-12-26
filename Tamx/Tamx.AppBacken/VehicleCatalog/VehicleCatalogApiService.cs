@@ -2,7 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Caching.Memory;
-using Tamx.DomainLogic.EntitiesDentDTO;
+using Tamx.DomainLogic.EntitiesSoftDTO;
 
 namespace Tamx.AppBack.VehicleCatalog;
 

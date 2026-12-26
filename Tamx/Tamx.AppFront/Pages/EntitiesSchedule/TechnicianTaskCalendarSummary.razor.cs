@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
 using Tamx.AppFront.Helper.EnumMultilLanguage;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;

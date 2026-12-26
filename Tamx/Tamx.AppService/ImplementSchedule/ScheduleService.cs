@@ -3,7 +3,7 @@ using Tamx.AppInfra.ErrorHandling;
 using Tamx.AppInfra.UserHelper;
 using Tamx.AppService.InterfaceSchedule;
 using Tamx.Domain.EntitiesSchedule;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.ItemsGeneric;

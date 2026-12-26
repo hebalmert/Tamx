@@ -1,5 +1,5 @@
 using Tamx.Domain.Entities;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.EntitiesPersonas;
 using Tamx.DomainLogic.EnumTypes;
 using System.ComponentModel.DataAnnotations;

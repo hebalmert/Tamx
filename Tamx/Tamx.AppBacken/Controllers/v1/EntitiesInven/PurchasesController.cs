@@ -56,10 +56,10 @@ public class PurchasesController : ControllerBase
     }
 
     [HttpPost("{id:guid}/complete")]
-    public async Task<IActionResult> CompleteAsync(Guid id)
+    public async Task<IActionResult> CompleteAsync(Guid id, [FromQuery] bool updatePrices)
     {
         ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
-        return ResponseHelper.Format(await _service.CompleteAsync(id, context.UserName));
+        return ResponseHelper.Format(await _service.CompleteAsync(id, updatePrices, context.UserName));
     }
 
     [HttpPost("{id:guid}/cancel")]

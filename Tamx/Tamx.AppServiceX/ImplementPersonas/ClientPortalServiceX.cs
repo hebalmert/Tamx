@@ -1,6 +1,6 @@
 using Tamx.AppService.InterfacePersonas;
 using Tamx.AppServiceX.InterfacePersonas;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.EntitiesPayment;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ModelUtility;

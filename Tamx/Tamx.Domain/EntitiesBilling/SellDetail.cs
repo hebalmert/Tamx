@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Tamx.Domain.Entities;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.DomainLogic.EnumTypes;
 
 namespace Tamx.Domain.EntitiesBilling;

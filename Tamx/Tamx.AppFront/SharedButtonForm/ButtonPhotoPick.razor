@@ -1,0 +1,12 @@
+﻿<label class="@CssClass" title="@TooTip">
+    <i class="@Icon" style="margin-right:5px;" aria-hidden="true"></i>
+    <span>@TooTip</span>
+    <InputFile OnChange="OnChange" class="d-none" accept="image/*" />
+</label>
+
+@code {
+    [Parameter] public EventCallback<InputFileChangeEventArgs> OnChange { get; set; }
+    [Parameter] public string Icon { get; set; } = "fa fa-camera";
+    [Parameter] public string CssClass { get; set; } = "btn-gradient-dark";
+    [Parameter] public string TooTip { get; set; } = "Cambiar foto";
+}

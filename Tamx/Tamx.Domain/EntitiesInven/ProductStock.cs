@@ -1,5 +1,5 @@
 using Tamx.Domain.Entities;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using System.ComponentModel.DataAnnotations;
 
 namespace Tamx.Domain.EntitiesInven;

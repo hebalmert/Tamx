@@ -1,5 +1,5 @@
 using Tamx.Domain.EntitiesSchedule;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.ItemsGeneric;
 

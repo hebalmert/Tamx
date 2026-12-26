@@ -7,10 +7,12 @@ public partial class InputImage
 {
     private string? ImageBase64;
     private string? FileName;
+    private bool IsZoomed;
 
     [Parameter] public string? Label { get; set; }
     [Parameter] public string? ImageUrl { get; set; }
     [Parameter] public EventCallback<string> ImageSelected { get; set; }
+    [Parameter] public string PlaceholderIcon { get; set; } = "fa fa-camera";
 
     protected override void OnInitialized()
     {
@@ -18,6 +20,16 @@ public partial class InputImage
         {
             Label = "Imagen";
         }
+    }
+
+    private void OpenZoom()
+    {
+        IsZoomed = true;
+    }
+
+    private void CloseZoom()
+    {
+        IsZoomed = false;
     }
 
     private async Task OnChange(InputFileChangeEventArgs e)
@@ -50,14 +62,16 @@ public partial class InputImage
         }
     }
 
+    //La foto recien cargada manda sobre la que llega del registro. La URL "NoImage" del backend
+    //cuenta como sin foto: se ve el icono local y no esa imagen.
     private string GetImageSource()
     {
-        if (!string.IsNullOrWhiteSpace(ImageUrl))
-            return ImageUrl; // SAS URL ya lista para mostrar
-
         if (!string.IsNullOrWhiteSpace(ImageBase64))
             return $"data:image/jpeg;base64,{ImageBase64}";
 
-        return ImageUrl ?? string.Empty; // ya viene como data URI, listo para mostrar
+        if (string.IsNullOrWhiteSpace(ImageUrl) || ImageUrl.Contains("NoImage", StringComparison.OrdinalIgnoreCase))
+            return string.Empty;
+
+        return ImageUrl;
     }
 }

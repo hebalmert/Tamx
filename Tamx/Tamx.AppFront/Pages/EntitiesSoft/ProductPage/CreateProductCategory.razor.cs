@@ -1,0 +1,60 @@
+using Tamx.AppFront.GenericModel;
+using Tamx.AppFront.Helper;
+using Tamx.Domain.EntitiesSoft;
+using Tamx.HttpService;
+using Microsoft.AspNetCore.Components;
+
+namespace Tamx.AppFront.Pages.EntitiesSoft.ProductPage;
+
+public partial class CreateProductCategory
+{
+    [Inject]
+    private IRepository Repository { get; set; } = null!;
+
+    [Inject]
+    private HttpResponseHandler Responses { get; set; } = null!;
+
+    [Inject]
+    private ModalService Modal { get; set; } = null!;
+
+    [Parameter]
+    public string? Title { get; set; }
+
+    private ProductCategory Model = new()
+    {
+        Active = true
+    };
+
+    private bool IsSaving;
+
+    private async Task Create()
+    {
+        if (IsSaving)
+        {
+            return;
+        }
+
+        IsSaving = true;
+
+        try
+        {
+            var response = await Repository.PostAsync("/api/v1/productcategories", Model);
+
+            if (await Responses.HandleErrorAsync(response))
+            {
+                return;
+            }
+
+            await Modal.CloseAsync(ModalResult.Ok());
+        }
+        finally
+        {
+            IsSaving = false;
+        }
+    }
+
+    private Task Return()
+    {
+        return Modal.CloseAsync(ModalResult.Cancel());
+    }
+}

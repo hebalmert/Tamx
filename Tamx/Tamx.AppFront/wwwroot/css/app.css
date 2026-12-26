@@ -1230,6 +1230,11 @@ code {
     margin-bottom: 1.5rem;
 }
 
+/* La ventana de producto va de borde a borde: la foto toca los lados */
+.tamx-modal-content > form.product-form {
+    margin: 0;
+}
+
 .tamx-modal-content .input-group-text,
 .tamx-index-card .input-group-text {
     display: flex;
@@ -1635,4 +1640,125 @@ code {
 .tamx-image-picker__actions > button {
     flex: 1 1 0;
     min-width: 0;
+}
+
+/* Categorias a la izquierda, contenido a la derecha (servicios y productos) */
+.tamx-split__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.tamx-split__finders {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.tamx-split__list--top {
+    padding-top: .65rem;
+}
+
+.tamx-split {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.tamx-split__side,
+.tamx-split__main {
+    background: #fff;
+    border: 1px solid #d7e1f3;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.tamx-split__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+    min-height: 62px;
+    padding: .65rem 1rem;
+    background: #0e2a5e;
+    color: #fff;
+    font-weight: 700;
+}
+
+.tamx-split__head small {
+    font-weight: 400;
+    opacity: .8;
+}
+
+.tamx-split__actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.tamx-split__list {
+    max-height: 62vh;
+    overflow-y: auto;
+    padding: 0 .65rem .65rem;
+}
+
+.tamx-split__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .55rem .75rem;
+    margin-bottom: .35rem;
+    border: 1px solid #e3e9f6;
+    border-left: 4px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.tamx-split__item:hover {
+    background: #f2f7ff;
+}
+
+.tamx-split__item.is-selected {
+    background: #dfeaff;
+    border-left-color: #2b6fd6;
+    font-weight: 700;
+}
+
+.tamx-split__count {
+    min-width: 28px;
+    padding: 0 .4rem;
+    border-radius: 999px;
+    background: #eef2fa;
+    color: #0e2a5e;
+    font-size: 12px;
+    text-align: center;
+}
+
+.tamx-split__main > .table-responsive {
+    padding: 0 .65rem;
+}
+
+@media (max-width: 992px) {
+    .tamx-split,
+    .tamx-split__finders {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tamx-split__list {
+        max-height: 30vh;
+    }
+}
+
+/* Ventana un poco mas ancha que modal-lg, para formularios de dos columnas */
+@media (min-width: 992px) {
+    .modal-dialog.tamx-modal-wide {
+        max-width: 1150px;
+    }
 }

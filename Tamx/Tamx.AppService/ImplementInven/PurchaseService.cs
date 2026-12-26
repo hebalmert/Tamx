@@ -5,7 +5,7 @@ using Tamx.AppInfra.Transactions;
 using Tamx.AppInfra.UserHelper;
 using Tamx.AppService.InterfacesInven;
 using Tamx.Domain.Entities;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.EntitiesInven;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ModelUtility;
@@ -150,7 +150,7 @@ public class PurchaseService : IPurchaseService
         }
     }
 
-    public async Task<ActionResponse<Purchase>> CompleteAsync(Guid id, string username)
+    public async Task<ActionResponse<Purchase>> CompleteAsync(Guid id, bool updatePrices, string username)
     {
         User? user = await GetUserAsync(username);
         if (user == null) return Fail<Purchase>("No se pudo validar la corporacion del usuario.");
@@ -188,7 +188,8 @@ public class PurchaseService : IPurchaseService
                 }
                 decimal before = stock.Stock;
                 stock.AddStock(detail.Quantity);
-                product.Cost = detail.UnitCost;
+                //El costo del producto queda con impuesto incluido
+                ApplyNewCost(product, Math.Round(detail.UnitCost * (1 + detail.TaxRate / 100), 2), updatePrices);
                 _context.InventoryMovements.Add(new InventoryMovement
                 {
                     InventoryMovementId = Guid.NewGuid(), MovementType = InventoryMovementType.Purchase, ProductId = detail.ProductId,
@@ -207,6 +208,22 @@ public class PurchaseService : IPurchaseService
             await _transaction.RollbackTransactionAsync();
             return await _errors.HandleErrorAsync<Purchase>(exception);
         }
+    }
+
+    //Cambia el costo del producto y, si el usuario lo pidio, sus precios con la ganancia guardada.
+    //Un producto sin ganancia guardada la toma de su costo y precio anteriores.
+    private static void ApplyNewCost(Product product, decimal newCost, bool updatePrices)
+    {
+        product.Gain1 ??= ProfitMargin.Percent(product.Cost, product.Price);
+        product.Gain2 ??= ProfitMargin.Percent(product.Cost, product.Price2);
+        product.Gain3 ??= ProfitMargin.Percent(product.Cost, product.Price3);
+        product.Cost = newCost;
+
+        if (!updatePrices) return;
+
+        if (product.Gain1 != null) product.Price = ProfitMargin.Price(newCost, product.Gain1.Value);
+        if (product.Gain2 != null) product.Price2 = ProfitMargin.Price(newCost, product.Gain2.Value);
+        if (product.Gain3 != null) product.Price3 = ProfitMargin.Price(newCost, product.Gain3.Value);
     }
 
     public async Task<ActionResponse<Purchase>> CancelAsync(Guid id, string username)

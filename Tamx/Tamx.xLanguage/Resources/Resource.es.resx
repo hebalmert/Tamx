@@ -1767,4 +1767,79 @@
   <data name="ButtonContinue" xml:space="preserve">
     <value>Continuar</value>
   </data>
+  <data name="Split_ServicesTitle" xml:space="preserve">
+    <value>Categorias y servicios</value>
+  </data>
+  <data name="Split_ProductsTitle" xml:space="preserve">
+    <value>Categorias y productos</value>
+  </data>
+  <data name="Split_Category" xml:space="preserve">
+    <value>Categoria</value>
+  </data>
+  <data name="Split_Categories" xml:space="preserve">
+    <value>Categorias</value>
+  </data>
+  <data name="Split_Service" xml:space="preserve">
+    <value>Servicio</value>
+  </data>
+  <data name="Split_NewCategory" xml:space="preserve">
+    <value>Nueva categoria</value>
+  </data>
+  <data name="Split_EditCategory" xml:space="preserve">
+    <value>Editar categoria</value>
+  </data>
+  <data name="Split_NewService" xml:space="preserve">
+    <value>Nuevo servicio</value>
+  </data>
+  <data name="Split_EditService" xml:space="preserve">
+    <value>Editar servicio</value>
+  </data>
+  <data name="Split_All" xml:space="preserve">
+    <value>Todas</value>
+  </data>
+  <data name="Split_AllServices" xml:space="preserve">
+    <value>Todos los servicios</value>
+  </data>
+  <data name="Split_Registered" xml:space="preserve">
+    <value>registrados</value>
+  </data>
+  <data name="Split_NoServices" xml:space="preserve">
+    <value>No hay servicios para mostrar</value>
+  </data>
+  <data name="Split_Hint" xml:space="preserve">
+    <value>Elija una categoria para agregar un servicio.</value>
+  </data>
+  <data name="Split_Cost" xml:space="preserve">
+    <value>Costo</value>
+  </data>
+  <data name="Split_Price" xml:space="preserve">
+    <value>Precio</value>
+  </data>
+  <data name="Split_Tax" xml:space="preserve">
+    <value>Impuesto</value>
+  </data>
+  <data name="Split_Active" xml:space="preserve">
+    <value>Activo</value>
+  </data>
+  <data name="Split_Inactive" xml:space="preserve">
+    <value>Inactivo</value>
+  </data>
+  <data name="Split_Product" xml:space="preserve">
+    <value>Producto</value>
+  </data>
+  <data name="Split_NewProduct" xml:space="preserve">
+    <value>Nuevo producto</value>
+  </data>
+  <data name="Split_EditProduct" xml:space="preserve">
+    <value>Editar producto</value>
+  </data>
+  <data name="Split_AllProducts" xml:space="preserve">
+    <value>Todos los productos</value>
+  </data>
+  <data name="Split_NoProducts" xml:space="preserve">
+    <value>No hay productos para mostrar</value>
+  </data>
+  <data name="Split_HintProduct" xml:space="preserve">
+    <value>Elija una categoria para agregar un producto.</value>
+  </data>
 </root>

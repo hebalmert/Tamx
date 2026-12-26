@@ -2,7 +2,7 @@ using Tamx.Domain.EntitesSoftSec;
 using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesEmails;
 using Tamx.Domain.EntitiesGen;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.EntitiesPersonas;
 using Tamx.Domain.EntitiesTechnical;
 using Tamx.Domain.EntitiesSchedule;

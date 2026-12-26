@@ -1,7 +1,7 @@
 using Tamx.AppService.InterfaceSchedule;
 using Tamx.AppServiceX.InterfaceSchedule;
 using Tamx.Domain.EntitiesSchedule;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.ItemsGeneric;
 

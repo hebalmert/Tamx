@@ -1,7 +1,7 @@
 using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.AppFront.Helper;
-using Tamx.Domain.EntitiesDent;
-using Tamx.Domain.EntitiesDentDTO;
+using Tamx.Domain.EntitiesSoft;
+using Tamx.Domain.EntitiesSoftDTO;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;

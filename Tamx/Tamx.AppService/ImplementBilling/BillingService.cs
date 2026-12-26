@@ -6,7 +6,7 @@ using Tamx.AppService.InterfacesBilling;
 using Tamx.AppService.InterfacesEntitiesGen;
 using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesBilling;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.EntitiesPayment;
 using Tamx.Domain.EntitiesTechnical;
 using Tamx.DomainLogic.EnumTypes;

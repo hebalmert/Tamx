@@ -1767,4 +1767,79 @@
   <data name="ButtonContinue" xml:space="preserve">
     <value>Continue</value>
   </data>
+  <data name="Split_ServicesTitle" xml:space="preserve">
+    <value>Categories and services</value>
+  </data>
+  <data name="Split_ProductsTitle" xml:space="preserve">
+    <value>Categories and products</value>
+  </data>
+  <data name="Split_Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Split_Categories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="Split_Service" xml:space="preserve">
+    <value>Service</value>
+  </data>
+  <data name="Split_NewCategory" xml:space="preserve">
+    <value>New category</value>
+  </data>
+  <data name="Split_EditCategory" xml:space="preserve">
+    <value>Edit category</value>
+  </data>
+  <data name="Split_NewService" xml:space="preserve">
+    <value>New service</value>
+  </data>
+  <data name="Split_EditService" xml:space="preserve">
+    <value>Edit service</value>
+  </data>
+  <data name="Split_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Split_AllServices" xml:space="preserve">
+    <value>All services</value>
+  </data>
+  <data name="Split_Registered" xml:space="preserve">
+    <value>registered</value>
+  </data>
+  <data name="Split_NoServices" xml:space="preserve">
+    <value>No services to show</value>
+  </data>
+  <data name="Split_Hint" xml:space="preserve">
+    <value>Choose a category to add a service.</value>
+  </data>
+  <data name="Split_Cost" xml:space="preserve">
+    <value>Cost</value>
+  </data>
+  <data name="Split_Price" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="Split_Tax" xml:space="preserve">
+    <value>Tax</value>
+  </data>
+  <data name="Split_Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Split_Inactive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="Split_Product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Split_NewProduct" xml:space="preserve">
+    <value>New product</value>
+  </data>
+  <data name="Split_EditProduct" xml:space="preserve">
+    <value>Edit product</value>
+  </data>
+  <data name="Split_AllProducts" xml:space="preserve">
+    <value>All products</value>
+  </data>
+  <data name="Split_NoProducts" xml:space="preserve">
+    <value>No products to show</value>
+  </data>
+  <data name="Split_HintProduct" xml:space="preserve">
+    <value>Choose a category to add a product.</value>
+  </data>
 </root>

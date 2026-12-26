@@ -4,7 +4,7 @@ using Tamx.AppInfra.Extensions;
 using Tamx.AppInfra.UserHelper;
 using Tamx.AppService.InterfacePersonas;
 using Tamx.Domain.Entities;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.Pagination;
 using Tamx.xLanguage.Resources;

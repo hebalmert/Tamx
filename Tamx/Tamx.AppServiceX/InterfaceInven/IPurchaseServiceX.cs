@@ -10,6 +10,6 @@ public interface IPurchaseServiceX
     Task<ActionResponse<Purchase>> GetAsync(Guid id, string username);
     Task<ActionResponse<Purchase>> AddAsync(Purchase model, string username);
     Task<ActionResponse<PurchaseDetail>> AddDetailAsync(PurchaseDetail model, string username);
-    Task<ActionResponse<Purchase>> CompleteAsync(Guid id, string username);
+    Task<ActionResponse<Purchase>> CompleteAsync(Guid id, bool updatePrices, string username);
     Task<ActionResponse<Purchase>> CancelAsync(Guid id, string username);
 }

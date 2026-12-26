@@ -1,6 +1,6 @@
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.EntitiesInven;
 using Tamx.Domain.EntitiesInvenDTO;
 using Tamx.HttpService;

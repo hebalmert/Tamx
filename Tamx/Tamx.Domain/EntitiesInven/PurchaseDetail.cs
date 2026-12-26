@@ -1,4 +1,4 @@
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 

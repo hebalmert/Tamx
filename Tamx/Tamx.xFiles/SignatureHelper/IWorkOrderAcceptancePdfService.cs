@@ -1,4 +1,4 @@
-using Tamx.DomainLogic.EntitiesDentDTO;
+using Tamx.DomainLogic.EntitiesSoftDTO;
 
 namespace Tamx.xFiles.SignatureHelper;
 

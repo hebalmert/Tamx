@@ -874,6 +874,15 @@ namespace Tamx.AppBacken.Migrations
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
+                    b.Property<decimal?>("Gain1")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("Gain2")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("Gain3")
+                        .HasColumnType("decimal(18,4)");
+
                     b.Property<string>("Imagen1")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");

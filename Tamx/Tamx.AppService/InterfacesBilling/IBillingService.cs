@@ -1,6 +1,6 @@
 using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesBilling;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.Pagination;
 

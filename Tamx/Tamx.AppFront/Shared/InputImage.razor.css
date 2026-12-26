@@ -1,5 +1,78 @@
-﻿.image-preview {
-    object-fit: cover;
-    border-radius: 4px;
-    box-shadow: 2px 4px 10px rgba(0,0,0,0.2);
+﻿.photo-card {
+    padding: .6rem;
+    background: #f6f9ff;
+    border: 1px solid #d7e1f3;
+    border-radius: 12px;
+}
+
+.photo-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .5rem;
+    color: #173b76;
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+.photo-card__browse {
+    margin: 0;
+    padding: 0 .25rem;
+    font-size: 1.15rem;
+    cursor: pointer;
+}
+
+/* La foto se ve completa, sin recortes */
+.photo-card__image,
+.photo-card__empty {
+    width: 100%;
+    height: 180px;
+    background: #ffffff;
+    border-radius: 8px;
+}
+
+.photo-card__image {
+    display: block;
+    object-fit: contain;
+    cursor: zoom-in;
+}
+
+.photo-card__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #7f99c9;
+    font-size: 4rem;
+}
+
+.photo-zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(8, 26, 63, .8);
+}
+
+.photo-zoom__box {
+    position: relative;
+    width: min(720px, 100%);
+    padding: 1rem;
+    background: #ffffff;
+    border-radius: 14px;
+}
+
+.photo-zoom__title {
+    margin-bottom: .75rem;
+    color: #0e2a5e;
+    font-weight: 700;
+}
+
+.photo-zoom__image {
+    display: block;
+    width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
 }

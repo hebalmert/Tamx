@@ -1,3 +1,4 @@
+using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.Entities;
 using Tamx.xLanguage.Resources;
 using System.ComponentModel.DataAnnotations;

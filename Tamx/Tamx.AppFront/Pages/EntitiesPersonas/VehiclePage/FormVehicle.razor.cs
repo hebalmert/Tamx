@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Tamx.Domain.EntitiesPersonas;
-using Tamx.DomainLogic.EntitiesDentDTO;
+using Tamx.DomainLogic.EntitiesSoftDTO;
 using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.HttpService;
 

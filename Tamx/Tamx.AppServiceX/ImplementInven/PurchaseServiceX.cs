@@ -19,6 +19,6 @@ public class PurchaseServiceX : IPurchaseServiceX
     public Task<ActionResponse<Purchase>> GetAsync(Guid id, string username) => _service.GetAsync(id, username);
     public Task<ActionResponse<Purchase>> AddAsync(Purchase model, string username) => _service.AddAsync(model, username);
     public Task<ActionResponse<PurchaseDetail>> AddDetailAsync(PurchaseDetail model, string username) => _service.AddDetailAsync(model, username);
-    public Task<ActionResponse<Purchase>> CompleteAsync(Guid id, string username) => _service.CompleteAsync(id, username);
+    public Task<ActionResponse<Purchase>> CompleteAsync(Guid id, bool updatePrices, string username) => _service.CompleteAsync(id, updatePrices, username);
     public Task<ActionResponse<Purchase>> CancelAsync(Guid id, string username) => _service.CancelAsync(id, username);
 }

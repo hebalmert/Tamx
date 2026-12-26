@@ -1,5 +1,5 @@
 using Tamx.AppFront.Helper;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;

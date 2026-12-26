@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Tamx.AppFront.Helper;
 using Tamx.DomainLogic.ItemsGeneric;
@@ -15,6 +15,8 @@ public partial class AutoCompleteGuidSelect
     [Parameter] public string ApiUrl { get; set; } = null!;
     [Parameter] public int MinLength { get; set; } = 3;
     [Parameter] public EventCallback<GuidItemModel> OnSelected { get; set; }
+    [Parameter] public EventCallback OnCleared { get; set; }
+    [Parameter] public string LabelWidth { get; set; } = "150px";
 
     //Para cargar desde Edit un dato ya existente
     [Parameter] public Guid? Value { get; set; }
@@ -37,7 +39,14 @@ public partial class AutoCompleteGuidSelect
     {
         if (SearchText.Length < MinLength)
         {
+            cts?.Cancel();
             Results = null;
+
+            if (SearchText.Length == 0)
+            {
+                await OnCleared.InvokeAsync();
+            }
+
             return;
         }
 
@@ -47,7 +56,7 @@ public partial class AutoCompleteGuidSelect
         try
         {
             var response = await Repository.GetAsync<List<GuidItemModel>>(
-                $"{ApiUrl}?filter={SearchText}",
+                $"{ApiUrl}?filter={Uri.EscapeDataString(SearchText)}",
                 cts.Token
             );
 

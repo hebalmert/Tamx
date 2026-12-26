@@ -1,6 +1,6 @@
 ﻿using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesTechnical;
-using Tamx.Domain.EntitiesDent;
+using Tamx.Domain.EntitiesSoft;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.xLanguage.Resources;
 using System.ComponentModel.DataAnnotations;

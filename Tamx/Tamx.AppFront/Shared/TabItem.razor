@@ -1,0 +1,9 @@
+﻿<li class="nav-item">
+    <a role="button" class="nav-link @(IsActive ? "active fw-bold" : null)" @onclick="OnClick">
+        @if (Icon is not null)
+        {
+            <i class="@Icon me-1" aria-hidden="true"></i>
+        }
+        @Text
+    </a>
+</li>

@@ -4786,6 +4786,231 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Active.
+        /// </summary>
+        public static string Split_Active {
+            get {
+                return ResourceManager.GetString("Split_Active", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All.
+        /// </summary>
+        public static string Split_All {
+            get {
+                return ResourceManager.GetString("Split_All", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All products.
+        /// </summary>
+        public static string Split_AllProducts {
+            get {
+                return ResourceManager.GetString("Split_AllProducts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All services.
+        /// </summary>
+        public static string Split_AllServices {
+            get {
+                return ResourceManager.GetString("Split_AllServices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Categories.
+        /// </summary>
+        public static string Split_Categories {
+            get {
+                return ResourceManager.GetString("Split_Categories", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Category.
+        /// </summary>
+        public static string Split_Category {
+            get {
+                return ResourceManager.GetString("Split_Category", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cost.
+        /// </summary>
+        public static string Split_Cost {
+            get {
+                return ResourceManager.GetString("Split_Cost", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit category.
+        /// </summary>
+        public static string Split_EditCategory {
+            get {
+                return ResourceManager.GetString("Split_EditCategory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit product.
+        /// </summary>
+        public static string Split_EditProduct {
+            get {
+                return ResourceManager.GetString("Split_EditProduct", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Edit service.
+        /// </summary>
+        public static string Split_EditService {
+            get {
+                return ResourceManager.GetString("Split_EditService", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a category to add a service..
+        /// </summary>
+        public static string Split_Hint {
+            get {
+                return ResourceManager.GetString("Split_Hint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Choose a category to add a product..
+        /// </summary>
+        public static string Split_HintProduct {
+            get {
+                return ResourceManager.GetString("Split_HintProduct", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inactive.
+        /// </summary>
+        public static string Split_Inactive {
+            get {
+                return ResourceManager.GetString("Split_Inactive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New category.
+        /// </summary>
+        public static string Split_NewCategory {
+            get {
+                return ResourceManager.GetString("Split_NewCategory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New product.
+        /// </summary>
+        public static string Split_NewProduct {
+            get {
+                return ResourceManager.GetString("Split_NewProduct", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New service.
+        /// </summary>
+        public static string Split_NewService {
+            get {
+                return ResourceManager.GetString("Split_NewService", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No products to show.
+        /// </summary>
+        public static string Split_NoProducts {
+            get {
+                return ResourceManager.GetString("Split_NoProducts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No services to show.
+        /// </summary>
+        public static string Split_NoServices {
+            get {
+                return ResourceManager.GetString("Split_NoServices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Price.
+        /// </summary>
+        public static string Split_Price {
+            get {
+                return ResourceManager.GetString("Split_Price", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Product.
+        /// </summary>
+        public static string Split_Product {
+            get {
+                return ResourceManager.GetString("Split_Product", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Categories and products.
+        /// </summary>
+        public static string Split_ProductsTitle {
+            get {
+                return ResourceManager.GetString("Split_ProductsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to registered.
+        /// </summary>
+        public static string Split_Registered {
+            get {
+                return ResourceManager.GetString("Split_Registered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service.
+        /// </summary>
+        public static string Split_Service {
+            get {
+                return ResourceManager.GetString("Split_Service", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Categories and services.
+        /// </summary>
+        public static string Split_ServicesTitle {
+            get {
+                return ResourceManager.GetString("Split_ServicesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tax.
+        /// </summary>
+        public static string Split_Tax {
+            get {
+                return ResourceManager.GetString("Split_Tax", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Start Date.
         /// </summary>
         public static string StartDate {

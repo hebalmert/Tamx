@@ -1,29 +1,35 @@
-﻿<div class="input-group">
-    <span class="input-group-text" style="width: 150px">
-        @Label
-    </span>
-    <input type="text"
-           class="form-control"
-           placeholder="Seleccionar Imagen"
-           readonly
-           value="@FileName" />
-    <label class="input-group-btn">
-        <span class="btn-gradient-dark is-sm px-3">
-            <i class="fa fa-folder-open"></i>
-            <span>Search</span>
-           <InputFile OnChange="OnChange" class="d-none" accept="image/*"/>
-@*             <InputFile OnChange="OnChange" class="d-none" accept="image/*" capture="environment" /> *@
-@*             <InputFile OnChange="OnChange" class="d-none" accept=".jpg,.jpeg,.png" /> *@
-        </span>
-    </label>
-</div>
+﻿@* Foto en su recuadro: la carpeta abre el disco y el doble clic sobre la imagen la amplia *@
+<div class="photo-card">
+    <div class="photo-card__head">
+        <span>@Label</span>
+        <label class="photo-card__browse" title="@FileName">
+            <i class="fa fa-folder-open" aria-hidden="true"></i>
+            <InputFile OnChange="OnChange" class="d-none" accept="image/*" />
+        </label>
+    </div>
 
-@if (!string.IsNullOrWhiteSpace(GetImageSource()))
-{
-    <div class="mt-2">
+    @if (!string.IsNullOrWhiteSpace(GetImageSource()))
+    {
         <img src="@GetImageSource()"
              alt="@Label"
-             class="image-preview"
-             height="180" />
+             class="photo-card__image"
+             @ondblclick="OpenZoom" />
+    }
+    else
+    {
+        <div class="photo-card__empty">
+            <i class="@PlaceholderIcon" aria-hidden="true"></i>
+        </div>
+    }
+</div>
+
+@if (IsZoomed)
+{
+    <div class="photo-zoom" @onclick="CloseZoom">
+        <div class="photo-zoom__box" @onclick:stopPropagation="true">
+            <ButtonModalClose OnClick="CloseZoom" />
+            <h6 class="photo-zoom__title">@Label</h6>
+            <img src="@GetImageSource()" alt="@Label" class="photo-zoom__image" />
+        </div>
     </div>
 }

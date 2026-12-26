@@ -1,0 +1,47 @@
+﻿@* Panel oscuro: foto grande, miniaturas para escoger y doble clic para ampliar *@
+<div class="photos">
+    <div class="photos__main">
+        @if (Source(Selected) is { } source)
+        {
+            <img src="@source" alt="Foto @Selected" class="photos__image" @ondblclick="OpenZoom" />
+        }
+        else
+        {
+            <i class="fa fa-camera photos__empty" aria-hidden="true"></i>
+        }
+    </div>
+
+    <div class="photos__bar">
+        @for (int i = 1; i <= 2; i++)
+        {
+            int number = i;
+
+            <div role="button" title="Foto @number"
+                 class="photos__thumb @(Selected == number ? "photos__thumb--active" : null)"
+                 @onclick="() => Select(number)">
+                @if (Source(number) is { } thumb)
+                {
+                    <img src="@thumb" alt="Foto @number" />
+                }
+                else
+                {
+                    <i class="fa fa-camera" aria-hidden="true"></i>
+                }
+            </div>
+        }
+
+        @* El @key limpia el selector al cambiar de foto *@
+        <ButtonPhotoPick @key="Selected" OnChange="OnFileChange" CssClass="btn photos__pick" />
+    </div>
+</div>
+
+@if (IsZoomed)
+{
+    <div class="photo-zoom" @onclick="CloseZoom">
+        <div class="photo-zoom__box" @onclick:stopPropagation="true">
+            <ButtonModalClose OnClick="CloseZoom" />
+            <h6 class="photo-zoom__title">Foto @Selected</h6>
+            <img src="@Source(Selected)" alt="Foto @Selected" class="photo-zoom__image" />
+        </div>
+    </div>
+}
