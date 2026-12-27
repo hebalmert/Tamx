@@ -25,20 +25,23 @@ public partial class EditWorkOrder
     public string? Title { get; set; }
 
     private WorkOrder? Model;
-    private WorkOrderFormDataDTO? FormData;
     private bool IsSaving;
+    private List<WorkOrderEntryPhotoDTO> Photos = [];
 
     protected override async Task OnInitializedAsync()
     {
-        var modelResponse = await Repository.GetAsync<WorkOrder>($"/api/v1/workorders/{Id}");
-        var formResponse = await Repository.GetAsync<WorkOrderFormDataDTO>(
-            $"/api/v1/workorders/form-data?id={Id}");
+        var response = await Repository.GetAsync<WorkOrder>($"/api/v1/workorders/{Id}");
 
-        if (!await Responses.HandleErrorAsync(modelResponse)
-            && !await Responses.HandleErrorAsync(formResponse))
+        if (!await Responses.HandleErrorAsync(response))
         {
-            Model = modelResponse.Response;
-            FormData = formResponse.Response;
+            var photos = await Repository.GetAsync<List<WorkOrderEntryPhotoDTO>>($"/api/v1/workorderentryphotos/{Id}");
+
+            if (!await Responses.HandleErrorAsync(photos))
+            {
+                Photos = photos.Response ?? [];
+            }
+
+            Model = response.Response;
         }
     }
 
@@ -57,6 +60,7 @@ public partial class EditWorkOrder
 
             if (!await Responses.HandleErrorAsync(response))
             {
+                await EntryPhotoUpload.SendAsync(Repository, Responses, Id, Photos);
                 await Modal.CloseAsync(ModalResult.Ok());
             }
         }

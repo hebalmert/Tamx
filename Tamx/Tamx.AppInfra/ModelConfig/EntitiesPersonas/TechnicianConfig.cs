@@ -8,6 +8,7 @@ public class TechnicianConfig : IEntityTypeConfiguration<Technician>
 {
     public void Configure(EntityTypeBuilder<Technician> builder)
     {
+        builder.HasOne(x => x.Workshop).WithMany().HasForeignKey(x => x.WorkshopId).OnDelete(DeleteBehavior.Restrict);
         builder.HasKey(x => x.TechnicianId);
         builder.Property(x => x.TechnicianId).HasDefaultValueSql("NEWSEQUENTIALID()");
         builder.Property(x => x.DateCreated).HasColumnType("date");

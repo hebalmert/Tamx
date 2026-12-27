@@ -30,42 +30,180 @@ public class PurchasesController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetAsync([FromQuery] PaginationDTO pagination)
     {
-        ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
-        return ResponseHelper.Format(await _service.GetAsync(pagination, context.UserName));
+        try
+        {
+            ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.GetAsync(pagination, context.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
     }
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetAsync(Guid id)
     {
-        ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
-        return ResponseHelper.Format(await _service.GetAsync(id, context.UserName));
+        try
+        {
+            ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.GetAsync(id, context.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
     }
 
     [HttpPost]
     public async Task<IActionResult> PostAsync(Purchase model)
     {
-        ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
-        return ResponseHelper.Format(await _service.AddAsync(model, context.UserName));
+        try
+        {
+            ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.AddAsync(model, context.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
     }
 
     [HttpPost("details")]
     public async Task<IActionResult> AddDetailAsync(PurchaseDetail model)
     {
-        ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
-        return ResponseHelper.Format(await _service.AddDetailAsync(model, context.UserName));
+        try
+        {
+            ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.AddDetailAsync(model, context.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
     }
 
     [HttpPost("{id:guid}/complete")]
     public async Task<IActionResult> CompleteAsync(Guid id, [FromQuery] bool updatePrices)
     {
-        ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
-        return ResponseHelper.Format(await _service.CompleteAsync(id, updatePrices, context.UserName));
+        try
+        {
+            ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.CompleteAsync(id, updatePrices, context.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
     }
 
-    [HttpPost("{id:guid}/cancel")]
-    public async Task<IActionResult> CancelAsync(Guid id)
+    [HttpGet("storagesCombo")]
+    public async Task<IActionResult> StoragesComboAsync()
     {
-        ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
-        return ResponseHelper.Format(await _service.CancelAsync(id, context.UserName));
+        try
+        {
+            ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.StoragesComboAsync(context.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
+    [HttpPut]
+    public async Task<IActionResult> PutAsync(Purchase model)
+    {
+        try
+        {
+            ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.UpdateAsync(model, context.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteAsync(Guid id)
+    {
+        try
+        {
+            ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.DeleteAsync(id, context.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
+    [HttpPut("details")]
+    public async Task<IActionResult> UpdateDetailAsync(PurchaseDetail model)
+    {
+        try
+        {
+            ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.UpdateDetailAsync(model, context.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
+    [HttpDelete("details/{id:guid}")]
+    public async Task<IActionResult> DeleteDetailAsync(Guid id)
+    {
+        try
+        {
+            ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.DeleteDetailAsync(id, context.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
     }
 }

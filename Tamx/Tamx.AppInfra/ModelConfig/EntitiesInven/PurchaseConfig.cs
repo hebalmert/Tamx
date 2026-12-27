@@ -13,5 +13,7 @@ public class PurchaseConfig : IEntityTypeConfiguration<Purchase>
         builder.HasIndex(item => new { item.CorporationId, item.PurchaseNumber }).IsUnique();
         builder.HasOne(item => item.Corporation).WithMany().HasForeignKey(item => item.CorporationId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(item => item.ProductStorage).WithMany().HasForeignKey(item => item.ProductStorageId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(item => item.Supplier).WithMany().HasForeignKey(item => item.SupplierId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(item => new { item.CorporationId, item.SupplierId, item.InvoiceNumber });
     }
 }

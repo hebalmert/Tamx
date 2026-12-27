@@ -1,0 +1,49 @@
+@using Tamx.DomainLogic.EnumTypes
+
+<div class="d-flex justify-content-end mb-2">
+    <ButtonFormBack Icon="fa fa-camera" CssClass="btn-gradient-dark" Style="width:200px" TooTip="@Localizer[nameof(Resource.Photo_TakePhotos)]" OnClick="() => IsCameraOpen = true" />
+</div>
+
+<div class="shots">
+    @foreach (var view in Enum.GetValues<EntryPhotoView>().Where(item => item != EntryPhotoView.Damage))
+    {
+        var photo = Photos.FirstOrDefault(item => item.View == view);
+
+        if (photo == null)
+        {
+            <label class="shot">
+                <i class="fa fa-camera"></i>
+                <span>@ViewName(view)</span>
+                <InputFile accept="image/*" capture="environment" OnChange="args => AddAsync(view, args)" hidden />
+            </label>
+        }
+        else
+        {
+            <EntryPhotoCard Url="@photo.Url"
+                            Caption="@Caption(photo)"
+                            CanRemove="CanRemove(photo)"
+                            RemoveText="@Localizer[nameof(Resource.ButtonDelete)]"
+                            OnRemove="() => RemoveAsync(photo)" />
+        }
+    }
+
+    @foreach (var photo in Photos.Where(item => item.View == EntryPhotoView.Damage))
+    {
+        <EntryPhotoCard Url="@photo.Url"
+                        Caption="@Caption(photo)"
+                        CanRemove="CanRemove(photo)"
+                        RemoveText="@Localizer[nameof(Resource.ButtonDelete)]"
+                        OnRemove="() => RemoveAsync(photo)" />
+    }
+
+    <label class="shot shot--damage">
+        <i class="fa fa-camera"></i>
+        <span>@Localizer[nameof(Resource.Photo_Add)]</span>
+        <InputFile @key="damageKey" accept="image/*" capture="environment" OnChange="args => AddAsync(EntryPhotoView.Damage, args)" hidden />
+    </label>
+</div>
+
+@if (IsCameraOpen)
+{
+    <EntryCamera Photos="Photos" Plate="@Plate" OnChanged="OnChanged" OnClose="() => IsCameraOpen = false" />
+}

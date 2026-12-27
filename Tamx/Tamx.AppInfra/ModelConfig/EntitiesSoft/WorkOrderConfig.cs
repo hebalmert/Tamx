@@ -8,6 +8,7 @@ public class WorkOrderConfig : IEntityTypeConfiguration<WorkOrder>
 {
     public void Configure(EntityTypeBuilder<WorkOrder> builder)
     {
+        builder.HasOne(x => x.Workshop).WithMany().HasForeignKey(x => x.WorkshopId).OnDelete(DeleteBehavior.Restrict);
         builder.HasKey(item => item.WorkOrderId);
         builder.Property(item => item.WorkOrderId).HasDefaultValueSql("NEWSEQUENTIALID()");
         builder.HasIndex(item => new { item.CorporationId, item.WorkOrderNumber }).IsUnique();

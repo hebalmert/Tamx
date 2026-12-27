@@ -2,7 +2,7 @@ using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
 using Tamx.AppFront.Helper.EnumMultilLanguage;
-using Tamx.Domain.EntitiesSoft;
+using Tamx.Domain.EntitiesSoftDTO;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
@@ -45,7 +45,8 @@ public partial class IndexWorkOrder
     private int TotalPages;
     private Guid? SigningWorkOrderId;
 
-    public List<WorkOrder>? WorkOrders { get; set; }
+    public List<WorkOrderListDTO>? WorkOrders { get; set; }
+    private int TotalRecords;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -70,8 +71,8 @@ public partial class IndexWorkOrder
     {
         CurrentPage = page;
         string url = $"{BaseUrl}?page={page}&recordsnumber={PageSize}"
-            + (string.IsNullOrWhiteSpace(Filter) ? string.Empty : $"&filter={Filter}");
-        var response = await Repository.GetAsync<List<WorkOrder>>(url);
+            + (string.IsNullOrWhiteSpace(Filter) ? string.Empty : $"&filter={Uri.EscapeDataString(Filter)}");
+        var response = await Repository.GetAsync<List<WorkOrderListDTO>>(url);
 
         if (await Responses.HandleErrorAsync(response))
         {
@@ -82,6 +83,8 @@ public partial class IndexWorkOrder
         WorkOrders = response.Response;
         TotalPages = int.Parse(
             response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+        TotalRecords = int.Parse(
+            response.HttpResponseMessage.Headers.GetValues("Counting").FirstOrDefault()!);
         await InvokeAsync(StateHasChanged);
     }
 
@@ -180,8 +183,8 @@ public partial class IndexWorkOrder
     {
         var confirmation = await Alerts.FireAsync(new SweetAlertOptions
         {
-            Title = "Generar aceptación",
-            Text = "Se generará el PDF de aceptación de esta orden finalizada.",
+            Title = Localizer[nameof(Resource.Acceptance_Generate)],
+            Text = Localizer[nameof(Resource.Acceptance_GenerateText)],
             Icon = SweetAlertIcon.Question,
             ShowCancelButton = true
         });
@@ -195,7 +198,7 @@ public partial class IndexWorkOrder
 
         if (!await Responses.HandleErrorAsync(response))
         {
-            await Alerts.FireAsync("Aceptación generada", "El PDF fue guardado y está listo para firma.", SweetAlertIcon.Success);
+            await Alerts.FireAsync(Localizer[nameof(Resource.Acceptance_Generate)], Localizer[nameof(Resource.Acceptance_Generated)], SweetAlertIcon.Success);
         }
     }
 
@@ -243,7 +246,7 @@ public partial class IndexWorkOrder
         if (!await Responses.HandleErrorAsync(response))
         {
             SigningWorkOrderId = null;
-            await Alerts.FireAsync("Aceptación firmada", "La firma se incorporó al PDF definitivo.", SweetAlertIcon.Success);
+            await Alerts.FireAsync(Localizer[nameof(Resource.Acceptance_Sign)], Localizer[nameof(Resource.Acceptance_Signed)], SweetAlertIcon.Success);
         }
     }
 
@@ -252,40 +255,14 @@ public partial class IndexWorkOrder
         return EnumMultilLanguage.GetLocalizedName(status);
     }
 
-    private static string GetWorkOrderStatusCssClass(WorkOrderStatus status)
-    {
-        return status switch
-        {
-            WorkOrderStatus.Draft => "badge bg-secondary fs-6 border-0",
-            WorkOrderStatus.Received => "badge bg-warning text-dark fs-6 border-0",
-            WorkOrderStatus.Testing => "badge bg-info text-dark fs-6 border-0",
-            WorkOrderStatus.InProgress => "badge bg-primary fs-6 border-0",
-            WorkOrderStatus.Done => "badge bg-success fs-6 border-0",
-            WorkOrderStatus.Cancelled => "badge bg-dark fs-6 border-0",
-            _ => "badge bg-secondary fs-6 border-0"
-        };
-    }
-
     private string GetPriorityName(WorkOrderPriority priority)
     {
         return EnumMultilLanguage.GetLocalizedName(priority);
     }
 
-    private static string GetClientName(WorkOrder item)
-    {
-        return string.IsNullOrWhiteSpace(item.Client?.BusinessName)
-            ? $"{item.Client?.FirstName} {item.Client?.LastName}".Trim()
-            : item.Client.BusinessName;
-    }
-
-    private static bool CanModify(WorkOrder item)
+    private static bool CanModify(WorkOrderListDTO item)
     {
         return item.Status is not WorkOrderStatus.Done
             and not WorkOrderStatus.Cancelled;
-    }
-
-    private static string GetVehicleName(WorkOrder item)
-    {
-        return item.Vehicle?.DisplayName ?? string.Empty;
     }
 }

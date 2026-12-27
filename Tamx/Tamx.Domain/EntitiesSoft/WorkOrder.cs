@@ -21,6 +21,10 @@ public class WorkOrder
 
     public Guid ClientId { get; set; }
     public Guid VehicleId { get; set; }
+
+    //Placa que tenia el vehiculo cuando se hizo la orden (en USA la placa puede cambiar de carro)
+    [MaxLength(20)]
+    public string? VehiclePlate { get; set; }
     public WorkOrderStatus Status { get; set; } = WorkOrderStatus.Received;
     public WorkOrderPriority Priority { get; set; } = WorkOrderPriority.Normal;
     public DateTime DueDate { get; set; }
@@ -28,6 +32,17 @@ public class WorkOrder
 
     [MaxLength(1000)]
     public string? Notes { get; set; }
+
+    //Como entro el vehiculo: kilometraje y combustible en cuartos (0 = vacio, 4 = lleno)
+    [Range(0, int.MaxValue)]
+    public int? Mileage { get; set; }
+
+    [Range(0, 4)]
+    public int? FuelLevel { get; set; }
+
+    //Golpes y rayones con los que entro
+    [MaxLength(500)]
+    public string? DamageNotes { get; set; }
 
     public decimal Total { get; set; }
 
@@ -38,7 +53,18 @@ public class WorkOrder
     public Vehicle? Vehicle { get; set; }
     public ICollection<WorkOrderDetail>? Details { get; set; }
     public ICollection<WorkOrderHistory>? History { get; set; }
+    public ICollection<WorkOrderDetailPart>? Parts { get; set; }
 
     // Suma de horas estimadas de los servicios de la orden (tiempo estimado de terminado para el cliente).
     [NotMapped] public int TotalEstimatedHours { get; set; }
+
+    [NotMapped]
+    public string VehicleLabel => Vehicle == null
+        ? string.Empty
+        : $"{VehiclePlate ?? Vehicle.Plate} - {Vehicle.Brand} {Vehicle.Model}".Trim();
+
+    //Taller al que pertenece
+    public Guid? WorkshopId { get; set; }
+    public Workshop? Workshop { get; set; }
+
 }

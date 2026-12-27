@@ -1,4 +1,5 @@
-﻿using Tamx.Domain.Entities;
+﻿using Tamx.Domain.EntitiesGen;
+using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesTechnical;
 using Tamx.Domain.EntitiesSoft;
 using Tamx.DomainLogic.EnumTypes;
@@ -24,6 +25,17 @@ public class Technician
     [Required, MaxLength(25)]
     [Display(Name = nameof(Resource.Document), ResourceType = typeof(Resource))]
     public string Document { get; set; } = null!;
+
+    //Telefono en tres partes (pais, operador y numero) para poder notificar por WhatsApp
+    [MaxLength(6, ErrorMessageResourceName = nameof(Resource.Validation_MaxLength), ErrorMessageResourceType = typeof(Resource))]
+    [Display(Name = nameof(Resource.PhoneCode), ResourceType = typeof(Resource))]
+    public string? CodeCountry { get; set; }
+
+    [MaxLength(6, ErrorMessageResourceName = nameof(Resource.Validation_MaxLength), ErrorMessageResourceType = typeof(Resource))]
+    [Display(Name = nameof(Resource.PhoneArea), ResourceType = typeof(Resource))]
+    public string? CodeNumber { get; set; }
+
+    public string FullPhone => string.Join(" ", new[] { CodeCountry, CodeNumber, PhoneNumber }.Where(part => !string.IsNullOrWhiteSpace(part)));
 
     [Required, MaxLength(25)]
     [Display(Name = nameof(Resource.Phone), ResourceType = typeof(Resource))]
@@ -56,4 +68,9 @@ public class Technician
     //Vive en Identity y se consulta al armar la lista, para mostrar el boton de apagarla
     [NotMapped] public bool TwoFactorEnabled { get; set; }
     [NotMapped] public bool ExistsPayment => TecPaymentConfig is not null;
+
+    //Taller al que pertenece
+    public Guid? WorkshopId { get; set; }
+    public Workshop? Workshop { get; set; }
+
 }

@@ -31,8 +31,66 @@ public class SeedDb
         await RunSeedStepAsync("SoftPlans", CheckSoftPlan);
         await RunSeedStepAsync("Corporation", CheckCorporationAsync);
         await RunSeedStepAsync("Registers", CheckRegistersAsync);
+        await RunSeedStepAsync("Workshops", CheckWorkshopsAsync);
+        await RunSeedStepAsync("OrderParts", CheckOrderPartsAsync);
         await RunSeedStepAsync("AdminUser", () => CheckUserAsync("Nexxtplanet", "TrialPro", "hebalmert", "nexxtplanet.soft@gmail.com", "+1 786 503", UserType.Admin));
         await LogSeedCountsAsync();
+    }
+
+    //Cada corporacion arranca con un taller y lo que no tenga taller queda en el primero
+    private async Task CheckWorkshopsAsync()
+    {
+        List<Corporation> corporations = await _context.Corporations.AsNoTracking().ToListAsync();
+
+        foreach (Corporation corporation in corporations)
+        {
+            int corporationId = corporation.CorporationId;
+            Workshop? workshop = await _context.Workshops
+                .Where(x => x.CorporationId == corporationId)
+                .OrderBy(x => x.DateCreated)
+                .FirstOrDefaultAsync();
+
+            if (workshop == null)
+            {
+                workshop = new Workshop
+                {
+                    Name = "Principal",
+                    Address = corporation.Address,
+                    Active = true,
+                    DateCreated = DateTime.UtcNow,
+                    CorporationId = corporationId
+                };
+                _context.Workshops.Add(workshop);
+                await _context.SaveChangesAsync();
+            }
+
+            Guid? id = workshop.WorkshopId;
+            await _context.ProductStorages.Where(x => x.CorporationId == corporationId && x.WorkshopId == null)
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.WorkshopId, id));
+            await _context.Usuarios.Where(x => x.CorporationId == corporationId && x.WorkshopId == null)
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.WorkshopId, id));
+            await _context.Technicians.Where(x => x.CorporationId == corporationId && x.WorkshopId == null)
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.WorkshopId, id));
+            await _context.WorkOrders.Where(x => x.CorporationId == corporationId && x.WorkshopId == null)
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.WorkshopId, id));
+        }
+    }
+
+    //Los productos que colgaban de un servicio pasan a ser lineas de la orden
+    private async Task CheckOrderPartsAsync()
+    {
+        await _context.InventoryMovements
+            .Where(x => x.WorkOrderDetailPartId != null && x.WorkOrderDetailId != null)
+            .ExecuteUpdateAsync(set => set.SetProperty(x => x.WorkOrderDetailId, (Guid?)null));
+
+        await _context.WorkOrderDetailParts
+            .Where(x => x.WorkOrderId == null && x.WorkOrderDetailId != null)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(x => x.WorkOrderId, x => _context.WorkOrderDetails
+                    .Where(detail => detail.WorkOrderDetailId == x.WorkOrderDetailId)
+                    .Select(detail => (Guid?)detail.WorkOrderId)
+                    .FirstOrDefault())
+                .SetProperty(x => x.WorkOrderDetailId, (Guid?)null));
     }
 
     private void LogDatabaseTarget()

@@ -1,0 +1,82 @@
+﻿@page "/inventory/transfers"
+@layout MainLayout
+@attribute [Authorize(Roles = "Administrator,Auxiliar")]
+@using Tamx.Domain.EntitiesInvenDTO
+
+<div class="container pt-4">
+    <IndexBanner Icon="fa fa-right-left"
+                 Title="@Localizer[nameof(Resource.Inv_Transfers)]"
+                 Description="@Localizer[nameof(Resource.Inv_Subtitle_Transfers)]"
+                 Count="TotalRecords" />
+
+    <div class="card p-4 mb-5 tamx-index-card">
+        <div class="tamx-filters">
+            <div class="tamx-filters__wide">
+                <label>@Localizer["Search"]</label>
+                <input type="search" class="form-control" placeholder="@Localizer[nameof(Resource.Inv_SearchDocument)]"
+                       @bind="Filter" @bind:after="ReloadAsync" />
+            </div>
+            <div class="tamx-filters__field">
+                <label>@Localizer[nameof(Resource.Inv_From)]</label>
+                <input type="date" class="form-control" value="@DateFrom?.ToString("yyyy-MM-dd")" @onchange="DateFromChangedAsync" />
+            </div>
+            <div class="tamx-filters__field">
+                <label>@Localizer[nameof(Resource.Inv_To)]</label>
+                <input type="date" class="form-control" value="@DateTo?.ToString("yyyy-MM-dd")" @onchange="DateToChangedAsync" />
+            </div>
+            <div class="ms-auto">
+                <ButtonFormNew TooTip="@Localizer[nameof(Resource.Inv_NewTransfer)]" Style="width:190px" OnClick="ShowCreateAsync" />
+            </div>
+        </div>
+
+        <div class="tamx-grid">
+            <GenericList MyList="Documents">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>@Localizer[nameof(Resource.Inv_Number)]</th>
+                                    <th>@Localizer[nameof(Resource.Inv_Date)]</th>
+                                    <th>@Localizer[nameof(Resource.Inv_Product)]</th>
+                                    <th>@Localizer[nameof(Resource.Inv_From_Storage)]</th>
+                                    <th>@Localizer[nameof(Resource.Inv_To_Storage)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Inv_Quantity)]</th>
+                                    <th>@Localizer[nameof(Resource.Inv_Responsible)]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (InventoryDocumentDTO item in Documents!)
+                                {
+                                    <tr class="row-dbl" @ondblclick="() => ShowDetailAsync(item)">
+                                        <td class="tamx-grid__name text-nowrap">@item.Document</td>
+                                        <td>@item.DateCreated.ToLocalTime().ToString("g")</td>
+                                        <td class="tamx-grid__name">@item.ProductName</td>
+                                        <td>@item.StorageName</td>
+                                        <td>@item.ToStorageName</td>
+                                        <td class="text-end tamx-grid__qty">@item.Quantity.ToString("#,##0.##")</td>
+                                        <td>@item.ResponsibleName</td>
+                                        <td class="text-end text-nowrap" @ondblclick:stopPropagation>
+                                            <ButtonGeneric TooTip="@Localizer[nameof(Resource.ButtonDetails)]"
+                                                           OnClick="() => ShowDetailAsync(item)" />
+                                            <ButtonGeneric Icon="fa fa-print"
+                                                           TooTip="@Localizer[nameof(Resource.Inv_ViewVoucher)]"
+                                                           OnClick="() => Voucher.ShowAsync(item.InventoryMovementId)" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
+
+            <div class="tamx-grid__foot">
+                <Pagination CurrentPage="CurrentPage"
+                            SelectedPage="LoadDocumentsAsync"
+                            TotalPages="TotalPages" />
+            </div>
+        </div>
+    </div>
+</div>

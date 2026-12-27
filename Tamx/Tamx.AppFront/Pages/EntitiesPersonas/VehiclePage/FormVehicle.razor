@@ -1,160 +1,175 @@
 @using Tamx.DomainLogic.EntitiesSoftDTO
 
-<EditForm Model="Vehicle" OnValidSubmit="OnSubmit">
+<EditForm Model="Vehicle" OnValidSubmit="OnSubmit" class="product-form">
     <DataAnnotationsValidator />
-    <ValidationSummary />
 
-    <div class="container-fluid">
-        <div class="row g-3">
-            <div class="col-md-12">
-                <AutoCompleteGuidSelect Label="Cliente"
-                                        ApiUrl="api/v1/clients/loadCombo"
-                                        MinLength="2"
-                                        Value="@(Vehicle.ClientId == Guid.Empty ? null : Vehicle.ClientId)"
-                                        ValueText="@EditClientName"
-                                        OnSelected="ClientSelected" />
-                <ValidationMessage For="@(() => Vehicle.ClientId)" />
+    <div class="product-grid">
+        <div class="product-side vehicle-side">
+            <div class="plate-view">
+                <small>@Localizer[nameof(Resource.Vehicle_Plate)]</small>
+                <strong>@(string.IsNullOrWhiteSpace(Vehicle.Plate) ? "———" : Vehicle.Plate.ToUpperInvariant())</strong>
             </div>
 
-            <div class="col-md-4">
-                <div class="input-group">
-                    <span class="input-group-text" style="width:150px">Placa</span>
-                    <InputText class="form-control text-uppercase" @bind-Value="Vehicle.Plate" />
+            <svg class="vehicle-art" aria-hidden="true" viewBox="0 0 360 170">
+                <path d="M20 112C20 96 30 90 50 87L94 80C116 58 140 45 178 44C218 43 244 56 270 79L320 88C338 93 344 102 342 114C341 121 337 124 330 124L30 124C23 124 20 119 20 112Z" fill="#2b7bf6" />
+                <path d="M112 79C128 63 147 54 172 53L172 79ZM181 53C212 53 232 63 250 80L181 80Z" fill="#d6ebff" />
+                <g fill="#05070f" stroke="#39c6ff" stroke-width="4"><circle cx="92" cy="124" r="23" /><circle cx="268" cy="124" r="23" /></g>
+                <g fill="#ffc345"><circle cx="92" cy="124" r="6" /><circle cx="268" cy="124" r="6" /></g>
+            </svg>
+
+            <div class="vehicle-caption">
+                <strong>@Vehicle.Brand @Vehicle.Model</strong>
+                <span>@Summary</span>
+            </div>
+
+            <div class="side-box side-box--switch">
+                <label for="vehicleActive">@Localizer[nameof(Resource.Active)]</label>
+                <div class="form-check form-switch mb-0">
+                    <InputCheckbox id="vehicleActive" class="form-check-input" role="switch" @bind-Value="Vehicle.Active" />
                 </div>
-                <ValidationMessage For="@(() => Vehicle.Plate)" />
             </div>
+        </div>
 
-            <div class="col-md-4">
-                <GenericSelectWrapper Tmodel="int" Items="Years">
-                    <Body>
-                        <div class="input-group">
-                            <span class="input-group-text" style="width:150px">Año</span>
-                            <select class="form-select" value="@Vehicle.Year" @onchange="YearChanged">
-                                <option value="">[Seleccione año]</option>
-                                @foreach (int year in Years!)
+        <div class="product-data">
+            <div class="row g-2">
+                <div class="col-12">
+                    <label class="field-label">@Localizer[nameof(Resource.Vehicle_Vin)]</label>
+                    <div class="input-group auth-field">
+                        <input class="form-control text-uppercase" maxlength="17" value="@Vehicle.Vin" @oninput="VinChanged" readonly="@IsSearching"
+                               onkeydown="return event.key !== 'Enter';" placeholder="@Localizer[nameof(Resource.Vehicle_VinHint)]" />
+                        <button type="button" class="btn auth-eye" title="@Localizer[nameof(Resource.Vehicle_Scan)]" disabled="@IsSearching" @onclick="() => IsScanning = true">
+                            <i class="fa fa-camera"></i>
+                        </button>
+                        <button type="button" class="btn auth-eye" title="@Localizer[nameof(Resource.Vehicle_VinSearch)]" disabled="@IsSearching" @onclick="DecodeVinAsync">
+                            <i class="fa @(IsSearching ? "fa-spinner fa-spin" : "fa-magnifying-glass")"></i>
+                        </button>
+                    </div>
+                    @if (IsSearching)
+                    {
+                        <small class="text-primary">@Localizer[nameof(Resource.Vehicle_Searching)]</small>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(VinMessage))
+                    {
+                        <small class="@(VinWasFound ? "text-success" : "text-warning")">@VinMessage</small>
+                    }
+                    <ValidationMessage For="@(() => Vehicle.Vin)" />
+                </div>
+                <div class="col-sm-8">
+                    <label class="field-label">@Localizer[nameof(Resource.Client)]</label>
+                    <div class="vehicle-search">
+                        <AutoCompleteGuidSelect Icon="fa fa-user"
+                                                ApiUrl="api/v1/clients/loadCombo"
+                                                MinLength="2"
+                                                Placeholder="@Localizer[nameof(Resource.Vehicle_ClientHint)]"
+                                                Value="@(Vehicle.ClientId == Guid.Empty ? null : Vehicle.ClientId)"
+                                                ValueText="@ClientName"
+                                                OnSelected="ClientSelected"
+                                                OnCleared="ClientCleared" />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <label class="field-label">@Localizer[nameof(Resource.Vehicle_Plate)]</label>
+                    <InputText class="form-control field text-uppercase" @bind-Value="Vehicle.Plate" @bind-Value:after="CheckPlateAsync" />
+                    <ValidationMessage For="@(() => Vehicle.Plate)" />
+                    @if (PlateWarning != null)
+                    {
+                        <small class="text-warning">@PlateWarning</small>
+                    }
+                </div>
+                <div class="col-sm-3">
+                    <label class="field-label">@Localizer[nameof(Resource.Vehicle_Year)]</label>
+                    <GenericSelectWrapper Tmodel="int" Items="Years">
+                        <Body>
+                            <select class="form-select field" value="@Vehicle.Year" @onchange="YearChanged">
+                                <option value="">@Localizer[nameof(Resource.Vehicle_Select)]</option>
+                                @foreach (var item in Years!)
                                 {
-                                    <option value="@year">@year</option>
+                                    <option value="@item">@item</option>
                                 }
                             </select>
-                        </div>
-                    </Body>
-                </GenericSelectWrapper>
-            </div>
-
-            <div class="col-md-4">
-                <GenericSelectWrapper Tmodel="VehicleCatalogItemDTO" Items="Makes">
-                    <Body>
-                        <div class="input-group position-relative">
-                            <span class="input-group-text" style="width:150px">Marca</span>
-                            <input class="form-control"
-                                   placeholder="Escriba la marca..."
-                                   @bind="MakeSearch"
-                                   @bind:event="oninput"
-                                   @bind:after="OnMakeSearchChanged"
-                                   disabled="@(!Vehicle.Year.HasValue)" />
-                            @if (MakeResults?.Any() == true)
-                            {
-                                <ul class="list-group position-absolute w-100 shadow-sm"
-                                    style="top:100%; left:0; z-index:2000; max-height:240px; overflow-y:auto;">
-                                    @foreach (var item in MakeResults)
-                                    {
-                                        <li class="list-group-item list-group-item-action"
-                                            @onclick="() => SelectMakeAsync(item)">
-                                            @item.Name
-                                        </li>
-                                    }
-                                </ul>
-                            }
-                        </div>
-                    </Body>
-                </GenericSelectWrapper>
-                <ValidationMessage For="@(() => Vehicle.Brand)" />
-            </div>
-
-            <div class="col-md-4">
-                <GenericSelectWrapper Tmodel="VehicleCatalogItemDTO" Items="Models">
-                    <Body>
-                        <div class="input-group">
-                            <span class="input-group-text" style="width:150px">Modelo</span>
-                            <select class="form-select" value="@SelectedModelId" @onchange="ModelChanged" disabled="@(string.IsNullOrWhiteSpace(SelectedMakeId) || !Vehicle.Year.HasValue)">
-                                <option value="">[Seleccione modelo]</option>
+                        </Body>
+                    </GenericSelectWrapper>
+                </div>
+                <div class="col-sm-3">
+                    <label class="field-label">@Localizer[nameof(Resource.Vehicle_Brand)]</label>
+                    <GenericSelectWrapper Tmodel="VehicleCatalogItemDTO" Items="Makes">
+                        <Body>
+                            <div class="position-relative">
+                                <input class="form-control field"
+                                       placeholder="@Localizer[nameof(Resource.Vehicle_BrandHint)]"
+                                       @bind="MakeSearch"
+                                       @bind:event="oninput"
+                                       @bind:after="OnMakeSearchChanged"
+                                       disabled="@(!Vehicle.Year.HasValue)" />
+                                @if (MakeResults?.Any() == true)
+                                {
+                                    <ul class="list-group position-absolute w-100 shadow-sm vehicle-makes">
+                                        @foreach (var item in MakeResults)
+                                        {
+                                            <li class="list-group-item list-group-item-action" @onclick="() => SelectMakeAsync(item)">@item.Name</li>
+                                        }
+                                    </ul>
+                                }
+                            </div>
+                        </Body>
+                    </GenericSelectWrapper>
+                    <ValidationMessage For="@(() => Vehicle.Brand)" />
+                </div>
+                <div class="col-sm-3">
+                    <label class="field-label">@Localizer[nameof(Resource.Model)]</label>
+                    <GenericSelectWrapper Tmodel="VehicleCatalogItemDTO" Items="Models">
+                        <Body>
+                            <select class="form-select field" value="@SelectedModelId" @onchange="ModelChanged" disabled="@(string.IsNullOrWhiteSpace(SelectedMakeId) || !Vehicle.Year.HasValue)">
+                                <option value="">@Localizer[nameof(Resource.Vehicle_Select)]</option>
                                 @foreach (var item in Models!)
                                 {
                                     <option value="@item.Value">@item.Name</option>
                                 }
                             </select>
-                        </div>
-                    </Body>
-                </GenericSelectWrapper>
-                <ValidationMessage For="@(() => Vehicle.Model)" />
-            </div>
-
-            <div class="col-md-4">
-                <GenericSelectWrapper Tmodel="VehicleCatalogItemDTO" Items="VehicleTypes">
-                    <Body>
-                        <div class="input-group">
-                            <span class="input-group-text" style="width:150px">Tipo</span>
-                            <select class="form-select" value="@SelectedVehicleTypeId" @onchange="VehicleTypeChanged" disabled="@string.IsNullOrWhiteSpace(SelectedMakeId)">
-                                <option value="">[Seleccione tipo]</option>
+                        </Body>
+                    </GenericSelectWrapper>
+                    <ValidationMessage For="@(() => Vehicle.Model)" />
+                </div>
+                <div class="col-sm-3">
+                    <label class="field-label">@Localizer[nameof(Resource.Vehicle_Type)]</label>
+                    <GenericSelectWrapper Tmodel="VehicleCatalogItemDTO" Items="VehicleTypes">
+                        <Body>
+                            <select class="form-select field" value="@SelectedVehicleTypeId" @onchange="VehicleTypeChanged" disabled="@string.IsNullOrWhiteSpace(SelectedMakeId)">
+                                <option value="">@Localizer[nameof(Resource.Vehicle_Select)]</option>
                                 @foreach (var item in VehicleTypes!)
                                 {
                                     <option value="@item.Value">@item.Name</option>
                                 }
                             </select>
-                        </div>
-                    </Body>
-                </GenericSelectWrapper>
-            </div>
-
-            <div class="col-md-4">
-                <div class="input-group">
-                    <span class="input-group-text" style="width:150px">Color</span>
-                    <InputText class="form-control" @bind-Value="Vehicle.Color" />
+                        </Body>
+                    </GenericSelectWrapper>
                 </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="input-group">
-                    <span class="input-group-text" style="width:150px">Kilometraje</span>
-                    <InputNumber class="form-control" @bind-Value="Vehicle.Mileage" />
+                <div class="col-sm-6">
+                    <label class="field-label">@Localizer[nameof(Resource.Vehicle_Color)]</label>
+                    <InputText class="form-control field" @bind-Value="Vehicle.Color" />
                 </div>
-            </div>
-
-            <div class="col-md-6">
-                <div class="input-group">
-                    <span class="input-group-text" style="width:150px">VIN</span>
-                    <InputText class="form-control text-uppercase" maxlength="17" @bind-Value="Vehicle.Vin" />
-                    <ButtonFormBlue Icon="fa fa-magnifying-glass"
-                                    CssClass="btn-gradient-blue is-sm h-auto"
-                                    TooTip="Consultar VIN"
-                                    OnClick="DecodeVinAsync" />
+                <div class="col-sm-6">
+                    <label class="field-label">@Localizer[nameof(Resource.Vehicle_Mileage)]</label>
+                    <div class="input-group auth-field">
+                        <InputNumber class="form-control" @bind-Value="Vehicle.Mileage" />
+                        <span class="input-group-text">km</span>
+                    </div>
                 </div>
-                <small class="text-muted">Identificador del vehículo. Debe contener 17 caracteres.</small>
-                @if (!string.IsNullOrWhiteSpace(VinMessage))
-                {
-                    <small class="@(VinWasFound ? "text-success" : "text-warning")">@VinMessage</small>
-                }
-                <ValidationMessage For="@(() => Vehicle.Vin)" />
-            </div>
-
-            <div class="col-md-9">
-                <div class="input-group">
-                    <span class="input-group-text" style="width:150px">Observaciones</span>
-                    <InputTextArea class="form-control" @bind-Value="Vehicle.Notes" />
-                </div>
-            </div>
-
-            <div class="col-md-3 d-flex align-items-center">
-                <span class="input-group-text" style="width:150px">Activo</span>
-                <div class="form-check form-switch ms-3">
-                    <InputCheckbox @bind-Value="Vehicle.Active" class="form-check-input" />
+                <div class="col-12">
+                    <label class="field-label">@Localizer[nameof(Resource.Vehicle_Notes)]</label>
+                    <InputTextArea class="form-control field" rows="2" @bind-Value="Vehicle.Notes" />
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="d-flex justify-content-center gap-3 mt-5">
-        <ButtonFormSave IsSaving="IsSaving" />
+    <div class="product-footer">
         <ButtonFormBack OnClick="ReturnAction" />
+        <ButtonFormSave IsSaving="IsSaving" />
     </div>
 </EditForm>
+
+@if (IsScanning)
+{
+    <VinScanner OnRead="VinScannedAsync" OnClose="() => IsScanning = false" />
+}

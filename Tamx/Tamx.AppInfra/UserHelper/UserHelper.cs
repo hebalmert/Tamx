@@ -219,10 +219,18 @@ public class UserHelper : IUserHelper
     //entrada vieja de la app del telefono deja de servir.
     public async Task SetTwoFactorEnabledAsync(User user, bool enabled)
     {
-        await _userManager.SetTwoFactorEnabledAsync(user, enabled);
+        EnsureSucceeded(await _userManager.SetTwoFactorEnabledAsync(user, enabled));
 
         if (!enabled)
-            await _userManager.ResetAuthenticatorKeyAsync(user);
+            EnsureSucceeded(await _userManager.ResetAuthenticatorKeyAsync(user));
+    }
+
+    //Identity no lanza excepcion al fallar: se lanza aqui para que la transaccion haga rollback
+    private static void EnsureSucceeded(IdentityResult result)
+    {
+        if (result.Succeeded) return;
+
+        throw new InvalidOperationException(string.Join(" ", result.Errors.Select(error => error.Description)));
     }
 
     //Diez codigos de un solo uso. Generarlos BORRA los anteriores.

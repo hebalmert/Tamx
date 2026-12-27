@@ -213,6 +213,7 @@ public class ClientPortalService : IClientPortalService
                 string filter = pagination.Filter.Trim();
                 query = query.Where(item =>
                     item.WorkOrderNumber.ToString().Contains(filter)
+                    || item.VehiclePlate!.Contains(filter)
                     || item.Vehicle!.Plate.Contains(filter)
                     || item.Vehicle.Brand.Contains(filter)
                     || item.Vehicle.Model.Contains(filter));

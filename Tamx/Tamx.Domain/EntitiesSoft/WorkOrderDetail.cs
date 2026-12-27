@@ -35,5 +35,4 @@ public class WorkOrderDetail
     public ProductStorage? ProductStorage { get; set; }
     public Technician? Technician { get; set; }
     public ICollection<WorkOrderDetailHistory>? History { get; set; }
-    public ICollection<WorkOrderDetailPart>? Parts { get; set; }
 }

@@ -7,6 +7,7 @@ using Tamx.AppInfra.UserHelper;
 using Tamx.AppService.InterfacePersonas;
 using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesPersonas;
+using Tamx.DomainLogic.EntitiesSoftDTO;
 using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.Pagination;
@@ -89,7 +90,7 @@ public class VehicleService : IVehicleService
         }
     }
 
-    public async Task<ActionResponse<IEnumerable<Vehicle>>> GetAsync(PaginationDTO pagination, string username)
+    public async Task<ActionResponse<IEnumerable<VehicleListDTO>>> GetAsync(PaginationDTO pagination, string username)
     {
         try
         {
@@ -97,12 +98,11 @@ public class VehicleService : IVehicleService
 
             if (user?.CorporationId is not int corporationId)
             {
-                return Fail<IEnumerable<Vehicle>>(nameof(Resource.Generic_AuthIdFail));
+                return Fail<IEnumerable<VehicleListDTO>>(nameof(Resource.Generic_AuthIdFail));
             }
 
             var query = _context.Vehicles
                 .AsNoTracking()
-                .Include(item => item.Client)
                 .Where(item => item.CorporationId == corporationId);
 
             if (!string.IsNullOrWhiteSpace(pagination.Filter))
@@ -114,7 +114,8 @@ public class VehicleService : IVehicleService
                     || EF.Functions.Like(item.Model, $"%{filter}%")
                     || (item.Vin != null && EF.Functions.Like(item.Vin, $"%{filter}%"))
                     || EF.Functions.Like(item.Client!.FirstName, $"%{filter}%")
-                    || EF.Functions.Like(item.Client.LastName, $"%{filter}%"));
+                    || EF.Functions.Like(item.Client.LastName, $"%{filter}%")
+                    || (item.Client.BusinessName != null && EF.Functions.Like(item.Client.BusinessName, $"%{filter}%")));
             }
 
             await _httpContextAccessor.HttpContext!
@@ -123,13 +124,28 @@ public class VehicleService : IVehicleService
             var result = await query
                 .OrderBy(item => item.Plate)
                 .Paginate(pagination)
+                .Select(item => new VehicleListDTO
+                {
+                    VehicleId = item.VehicleId,
+                    Plate = item.Plate,
+                    Brand = item.Brand,
+                    Model = item.Model,
+                    Year = item.Year,
+                    VehicleType = item.VehicleType,
+                    Color = item.Color,
+                    ClientName = string.IsNullOrEmpty(item.Client!.BusinessName)
+                        ? item.Client.FirstName + " " + item.Client.LastName
+                        : item.Client.BusinessName,
+                    Mileage = item.Mileage,
+                    Active = item.Active
+                })
                 .ToListAsync();
 
-            return Success<IEnumerable<Vehicle>>(result);
+            return Success<IEnumerable<VehicleListDTO>>(result);
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<IEnumerable<Vehicle>>(exception);
+            return await _errors.HandleErrorAsync<IEnumerable<VehicleListDTO>>(exception);
         }
     }
 
@@ -163,34 +179,24 @@ public class VehicleService : IVehicleService
 
     public async Task<ActionResponse<Vehicle>> AddAsync(Vehicle model, string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user?.CorporationId is not int corporationId)
-        {
-            return Fail<Vehicle>(nameof(Resource.Generic_AuthIdFail));
-        }
-
-        if (!await ClientBelongsToCorporationAsync(model.ClientId, corporationId))
-        {
-            return Fail<Vehicle>(nameof(Resource.Generic_IdNotFound));
-        }
-
-        await _transaction.BeginTransactionAsync();
-
         try
         {
-            model.VehicleId = Guid.Empty;
-            model.Plate = model.Plate.Trim().ToUpperInvariant();
-            NormalizeAndValidateVin(model);
+            var user = await GetCorporateUserAsync(username);
 
-            if (await VinExistsAsync(model.Vin, corporationId))
+            if (user?.CorporationId is not int corporationId)
             {
-                return FailMessage<Vehicle>("Ya existe un vehÃ­culo registrado con este VIN.");
+                return Fail<Vehicle>(nameof(Resource.Generic_AuthIdFail));
             }
+
+            model.VehicleId = Guid.Empty;
+
+            var error = await ValidateAsync(model, corporationId);
+            if (error != null) return error;
 
             model.CorporationId = corporationId;
             model.DateCreated = DateTime.Today;
 
+            await _transaction.BeginTransactionAsync();
             _context.Vehicles.Add(model);
             await _transaction.SaveChangesAsync();
             await _transaction.CommitTransactionAsync();
@@ -206,39 +212,44 @@ public class VehicleService : IVehicleService
 
     public async Task<ActionResponse<Vehicle>> UpdateAsync(Vehicle model, string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user?.CorporationId is not int corporationId)
-        {
-            return Fail<Vehicle>(nameof(Resource.Generic_AuthIdFail));
-        }
-
-        var current = await _context.Vehicles
-            .AsNoTracking()
-            .FirstOrDefaultAsync(item =>
-                item.VehicleId == model.VehicleId
-                && item.CorporationId == corporationId);
-
-        if (current == null || !await ClientBelongsToCorporationAsync(model.ClientId, corporationId))
-        {
-            return Fail<Vehicle>(nameof(Resource.Generic_IdNotFound));
-        }
-
-        await _transaction.BeginTransactionAsync();
-
         try
         {
-            var updated = _mapper.Map<Vehicle, Vehicle>(model);
-            updated.Plate = updated.Plate.Trim().ToUpperInvariant();
-            NormalizeAndValidateVin(updated);
+            var user = await GetCorporateUserAsync(username);
 
-            if (await VinExistsAsync(updated.Vin, corporationId, updated.VehicleId))
+            if (user?.CorporationId is not int corporationId)
             {
-                return FailMessage<Vehicle>("Ya existe un vehÃ­culo registrado con este VIN.");
+                return Fail<Vehicle>(nameof(Resource.Generic_AuthIdFail));
             }
+
+            var current = await _context.Vehicles
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item =>
+                    item.VehicleId == model.VehicleId
+                    && item.CorporationId == corporationId);
+
+            if (current == null) return Fail<Vehicle>(nameof(Resource.Generic_IdNotFound));
+
+            var updated = _mapper.Map<Vehicle, Vehicle>(model);
+
+            var error = await ValidateAsync(updated, corporationId);
+            if (error != null) return error;
 
             updated.CorporationId = corporationId;
             updated.DateCreated = current.DateCreated;
+
+            await _transaction.BeginTransactionAsync();
+
+            //Las ordenes anteriores que aun no tienen placa se quedan con la que habia
+            if (current.Plate != updated.Plate)
+            {
+                var orders = await _context.WorkOrders
+                    .Where(order => order.VehicleId == current.VehicleId
+                        && order.CorporationId == corporationId
+                        && order.VehiclePlate == null)
+                    .ToListAsync();
+
+                orders.ForEach(order => order.VehiclePlate = current.Plate);
+            }
 
             _context.Vehicles.Update(updated);
             await _transaction.SaveChangesAsync();
@@ -287,6 +298,37 @@ public class VehicleService : IVehicleService
         }
     }
 
+    //Solo informa: la misma placa puede estar en dos carros (otro estado o placa trasladada)
+    public async Task<ActionResponse<PlateCheckDTO>> CheckPlateAsync(string plate, Guid? vehicleId, string username)
+    {
+        try
+        {
+            var user = await GetCorporateUserAsync(username);
+
+            if (user?.CorporationId is not int corporationId)
+            {
+                return Fail<PlateCheckDTO>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            string value = (plate ?? string.Empty).Trim().ToUpperInvariant();
+
+            string? other = await _context.Vehicles
+                .AsNoTracking()
+                .Where(item => item.CorporationId == corporationId
+                    && item.Active
+                    && item.Plate == value
+                    && item.VehicleId != vehicleId)
+                .Select(item => item.Brand + " " + item.Model + " - " + item.Client!.FirstName + " " + item.Client.LastName)
+                .FirstOrDefaultAsync();
+
+            return Success(new PlateCheckDTO { VehicleName = other });
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<PlateCheckDTO>(exception);
+        }
+    }
+
     private async Task<bool> ClientBelongsToCorporationAsync(Guid clientId, int corporationId)
     {
         return clientId != Guid.Empty
@@ -308,24 +350,34 @@ public class VehicleService : IVehicleService
             && (!excludedVehicleId.HasValue || item.VehicleId != excludedVehicleId.Value));
     }
 
-    private static void NormalizeAndValidateVin(Vehicle vehicle)
+    //Deja la placa y el VIN normalizados y devuelve el primer incumplimiento, o null
+    private async Task<ActionResponse<Vehicle>?> ValidateAsync(Vehicle model, int corporationId)
     {
-        if (string.IsNullOrWhiteSpace(vehicle.Vin))
+        //Solo se guarda el ClientId: si viajara el objeto, EF lo grabaria y pisaria el cambio de dueno
+        model.Client = null;
+        model.Corporation = null;
+
+        if (!await ClientBelongsToCorporationAsync(model.ClientId, corporationId))
         {
-            vehicle.Vin = null;
-            return;
+            return Fail<Vehicle>(nameof(Resource.Vehicle_SelectClient));
         }
 
-        string normalizedVin = vehicle.Vin.Trim().Replace(" ", string.Empty).ToUpperInvariant();
+        model.Plate = model.Plate.Trim().ToUpperInvariant();
+        model.Vin = string.IsNullOrWhiteSpace(model.Vin)
+            ? null
+            : model.Vin.Trim().Replace(" ", string.Empty).ToUpperInvariant();
 
-        if (normalizedVin.Length != 17
-            || normalizedVin.Any(character => !char.IsLetterOrDigit(character)
-                || character is 'I' or 'O' or 'Q'))
+        if (model.Vin != null && (model.Vin.Length != 17
+            || model.Vin.Any(character => !char.IsLetterOrDigit(character) || character is 'I' or 'O' or 'Q')))
         {
-            throw new ApplicationException("El VIN debe contener 17 caracteres vÃ¡lidos.");
+            return Fail<Vehicle>(nameof(Resource.Vehicle_VinInvalid));
         }
 
-        vehicle.Vin = normalizedVin;
+        Guid? excluded = model.VehicleId == Guid.Empty ? null : model.VehicleId;
+
+        return await VinExistsAsync(model.Vin, corporationId, excluded)
+            ? Fail<Vehicle>(nameof(Resource.Vehicle_VinExists))
+            : null;
     }
 
     private async Task<User?> GetCorporateUserAsync(string username)
@@ -340,15 +392,6 @@ public class VehicleService : IVehicleService
         {
             WasSuccess = false,
             Message = _localizer[resourceName]
-        };
-    }
-
-    private static ActionResponse<T> FailMessage<T>(string message)
-    {
-        return new ActionResponse<T>
-        {
-            WasSuccess = false,
-            Message = message
         };
     }
 

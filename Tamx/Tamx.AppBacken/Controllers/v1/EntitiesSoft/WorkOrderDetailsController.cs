@@ -83,6 +83,24 @@ public class WorkOrderDetailsController : ControllerBase
         }
     }
 
+    [HttpGet("{workOrderId:guid}/bill")]
+    public async Task<IActionResult> GetBillAsync(Guid workOrderId)
+    {
+        try
+        {
+            ClaimsDTOs claims = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _unitOfWork.GetBillAsync(workOrderId, claims.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
     [HttpGet("form-data")]
     public async Task<IActionResult> GetFormDataAsync([FromQuery] Guid? id = null)
     {

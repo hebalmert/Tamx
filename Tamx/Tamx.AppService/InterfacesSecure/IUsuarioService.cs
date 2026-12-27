@@ -19,5 +19,9 @@ public interface IUsuarioService
 
     Task<ActionResponse<bool>> ResendActivationEmailAsync(Guid id, string urlFront, string username);
 
+    Task<ActionResponse<UserAccountCheckDTO>> CheckAccountAsync(string? userName, string? email, Guid? id, string username);
+
+    Task<ActionResponse<IEnumerable<RoleOptionDTO>>> RoleOptionsAsync();
+
     Task<ActionResponse<bool>> DeleteAsync(Guid id, string username);
 }

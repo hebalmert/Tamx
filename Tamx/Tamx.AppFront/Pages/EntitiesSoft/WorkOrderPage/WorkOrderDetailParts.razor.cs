@@ -1,89 +1,88 @@
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
 using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.EntitiesSoftDTO;
+using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.HttpService;
-using Microsoft.AspNetCore.Components;
+using Tamx.xLanguage.Resources;
 
 namespace Tamx.AppFront.Pages.EntitiesSoft.WorkOrderPage;
 
 public partial class WorkOrderDetailParts
 {
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
     [Inject] private IRepository Repository { get; set; } = null!;
     [Inject] private HttpResponseHandler Responses { get; set; } = null!;
     [Inject] private ModalService Modal { get; set; } = null!;
 
-    [Parameter] public Guid WorkOrderDetailId { get; set; }
+    [Parameter] public Guid WorkOrderId { get; set; }
     [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
 
-    private List<WorkOrderDetailPart>? Parts;
-    private WorkOrderDetailFormDataDTO? FormData;
+    private const string BaseUrl = "api/v1/workorderdetailparts";
+
+    private PartAvailabilityDTO? Availability;
     private WorkOrderDetailPart Model = new() { Quantity = 1 };
+    private string ProductName = string.Empty;
+    private string? AddedName;
+    private int SearchKey;
     private bool IsSaving;
 
-    protected override async Task OnInitializedAsync()
+    private PartStorageDTO? SelectedStock => Availability?.Storages.FirstOrDefault(item => item.Value == Model.ProductStorageId);
+
+    private async Task ProductSelectedAsync(GuidItemModel product)
     {
-        Model.WorkOrderDetailId = WorkOrderDetailId;
-        await LoadAsync();
-        var formResponse = await Repository.GetAsync<WorkOrderDetailFormDataDTO>("/api/v1/workorderdetails/form-data");
-        if (!await Responses.HandleErrorAsync(formResponse))
-        {
-            FormData = formResponse.Response;
-            if (FormData != null)
-            {
-                Model.ProductId = FormData.Products.FirstOrDefault()?.ProductId ?? Guid.Empty;
-                Model.ProductStorageId = FormData.ProductStorages.FirstOrDefault()?.ProductStorageId ?? Guid.Empty;
-            }
-        }
+        AddedName = null;
+        ProductName = product.Name ?? string.Empty;
+        Model.ProductId = product.Value;
+
+        var response = await Repository.GetAsync<PartAvailabilityDTO>($"{BaseUrl}/availability/{WorkOrderId}/{product.Value}");
+        if (await Responses.HandleErrorAsync(response)) return;
+
+        Availability = response.Response;
+        Model.ProductStorageId = Availability?.Storages.FirstOrDefault()?.Value ?? Guid.Empty;
+        Model.PriceLevel = 1;
     }
 
-    private async Task LoadAsync()
+    private void Clear()
     {
-        var response = await Repository.GetAsync<List<WorkOrderDetailPart>>($"/api/v1/workorderdetailparts/{WorkOrderDetailId}");
-        if (!await Responses.HandleErrorAsync(response))
-        {
-            Parts = response.Response ?? [];
-        }
+        Availability = null;
+        Model = new WorkOrderDetailPart { Quantity = 1 };
     }
 
-    private void ProductChanged(ChangeEventArgs eventArgs)
+    private void StorageChanged(ChangeEventArgs args)
     {
-        Model.ProductId = Guid.TryParse(eventArgs.Value?.ToString(), out Guid id) ? id : Guid.Empty;
+        Model.ProductStorageId = Guid.TryParse(args.Value?.ToString(), out Guid id) ? id : Guid.Empty;
     }
 
-    private void StorageChanged(ChangeEventArgs eventArgs)
+    private void PriceChanged(ChangeEventArgs args)
     {
-        Model.ProductStorageId = Guid.TryParse(eventArgs.Value?.ToString(), out Guid id) ? id : Guid.Empty;
+        Model.PriceLevel = int.TryParse(args.Value?.ToString(), out int level) ? level : 1;
     }
 
     private async Task AddAsync()
     {
         if (IsSaving) return;
         IsSaving = true;
+
         try
         {
-            var response = await Repository.PostAsync("/api/v1/workorderdetailparts", Model);
-            if (!await Responses.HandleErrorAsync(response))
-            {
-                Model = new WorkOrderDetailPart
-                {
-                    WorkOrderDetailId = WorkOrderDetailId,
-                    ProductId = FormData?.Products.FirstOrDefault()?.ProductId ?? Guid.Empty,
-                    ProductStorageId = FormData?.ProductStorages.FirstOrDefault()?.ProductStorageId ?? Guid.Empty,
-                    Quantity = 1
-                };
-                await LoadAsync();
-            }
-        }
-        finally { IsSaving = false; }
-    }
+            Model.WorkOrderId = WorkOrderId;
+            var response = await Repository.PostAsync(BaseUrl, Model);
+            if (await Responses.HandleErrorAsync(response)) return;
 
-    private async Task DeleteAsync(Guid id)
-    {
-        var response = await Repository.DeleteAsync($"/api/v1/workorderdetailparts/{id}");
-        if (!await Responses.HandleErrorAsync(response)) await LoadAsync();
+            //Queda lista para buscar el siguiente repuesto
+            AddedName = ProductName;
+            Clear();
+            SearchKey++;
+        }
+        finally
+        {
+            IsSaving = false;
+        }
     }
 
     private Task Return() => Modal.CloseAsync(ModalResult.Ok());
-    private static decimal GetTotal(WorkOrderDetailPart part) => decimal.Round(part.Quantity * part.UnitPrice * (1 + part.TaxRate / 100), 2);
 }

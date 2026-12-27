@@ -164,6 +164,9 @@ public class ManagerService : IManagerService
 
     public async Task<ActionResponse<Manager>> UpdateAsync(Manager modelo, string frontUrl)
     {
+        if (!PhoneParts.IsComplete(modelo.CodeCountry, modelo.CodeNumber, modelo.PhoneNumber))
+            return new ActionResponse<Manager> { WasSuccess = false, Message = _localizer[nameof(Resource.Validation_PhoneParts)] };
+
         var CurrentUser = await _context.Managers.AsNoTracking().Where(x => x.ManagerId == modelo.ManagerId).FirstOrDefaultAsync();
         if (CurrentUser!.UserName != modelo.UserName)
         {
@@ -198,6 +201,8 @@ public class ManagerService : IManagerService
                 FirstName = modelo.FirstName,
                 LastName = modelo.LastName,
                 NroDocument = modelo.NroDocument,
+                CodeCountry = modelo.CodeCountry,
+                CodeNumber = modelo.CodeNumber,
                 PhoneNumber = modelo.PhoneNumber,
                 Address = modelo.Address,
                 Email = modelo.Email,
@@ -235,7 +240,7 @@ public class ManagerService : IManagerService
             {
                 UserCurrent.FirstName = modelo.FirstName;
                 UserCurrent.LastName = modelo.LastName;
-                UserCurrent.PhoneNumber = modelo.PhoneNumber;
+                UserCurrent.PhoneNumber = modelo.FullPhone;
                 UserCurrent.Email = modelo.Email;
                 UserCurrent.PhotoUser = modelo.Imagen;
                 UserCurrent.JobPosition = modelo.Job;
@@ -278,8 +283,16 @@ public class ManagerService : IManagerService
 
     public async Task<ActionResponse<Manager>> AddAsync(Manager Newmodelo, string frontUrl)
     {
+        if (!PhoneParts.IsComplete(Newmodelo.CodeCountry, Newmodelo.CodeNumber, Newmodelo.PhoneNumber))
+            return new ActionResponse<Manager> { WasSuccess = false, Message = _localizer[nameof(Resource.Validation_PhoneParts)] };
+
         User CheckUserName = await _userHelper.GetUserByUserNameAsync(Newmodelo.UserName);
-        if (CheckUserName != null)
+        bool userNameUsed = CheckUserName != null
+            || await _context.Usuarios.AnyAsync(x => x.UserName == Newmodelo.UserName)
+            || await _context.Managers.AnyAsync(x => x.UserName == Newmodelo.UserName)
+            || await _context.Technicians.AnyAsync(x => x.UserName == Newmodelo.UserName)
+            || await _context.Clients.AnyAsync(x => x.UserName == Newmodelo.UserName);
+        if (userNameUsed)
         {
             return new ActionResponse<Manager>
             {
@@ -306,6 +319,8 @@ public class ManagerService : IManagerService
                 FirstName = Newmodelo.FirstName,
                 LastName = Newmodelo.LastName,
                 NroDocument = Newmodelo.NroDocument,
+                CodeCountry = Newmodelo.CodeCountry,
+                CodeNumber = Newmodelo.CodeNumber,
                 PhoneNumber = Newmodelo.PhoneNumber,
                 Address = Newmodelo.Address,
                 Email = Newmodelo.Email,
@@ -525,7 +540,7 @@ public class ManagerService : IManagerService
     private async Task<Response> AcivateUser(Manager manager, string frontUrl)
     {
         User user = await _userHelper.AddUserUsuarioAsync(manager.FirstName, manager.LastName, manager.UserName, manager.Email,
-            manager.PhoneNumber, manager.Address, manager.Job, manager.CorporationId, manager.Imagen!, "Manager", manager.Active, manager.UserType);
+            manager.FullPhone, manager.Address, manager.Job, manager.CorporationId, manager.Imagen!, "Manager", manager.Active, manager.UserType);
 
         return await SendActivationEmailAsync(user, frontUrl);
     }
@@ -543,6 +558,7 @@ public class ManagerService : IManagerService
             _localizer,
             user.FirstName,
             user.LastName,
+            user.UserName,
             user.Pass,
             tokenLink);
 

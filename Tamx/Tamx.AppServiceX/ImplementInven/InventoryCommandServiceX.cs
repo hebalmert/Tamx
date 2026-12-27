@@ -14,6 +14,6 @@ public class InventoryCommandServiceX : IInventoryCommandServiceX
         _service = service;
     }
 
-    public Task<ActionResponse<bool>> TransferAsync(InventoryTransferDTO model, string username) => _service.TransferAsync(model, username);
-    public Task<ActionResponse<bool>> WriteOffAsync(InventoryWriteOffDTO model, string username) => _service.WriteOffAsync(model, username);
+    public Task<ActionResponse<Guid>> TransferAsync(InventoryTransferDTO model, string username) => _service.TransferAsync(model, username);
+    public Task<ActionResponse<Guid>> WriteOffAsync(InventoryWriteOffDTO model, string username) => _service.WriteOffAsync(model, username);
 }

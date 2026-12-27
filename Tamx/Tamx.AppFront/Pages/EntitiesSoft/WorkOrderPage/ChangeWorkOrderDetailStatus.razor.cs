@@ -1,9 +1,11 @@
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
+using Tamx.AppFront.Helper.EnumMultilLanguage;
 using Tamx.Domain.EntitiesSoftDTO;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.HttpService;
+using Tamx.AppFront.Shared;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
@@ -36,16 +38,55 @@ public partial class ChangeWorkOrderDetailStatus
     [Parameter]
     public string? Title { get; set; }
 
+    [Parameter]
+    public string? ServiceName { get; set; }
+
+    [Parameter]
+    public string? OrderInfo { get; set; }
+
+    [Parameter]
+    public string? TechnicianName { get; set; }
+
+    [Inject]
+    private IEnumMultilLanguageService EnumMultilLanguage { get; set; } = null!;
+
     private WorkOrderDetailStatusUpdateDTO Model = new();
     private List<IntItemModel>? StatusOptions;
     private bool IsSaving;
     private string? ValidationMessage;
-    private WorkOrderImageType? GalleryType;
+    private int SelectedTab = 1;
+    private int PhotoCount;
 
-    private void ToggleGallery(WorkOrderImageType imageType)
+    //Los tres pasos del servicio; "en pruebas" solo aparece en registros anteriores
+    private WorkOrderDetailStatus[] Steps => CurrentStatus == WorkOrderDetailStatus.Testing
+        ? [WorkOrderDetailStatus.Pending, WorkOrderDetailStatus.InProgress, WorkOrderDetailStatus.Testing, WorkOrderDetailStatus.Done]
+        : [WorkOrderDetailStatus.Pending, WorkOrderDetailStatus.InProgress, WorkOrderDetailStatus.Done];
+
+    private bool CanSelect(WorkOrderDetailStatus step) => StatusOptions?.Any(item => item.Value == (int)step) == true;
+
+    private string? StepLabel(WorkOrderDetailStatus step)
     {
-        GalleryType = GalleryType == imageType ? null : imageType;
+        if (step == CurrentStatus) return Localizer[nameof(Resource.Status_Current)];
+        if (step == Model.Status) return Localizer[nameof(Resource.Status_Selected)];
+        return CanSelect(step) ? Localizer[nameof(Resource.Status_ChangeTo)] : null;
     }
+
+    private static string StepIcon(WorkOrderDetailStatus step) => step switch
+    {
+        WorkOrderDetailStatus.Pending => "fa fa-clock",
+        WorkOrderDetailStatus.InProgress => "fa fa-wrench",
+        WorkOrderDetailStatus.Testing => "fa fa-vial",
+        _ => "fa fa-check"
+    };
+
+    private string StepCss(WorkOrderDetailStatus step)
+    {
+        if (step == Model.Status && step != CurrentStatus) return "is-on";
+        if (step == CurrentStatus) return "is-current";
+        return CanSelect(step) ? string.Empty : "is-off";
+    }
+
+    private string StatusName(WorkOrderDetailStatus status) => EnumMultilLanguage.GetLocalizedName(status);
 
     protected override async Task OnInitializedAsync()
     {
@@ -58,15 +99,6 @@ public partial class ChangeWorkOrderDetailStatus
         if (!await Responses.HandleErrorAsync(response))
         {
             StatusOptions = response.Response;
-        }
-    }
-
-    private void StatusChanged(ChangeEventArgs eventArgs)
-    {
-        if (int.TryParse(eventArgs.Value?.ToString(), out int value)
-            && Enum.IsDefined(typeof(WorkOrderDetailStatus), value))
-        {
-            Model.Status = (WorkOrderDetailStatus)value;
         }
     }
 

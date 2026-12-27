@@ -3,6 +3,8 @@ using Tamx.Domain.EntitiesPersonas;
 using Tamx.DomainLogic.EntitiesSoftDTO;
 using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.HttpService;
+using Tamx.xLanguage.Resources;
+using Microsoft.Extensions.Localization;
 
 namespace Tamx.AppFront.Pages.EntitiesPersonas.VehiclePage;
 
@@ -10,6 +12,9 @@ public partial class FormVehicle
 {
     [Inject]
     private IRepository Repository { get; set; } = null!;
+
+    [Inject]
+    private IStringLocalizer<Resource> Localizer { get; set; } = null!;
 
     [Parameter, EditorRequired]
     public Vehicle Vehicle { get; set; } = null!;
@@ -40,9 +45,21 @@ public partial class FormVehicle
     private string? SelectedVehicleTypeId { get; set; }
     private string? VinMessage { get; set; }
     private bool VinWasFound { get; set; }
+    private bool IsSearching { get; set; }
+    private bool IsScanning { get; set; }
+    private string? PlateWarning { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
+        //El nombre se guarda aparte y el objeto Client no se devuelve al guardar
+        if (Vehicle.Client != null)
+        {
+            ClientName = string.IsNullOrWhiteSpace(Vehicle.Client.BusinessName)
+                ? $"{Vehicle.Client.FirstName} {Vehicle.Client.LastName}".Trim()
+                : Vehicle.Client.BusinessName;
+            Vehicle.Client = null;
+        }
+
         await LoadYearsAsync();
 
         if (IsEditControl)
@@ -88,16 +105,22 @@ public partial class FormVehicle
         SelectedVehicleTypeId = VehicleTypes?.FirstOrDefault(item => string.Equals(item.Name, Vehicle.VehicleType, StringComparison.OrdinalIgnoreCase))?.Value;
     }
 
-    // Nombre del cliente para precargar el buscador al editar (el vehiculo ya trae su Client).
-    private string? EditClientName => Vehicle?.Client == null
-        ? null
-        : (string.IsNullOrWhiteSpace(Vehicle.Client.BusinessName)
-            ? $"{Vehicle.Client.FirstName} {Vehicle.Client.LastName}".Trim()
-            : Vehicle.Client.BusinessName);
+    private string? ClientName;
+
+    //Debajo del dibujo: ano, tipo y color
+    private string Summary => string.Join(" · ", new[] { Vehicle.Year?.ToString(), Vehicle.VehicleType, Vehicle.Color }
+        .Where(part => !string.IsNullOrWhiteSpace(part)));
 
     private void ClientSelected(GuidItemModel client)
     {
         Vehicle.ClientId = client.Value;
+        ClientName = client.Name;
+    }
+
+    private void ClientCleared()
+    {
+        Vehicle.ClientId = Guid.Empty;
+        ClientName = null;
     }
 
     private async Task YearChanged(ChangeEventArgs eventArgs)
@@ -201,7 +224,63 @@ public partial class FormVehicle
         VehicleTypes = response.Response ?? [];
     }
 
+    //Al completar los 17 caracteres busca solo (escribiendo, pegando o con lector USB)
+    private async Task VinChanged(ChangeEventArgs eventArgs)
+    {
+        Vehicle.Vin = eventArgs.Value?.ToString()?.Trim();
+        VinMessage = null;
+
+        if (Vehicle.Vin?.Length == 17)
+        {
+            await DecodeVinAsync();
+        }
+    }
+
+    private async Task VinScannedAsync(string vin)
+    {
+        IsScanning = false;
+        Vehicle.Vin = vin;
+        await DecodeVinAsync();
+    }
+
+    private async Task CheckPlateAsync()
+    {
+        PlateWarning = null;
+
+        if (string.IsNullOrWhiteSpace(Vehicle.Plate))
+        {
+            return;
+        }
+
+        string route = $"api/v1/vehicles/plate-check?plate={Uri.EscapeDataString(Vehicle.Plate)}&vehicleId={Vehicle.VehicleId}";
+        var response = await Repository.GetAsync<PlateCheckDTO>(route);
+
+        if (response.Response?.VehicleName is string other)
+        {
+            PlateWarning = string.Format(Localizer[nameof(Resource.Vehicle_PlateInUse)], other);
+        }
+    }
+
     private async Task DecodeVinAsync()
+    {
+        if (IsSearching)
+        {
+            return;
+        }
+
+        IsSearching = true;
+
+        try
+        {
+            await LookupVinAsync();
+        }
+        finally
+        {
+            IsSearching = false;
+        }
+    }
+
+    private async Task LookupVinAsync()
     {
         VinMessage = null;
         VinWasFound = false;
@@ -209,7 +288,7 @@ public partial class FormVehicle
 
         if (vin.Length != 17)
         {
-            VinMessage = "El VIN debe contener 17 caracteres para poder consultarlo.";
+            VinMessage = Localizer[nameof(Resource.Vehicle_VinInvalid)];
             return;
         }
 
@@ -217,14 +296,14 @@ public partial class FormVehicle
 
         if (response.Response == null)
         {
-            VinMessage = "No fue posible consultar el VIN.";
+            VinMessage = Localizer[nameof(Resource.Vehicle_VinFail)];
             return;
         }
 
         VehicleVinLookupDTO vehicleData = response.Response;
         Vehicle.Vin = vehicleData.Vin;
         VinWasFound = vehicleData.WasFound;
-        VinMessage = vehicleData.Message ?? "Información del vehículo cargada desde el VIN.";
+        VinMessage = Localizer[vehicleData.WasFound ? nameof(Resource.Vehicle_VinLoaded) : nameof(Resource.Vehicle_VinNotFound)];
 
         if (!vehicleData.WasFound)
         {
@@ -235,7 +314,20 @@ public partial class FormVehicle
         Vehicle.Brand = vehicleData.Brand ?? string.Empty;
         Vehicle.Model = vehicleData.Model ?? string.Empty;
         Vehicle.VehicleType = vehicleData.VehicleType;
+        SelectedModelId = null;
+        SelectedVehicleTypeId = null;
+        Models = [];
+        VehicleTypes = [];
+        MakeResults = null;
+
+        //Sin el catalogo cargado la marca no se podia seleccionar
+        if (Makes == null || Makes.Count == 0)
+        {
+            await LoadMakesAsync();
+        }
+
         SelectedMakeId = EnsureCatalogItem(Makes, Vehicle.Brand);
+        MakeSearch = Vehicle.Brand;
 
         if (string.IsNullOrWhiteSpace(SelectedMakeId))
         {

@@ -60,12 +60,15 @@ public class DataContext : IdentityDbContext<User>
     public DbSet<WorkOrderDetailHistory> WorkOrderDetailHistories => Set<WorkOrderDetailHistory>();
     public DbSet<WorkOrderDetailImage> WorkOrderDetailImages => Set<WorkOrderDetailImage>();
     public DbSet<WorkOrderAcceptance> WorkOrderAcceptances => Set<WorkOrderAcceptance>();
+    public DbSet<WorkOrderEntryPhoto> WorkOrderEntryPhotos => Set<WorkOrderEntryPhoto>();
 
     // EntitiesInven
     public DbSet<ProductStorage> ProductStorages => Set<ProductStorage>();
+    public DbSet<Workshop> Workshops => Set<Workshop>();
     public DbSet<ProductStock> ProductStocks => Set<ProductStock>();
     public DbSet<InventoryMovement> InventoryMovements => Set<InventoryMovement>();
     public DbSet<Purchase> Purchases => Set<Purchase>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<PurchaseDetail> PurchaseDetails => Set<PurchaseDetail>();
 
     // EntitiesSchedule

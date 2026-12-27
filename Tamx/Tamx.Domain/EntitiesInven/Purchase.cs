@@ -1,5 +1,6 @@
 using Tamx.Domain.Entities;
 using Tamx.DomainLogic.EnumTypes;
+using Tamx.xLanguage.Resources;
 using System.ComponentModel.DataAnnotations;
 
 namespace Tamx.Domain.EntitiesInven;
@@ -10,8 +11,12 @@ public class Purchase
     public int PurchaseNumber { get; set; }
     public DateTime PurchaseDate { get; set; } = DateTime.UtcNow;
 
-    [Required, MaxLength(150)]
-    public string SupplierName { get; set; } = null!;
+    //Nulo solo en las compras anteriores al catalogo de proveedores
+    public Guid? SupplierId { get; set; }
+
+    //Copia del nombre del proveedor al momento de comprar
+    [MaxLength(150)]
+    public string SupplierName { get; set; } = string.Empty;
 
     [Required]
     public Guid ProductStorageId { get; set; }
@@ -24,6 +29,7 @@ public class Purchase
 
     public Corporation? Corporation { get; set; }
     public ProductStorage? ProductStorage { get; set; }
+    public Supplier? Supplier { get; set; }
     public ICollection<PurchaseDetail>? Details { get; set; }
 
     public decimal Subtotal => Details?.Sum(item => item.Quantity * item.UnitCost) ?? 0;

@@ -22,6 +22,7 @@ public partial class IndexUsuarios
 
     private int CurrentPage = 1;  //Pagina seleccionada
     private int TotalPages;      //Cantidad total de paginas
+    private int TotalRecords;
     private int PageSize = 20;  //Cantidad de registros por pagina
 
     private const string baseUrl = "api/v1/usuarios";
@@ -66,6 +67,7 @@ public partial class IndexUsuarios
 
         Usuarios = responseHttp.Response;
         TotalPages = int.Parse(responseHttp.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+        TotalRecords = int.TryParse(responseHttp.HttpResponseMessage.Headers.TryGetValues("Counting", out var counting) ? counting.FirstOrDefault() : null, out int records) ? records : 0;
 
         await InvokeAsync(StateHasChanged);
     }
@@ -105,21 +107,6 @@ public partial class IndexUsuarios
         });
     }
 
-    private async Task ShowModalDetailsAsync(Guid id)
-    {
-        var parameters = new Dictionary<string, object>
-        {
-            { "Id", id },
-            { "Title", $"{Localizer[nameof(Resource.UserRole)]}" }
-        };
-
-        await _modalService.ShowAsync(typeof(ManageUsuarioRoles), parameters, async result =>
-        {
-            if (result.Succeeded)
-                await Cargar(CurrentPage);
-        });
-    }
-
     private async Task DeleteAsync(Guid id)
     {
         var result = await _sweetAlert.FireAsync(new SweetAlertOptions
@@ -151,7 +138,7 @@ public partial class IndexUsuarios
         if (errorHandler)
             return;
 
-        await _sweetAlert.FireAsync("Re-Email", "Correo de activacion enviado correctamente.", SweetAlertIcon.Success);
+        await _sweetAlert.FireAsync(Localizer[nameof(Resource.ButtonResendEmail)], Localizer[nameof(Resource.ResendEmail_Success)], SweetAlertIcon.Success);
     }
 
     //El administrador le apaga la verificacion a quien perdio el telefono

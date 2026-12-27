@@ -32,7 +32,7 @@ public class WorkOrderAcceptanceService : IWorkOrderAcceptanceService
                 .Include(x => x.Vehicle)
                 .Include(x => x.Details!).ThenInclude(x => x.ServiceClient)
                 .Include(x => x.Details!).ThenInclude(x => x.Product)
-                .Include(x => x.Details!).ThenInclude(x => x.Parts!).ThenInclude(x => x.Product)
+                .Include(x => x.Parts!).ThenInclude(x => x.Product)
                 .FirstOrDefaultAsync(x => x.WorkOrderId == workOrderId && x.CorporationId == user.CorporationId);
             if (order == null || order.Status != WorkOrderStatus.Done || order.Client == null || order.Vehicle == null) return Fail("La orden debe estar finalizada antes de generar su aceptación.");
             if (await _context.WorkOrderAcceptances.AnyAsync(x => x.WorkOrderId == workOrderId && x.CorporationId == user.CorporationId)) return Fail("La aceptación ya fue generada para esta orden.");
@@ -51,23 +51,8 @@ public class WorkOrderAcceptanceService : IWorkOrderAcceptanceService
                     ref subtotal,
                     ref tax);
 
-                // Las órdenes creadas antes de los repuestos múltiples conservan un solo
-                // producto en el detalle. No debe duplicarse cuando ya existen Parts.
-                if (detail.Parts is { Count: > 0 })
-                {
-                    foreach (WorkOrderDetailPart part in detail.Parts)
-                    {
-                        AddItem(
-                            items,
-                            part.Product?.Name ?? "Repuesto",
-                            part.Quantity,
-                            part.UnitPrice,
-                            part.TaxRate,
-                            ref subtotal,
-                            ref tax);
-                    }
-                }
-                else if (detail.ProductId.HasValue)
+                // Las órdenes antiguas conservan un producto dentro del servicio
+                if (detail.ProductId.HasValue)
                 {
                     AddItem(
                         items,
@@ -80,9 +65,21 @@ public class WorkOrderAcceptanceService : IWorkOrderAcceptanceService
                 }
             }
 
+            foreach (WorkOrderDetailPart part in order.Parts ?? [])
+            {
+                AddItem(
+                    items,
+                    part.Product?.Name ?? "Repuesto",
+                    part.Quantity,
+                    part.UnitPrice,
+                    part.TaxRate,
+                    ref subtotal,
+                    ref tax);
+            }
+
             subtotal = Math.Round(subtotal, 2);
             tax = Math.Round(tax, 2);
-            byte[] bytes = _pdf.Create(new WorkOrderAcceptancePdfDTO { CorporationName = order.Corporation?.Name ?? "TAMX", WorkOrderNumber = order.WorkOrderNumber, ServiceDate = order.CompletedDate ?? DateTime.UtcNow, ClientName = string.IsNullOrWhiteSpace(order.Client.BusinessName) ? $"{order.Client.FirstName} {order.Client.LastName}".Trim() : order.Client.BusinessName, ClientDocument = order.Client.Document, ClientPhone = order.Client.PhoneNumber, Vehicle = order.Vehicle.DisplayName, Notes = order.Notes, Items = items, Subtotal = subtotal, Tax = tax, Total = subtotal + tax });
+            byte[] bytes = _pdf.Create(new WorkOrderAcceptancePdfDTO { CorporationName = order.Corporation?.Name ?? "TAMX", WorkOrderNumber = order.WorkOrderNumber, ServiceDate = order.CompletedDate ?? DateTime.UtcNow, ClientName = string.IsNullOrWhiteSpace(order.Client.BusinessName) ? $"{order.Client.FirstName} {order.Client.LastName}".Trim() : order.Client.BusinessName, ClientDocument = order.Client.Document, ClientPhone = order.Client.FullPhone, Vehicle = order.VehicleLabel, Notes = order.Notes, Items = items, Subtotal = subtotal, Tax = tax, Total = subtotal + tax, Mileage = order.Mileage, FuelLevel = order.FuelLevel, DamageNotes = order.DamageNotes, Photos = await GetEntryPhotosAsync(order) });
             string fileName = $"acceptance-{order.CorporationId}-{order.WorkOrderNumber}-{Guid.NewGuid()}.pdf";
             await _files.SaveFileAsync(bytes, fileName, _settings.ContractConsent, fileName, "application/pdf");
             var acceptance = new WorkOrderAcceptance { WorkOrderId = order.WorkOrderId, FileName = fileName, GeneratedDate = DateTime.UtcNow, CorporationId = order.CorporationId };
@@ -122,6 +119,44 @@ public class WorkOrderAcceptanceService : IWorkOrderAcceptanceService
         }
         catch (Exception ex) { return await _errors.HandleErrorAsync<WorkOrderAcceptance>(ex); }
     }
+    private async Task<List<WorkOrderAcceptancePhotoDTO>> GetEntryPhotosAsync(WorkOrder order)
+    {
+        var photos = await _context.WorkOrderEntryPhotos
+            .AsNoTracking()
+            .Where(x => x.WorkOrderId == order.WorkOrderId && x.CorporationId == order.CorporationId)
+            .OrderBy(x => x.View)
+            .ThenBy(x => x.DateCreated)
+            .ToListAsync();
+
+        List<WorkOrderAcceptancePhotoDTO> result = [];
+
+        foreach (WorkOrderEntryPhoto photo in photos)
+        {
+            var file = await _files.GetFileBase64Async(photo.Imagen, _settings.ImgDamages);
+            if (string.IsNullOrWhiteSpace(file?.Base64)) continue;
+
+            result.Add(new WorkOrderAcceptancePhotoDTO
+            {
+                Label = ViewName(photo.View),
+                Content = Convert.FromBase64String(file.Base64[(file.Base64.IndexOf(',') + 1)..]),
+                DateCreated = photo.DateCreated
+            });
+        }
+
+        return result;
+    }
+
+    private static string ViewName(EntryPhotoView view) => view switch
+    {
+        EntryPhotoView.Front => "Frente",
+        EntryPhotoView.Rear => "Atrás",
+        EntryPhotoView.Left => "Lado izquierdo",
+        EntryPhotoView.Right => "Lado derecho",
+        EntryPhotoView.Dashboard => "Tablero",
+        EntryPhotoView.Interior => "Interior",
+        _ => "Daño"
+    };
+
     private static void AddItem(List<WorkOrderAcceptanceItemDTO> items, string description, decimal quantity, decimal unitPrice, decimal taxRate, ref decimal subtotal, ref decimal tax)
     {
         decimal lineSubtotal = Math.Round(quantity * unitPrice, 2);

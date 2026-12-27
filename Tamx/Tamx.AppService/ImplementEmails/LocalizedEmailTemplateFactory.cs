@@ -9,20 +9,21 @@ namespace Tamx.AppService.ImplementEmails;
 /// </summary>
 internal static class LocalizedEmailTemplateFactory
 {
-    public static string BuildAccountActivation(IStringLocalizer localizer, string? firstName, string? lastName, string? temporaryPassword, string confirmationLink)
+    public static string BuildAccountActivation(IStringLocalizer localizer, string? firstName, string? lastName, string? userName, string? temporaryPassword, string confirmationLink)
         => AccountActivationEmailTemplate.Build(new AccountActivationEmailTemplateModel
         {
             Subject = localizer["AccountActivation_Subject"],
             Title = localizer["AccountActivation_Title"],
-            Hello = localizer["AccountActivation_Hello"],
             Welcome = localizer["AccountActivation_Welcome"],
+            UserNameLabel = localizer["UserName"],
             TemporaryPasswordLabel = localizer["AccountActivation_TemporaryPassword"],
-            Instruction = localizer["AccountActivation_Instruction"],
+            CaseNotice = localizer["AccountActivation_CaseNotice"],
             ButtonText = localizer["AccountActivation_Button"],
             SecurityNotice = localizer["AccountActivation_SecurityNotice"],
             Footer = localizer["AccountActivation_Footer"],
             FirstName = firstName,
             LastName = lastName,
+            UserName = userName,
             TemporaryPassword = temporaryPassword,
             ConfirmationLink = confirmationLink
         });
@@ -44,9 +45,7 @@ internal static class LocalizedEmailTemplateFactory
         => PasswordRecoveryEmailTemplate.Build(new PasswordRecoveryEmailTemplateModel
         {
             Subject = localizer["PasswordRecovery_Subject"],
-            Eyebrow = localizer["PasswordRecovery_Eyebrow"],
             Title = localizer["PasswordRecovery_Title"],
-            Hello = localizer["PasswordRecovery_Hello"],
             Introduction = localizer["PasswordRecovery_Introduction"],
             Instruction = localizer["PasswordRecovery_Instruction"],
             ButtonText = localizer["PasswordRecovery_Button"],

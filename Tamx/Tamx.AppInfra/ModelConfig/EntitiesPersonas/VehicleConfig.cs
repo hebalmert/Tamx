@@ -11,7 +11,7 @@ public class VehicleConfig : IEntityTypeConfiguration<Vehicle>
         builder.HasKey(item => item.VehicleId);
         builder.Property(item => item.VehicleId).HasDefaultValueSql("NEWSEQUENTIALID()");
         builder.Property(item => item.DateCreated).HasColumnType("date");
-        builder.HasIndex(item => new { item.CorporationId, item.Plate }).IsUnique();
+        builder.HasIndex(item => new { item.CorporationId, item.Plate });
         builder.HasIndex(item => new { item.CorporationId, item.Vin })
             .IsUnique()
             .HasFilter("[Vin] IS NOT NULL");

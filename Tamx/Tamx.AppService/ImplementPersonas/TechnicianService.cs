@@ -140,8 +140,13 @@ public class TechnicianService : ITechnicianService
 
     public async Task<ActionResponse<Technician>> AddAsync(Technician model, string username, string frontUrl)
     {
+        if (!PhoneParts.IsComplete(model.CodeCountry, model.CodeNumber, model.PhoneNumber))
+            return new ActionResponse<Technician> { WasSuccess = false, Message = _localizer[nameof(Resource.Validation_PhoneParts)] };
+
         var owner = await GetCorporateUserAsync(username);
         if (owner?.CorporationId is not int corporationId) return Fail<Technician>(nameof(Resource.Generic_AuthIdFail));
+        if (!await WorkshopIsValidAsync(model.WorkshopId, corporationId)) return Fail<Technician>(nameof(Resource.Workshop_Required));
+        model.Workshop = null;
         var uniqueError = await ValidateUniqueAccountAsync(model.UserName, model.Email, null);
         if (uniqueError != null) return uniqueError;
         if (model.Active && !await HasEmailProviderAsync(owner.CorporationId!.Value))
@@ -183,12 +188,17 @@ public class TechnicianService : ITechnicianService
 
     public async Task<ActionResponse<Technician>> UpdateAsync(Technician model, string frontUrl, string username)
     {
+        if (!PhoneParts.IsComplete(model.CodeCountry, model.CodeNumber, model.PhoneNumber))
+            return new ActionResponse<Technician> { WasSuccess = false, Message = _localizer[nameof(Resource.Validation_PhoneParts)] };
+
         var owner = await GetCorporateUserAsync(username);
         if (owner?.CorporationId is not int corporationId) return Fail<Technician>(nameof(Resource.Generic_AuthIdFail));
         var current = await _context.Technicians.AsNoTracking()
             .FirstOrDefaultAsync(x => x.TechnicianId == model.TechnicianId && x.CorporationId == owner.CorporationId);
         if (current == null) return Fail<Technician>(nameof(Resource.Generic_IdNotFound));
 
+        if (!await WorkshopIsValidAsync(model.WorkshopId, corporationId)) return Fail<Technician>(nameof(Resource.Workshop_Required));
+        model.Workshop = null;
         model.UserName = current.UserName;
         var uniqueError = await ValidateUniqueAccountAsync(model.UserName, model.Email, model.TechnicianId);
         if (uniqueError != null) return uniqueError;
@@ -215,7 +225,7 @@ public class TechnicianService : ITechnicianService
                 identity.FirstName = updated.FirstName;
                 identity.LastName = updated.LastName;
                 identity.Email = updated.Email;
-                identity.PhoneNumber = updated.PhoneNumber;
+                identity.PhoneNumber = updated.FullPhone;
                 identity.PhotoUser = updated.Imagen;
                 identity.JobPosition = "Technician";
                 identity.Active = updated.Active;
@@ -327,7 +337,7 @@ public class TechnicianService : ITechnicianService
     private async Task<Response> ActivateUserAsync(Technician model, string frontUrl)
     {
         var user = await _users.AddUserUsuarioAsync(model.FirstName, model.LastName, model.UserName, model.Email,
-            model.PhoneNumber, model.Address, "Technician", model.CorporationId, model.Imagen ?? string.Empty,
+            model.FullPhone, model.Address, "Technician", model.CorporationId, model.Imagen ?? string.Empty,
             "Technician", model.Active, UserType.Technician);
         if (user == null) return new Response { IsSuccess = false, Message = _localizer[nameof(Resource.Generic_UserCreationFail)] };
         return await SendActivationEmailAsync(user, frontUrl);
@@ -338,7 +348,7 @@ public class TechnicianService : ITechnicianService
         string token = await _users.GenerateEmailConfirmationTokenAsync(user);
         string link = $"{frontUrl}/api/accounts/ConfirmEmail?userid={user.Id}&token={token}";
         string subject = _localizer["AccountActivation_Subject"];
-        string body = LocalizedEmailTemplateFactory.BuildAccountActivation(_localizer, user.FirstName, user.LastName, user.Pass, link);
+        string body = LocalizedEmailTemplateFactory.BuildAccountActivation(_localizer, user.FirstName, user.LastName, user.UserName, user.Pass, link);
         return await SendCorporateEmailAsync(user, subject, body);
     }
 
@@ -382,4 +392,10 @@ public class TechnicianService : ITechnicianService
 
     private ActionResponse<T> Fail<T>(string resourceName) => new() { WasSuccess = false, Message = _localizer[resourceName] };
     private static ActionResponse<T> Success<T>(T result) => new() { WasSuccess = true, Result = result };
+
+    private Task<bool> WorkshopIsValidAsync(Guid? workshopId, int corporationId)
+    {
+        return _context.Workshops.AnyAsync(x => x.WorkshopId == workshopId && x.CorporationId == corporationId);
+    }
+
 }

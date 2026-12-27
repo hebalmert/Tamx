@@ -3,7 +3,7 @@ using Microsoft.Extensions.Localization;
 using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
-using Tamx.Domain.EntitiesInven;
+using Tamx.Domain.EntitiesInvenDTO;
 using Tamx.HttpService;
 using Microsoft.AspNetCore.Components;
 
@@ -33,8 +33,9 @@ public partial class IndexProductStorage
     private string Filter = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
+    private int TotalRecords;
 
-    public List<ProductStorage>? Storages { get; set; }
+    public List<ProductStorageListDTO>? Storages { get; set; }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -64,7 +65,7 @@ public partial class IndexProductStorage
                 ? string.Empty
                 : $"&filter={Uri.EscapeDataString(Filter)}");
 
-        var response = await Repository.GetAsync<List<ProductStorage>>(url);
+        var response = await Repository.GetAsync<List<ProductStorageListDTO>>(url);
 
         if (await Responses.HandleErrorAsync(response))
         {
@@ -75,6 +76,7 @@ public partial class IndexProductStorage
         Storages = response.Response;
         TotalPages = int.Parse(
             response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+        TotalRecords = int.Parse(response.HttpResponseMessage.Headers.GetValues("Counting").FirstOrDefault()!);
 
         await InvokeAsync(StateHasChanged);
     }
@@ -90,7 +92,7 @@ public partial class IndexProductStorage
             parameters = new Dictionary<string, object>
             {
                 { "Id", id! },
-                { "Title", "Editar bodega" }
+                { "Title", Localizer[nameof(Resource.Inv_EditStorage)].Value }
             };
         }
         else
@@ -98,7 +100,7 @@ public partial class IndexProductStorage
             component = typeof(CreateProductStorage);
             parameters = new Dictionary<string, object>
             {
-                { "Title", "Nueva bodega" }
+                { "Title", Localizer[nameof(Resource.Inv_NewStorage)].Value }
             };
         }
 
@@ -108,10 +110,10 @@ public partial class IndexProductStorage
             {
                 await LoadAsync(CurrentPage);
                 await Alerts.FireAsync(
-                    isEdit ? "Bodega actualizada" : "Bodega creada",
+                    isEdit ? Localizer[nameof(Resource.Inv_StorageUpdated)].Value : Localizer[nameof(Resource.Inv_StorageCreated)].Value,
                     isEdit
-                        ? "La bodega fue actualizada correctamente."
-                        : "La bodega fue creada correctamente.",
+                        ? Localizer[nameof(Resource.Inv_StorageUpdatedText)].Value
+                        : Localizer[nameof(Resource.Inv_StorageCreatedText)].Value,
                     SweetAlertIcon.Success);
             }
         });
@@ -121,12 +123,12 @@ public partial class IndexProductStorage
     {
         var confirm = await Alerts.FireAsync(new SweetAlertOptions
         {
-            Title = "Eliminar bodega",
-            Text = "¿Desea eliminar esta bodega?",
+            Title = Localizer[nameof(Resource.Inv_DeleteStorage)].Value,
+            Text = Localizer[nameof(Resource.Inv_DeleteStorageAsk)].Value,
             Icon = SweetAlertIcon.Question,
             ShowCancelButton = true,
-            ConfirmButtonText = "Eliminar",
-            CancelButtonText = "Cancelar"
+            ConfirmButtonText = Localizer[nameof(Resource.Inv_Delete)].Value,
+            CancelButtonText = Localizer[nameof(Resource.Inv_Cancel)].Value
         });
 
         if (confirm.IsDismissed || confirm.Value != "true")
@@ -143,8 +145,8 @@ public partial class IndexProductStorage
 
         await LoadAsync(CurrentPage);
         await Alerts.FireAsync(
-            "Bodega eliminada",
-            "La bodega fue eliminada correctamente.",
+            Localizer[nameof(Resource.Inv_StorageDeleted)].Value,
+            Localizer[nameof(Resource.Inv_StorageDeletedText)].Value,
             SweetAlertIcon.Success);
     }
 }

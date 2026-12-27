@@ -1,82 +1,134 @@
-<EditForm Model="WorkOrder" OnValidSubmit="OnSubmit">
+﻿@using Tamx.DomainLogic.EnumTypes
+
+<EditForm Model="WorkOrder" OnValidSubmit="OnSubmit" class="product-form">
     <DataAnnotationsValidator />
-    <ValidationSummary />
 
-    <div class="row g-3">
-        <div class="col-md-6">
-            <div class="input-group">
-                <span class="input-group-text" style="width:150px">
-                    @Localizer[nameof(Resource.WorkOrder_DateCreated)]
-                </span>
-                <input class="form-control"
-                       value="@GetDateCreatedDisplay()"
-                       readonly />
+    <div class="product-grid">
+        <div class="product-side vehicle-side">
+            <div class="plate-view">
+                <small>@Localizer[nameof(Resource.Vehicle_Plate)]</small>
+                <strong>@(ShownPlate ?? "———")</strong>
+            </div>
+
+            <svg class="vehicle-art" aria-hidden="true" viewBox="0 0 360 170">
+                <path d="M20 112C20 96 30 90 50 87L94 80C116 58 140 45 178 44C218 43 244 56 270 79L320 88C338 93 344 102 342 114C341 121 337 124 330 124L30 124C23 124 20 119 20 112Z" fill="#2b7bf6" />
+                <path d="M112 79C128 63 147 54 172 53L172 79ZM181 53C212 53 232 63 250 80L181 80Z" fill="#d6ebff" />
+                <g fill="#05070f" stroke="#39c6ff" stroke-width="4"><circle cx="92" cy="124" r="23" /><circle cx="268" cy="124" r="23" /></g>
+                <g fill="#ffc345"><circle cx="92" cy="124" r="6" /><circle cx="268" cy="124" r="6" /></g>
+            </svg>
+
+            @if (Reception != null)
+            {
+                <div class="vehicle-caption">
+                    <strong>@Reception.Brand @Reception.Model</strong>
+                    <span>@Summary</span>
+                </div>
+
+                <div class="side-box side-info">
+                    <small>@Localizer[nameof(Resource.Client)]</small>
+                    <span>@Reception.ClientName</span>
+                    <span>@Reception.ClientPhone</span>
+                </div>
+
+                <div class="side-box side-info">
+                    <small>@Localizer[nameof(Resource.WorkOrder_LastVisit)]</small>
+                    <span>@LastVisit</span>
+                </div>
+
+                @if (Reception.OpenOrderNumber != null)
+                {
+                    <div class="side-box side-info side-info--alert">
+                        <span>@string.Format(Localizer[nameof(Resource.WorkOrder_OpenOrderNumber)], Reception.OpenOrderNumber)</span>
+                    </div>
+                }
+            }
+
+            <div class="side-box side-info">
+                <small>@Localizer[nameof(Resource.WorkOrder_Number)]</small>
+                <span>@OrderCaption</span>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <GenericSelectWrapper Tmodel="GuidItemModel" Items="FormData?.Clients">
-                <Body>
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:150px">@Localizer["WorkOrder_Client"]</span>
-                        <select class="form-select" @bind="WorkOrder.ClientId">
-                            @foreach (var item in FormData!.Clients)
-                            {
-                                <option value="@item.Value">@item.Name</option>
-                            }
-                        </select>
-                    </div>
-                </Body>
-            </GenericSelectWrapper>
-        </div>
-
-        <div class="col-md-6">
-            <GenericSelectWrapper Tmodel="GuidItemModel" Items="FormData?.Vehicles">
-                <Body>
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:150px">Vehiculo</span>
-                        <select class="form-select" @bind="WorkOrder.VehicleId">
-                            @foreach (var item in FormData!.Vehicles)
-                            {
-                                <option value="@item.Value">@item.Name</option>
-                            }
-                        </select>
-                    </div>
-                </Body>
-            </GenericSelectWrapper>
-        </div>
-
-        <div class="col-md-6">
-            <div class="input-group">
-                <span class="input-group-text" style="width:150px">@Localizer["WorkOrder_DueDate"]</span>
-                <InputDate class="form-control" @bind-Value="WorkOrder.DueDate" />
+        <div class="product-data">
+            <div class="reception-tabs">
+                <button type="button" class="@(ShowPhotos ? null : "on")" @onclick="() => ShowPhotos = false">
+                    @Localizer[nameof(Resource.WorkOrder_TabReception)]
+                </button>
+                <button type="button" class="@(ShowPhotos ? "on" : null)" @onclick="() => ShowPhotos = true">
+                    @Localizer[nameof(Resource.WorkOrder_TabPhotos)] (@Photos.Count)
+                </button>
             </div>
-        </div>
 
-        <div class="col-md-6">
-            <div class="input-group">
-                <span class="input-group-text" style="width:150px">@Localizer["WorkOrder_Priority"]</span>
-                <select class="form-select"
-                        value="@((int)WorkOrder.Priority)"
-                        @onchange="PriorityChanged">
-                    @foreach (var item in FormData?.Priorities ?? [])
+            <div class="@(ShowPhotos ? null : "d-none")">
+                <EntryPhotos Photos="Photos" Plate="@ShownPlate" Locked="IsReceived" OnChanged="StateHasChanged" />
+                <label class="field-label mt-2">@Localizer[nameof(Resource.WorkOrder_Damage)]</label>
+                <InputTextArea class="form-control field" rows="2" maxlength="500" readonly="@IsReceived" @bind-Value="WorkOrder.DamageNotes" />
+                <small class="text-muted">@Localizer[nameof(Resource.WorkOrder_PhotosHint)]</small>
+            </div>
+
+            <div class="row g-2 @(ShowPhotos ? "d-none" : null)">
+                <div class="col-12">
+                    <label class="field-label">@Localizer[nameof(Resource.Vehicle_Field)]</label>
+                    <div class="vehicle-search" onkeydown="return event.key !== 'Enter';">
+                        <AutoCompleteGuidSelect Icon="fa fa-car"
+                                                ApiUrl="api/v1/workorders/vehicle-combo"
+                                                MinLength="2"
+                                                Placeholder="@Localizer[nameof(Resource.WorkOrder_VehicleHint)]"
+                                                Value="@(WorkOrder.VehicleId == Guid.Empty ? null : WorkOrder.VehicleId)"
+                                                ValueText="@VehicleText"
+                                                OnSelected="VehicleSelectedAsync"
+                                                OnCleared="VehicleCleared" />
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="field-label">@Localizer[nameof(Resource.WorkOrder_Report)]</label>
+                    <InputTextArea class="form-control field" rows="4" maxlength="1000" @bind-Value="WorkOrder.Notes" />
+                </div>
+                <div class="col-sm-6">
+                    <label class="field-label">@Localizer[nameof(Resource.WorkOrder_Mileage)]</label>
+                    <div class="input-group auth-field">
+                        <InputNumber class="form-control" @bind-Value="WorkOrder.Mileage" />
+                        <span class="input-group-text">km</span>
+                    </div>
+                    @if (WorkOrder.Mileage < Reception?.Mileage)
                     {
-                        <option value="@item.Value">@item.Name</option>
+                        <small class="text-warning">@string.Format(Localizer[nameof(Resource.WorkOrder_MileageLower)], Reception!.Mileage!.Value.ToString("N0"))</small>
                     }
-                </select>
-            </div>
-        </div>
-
-        <div class="col-12">
-            <div class="input-group">
-                <span class="input-group-text" style="width:150px">@Localizer["WorkOrder_Notes"]</span>
-                <InputTextArea class="form-control" @bind-Value="WorkOrder.Notes" />
+                </div>
+                <div class="col-sm-6">
+                    <label class="field-label">@Localizer[nameof(Resource.WorkOrder_Fuel)]</label>
+                    <div class="segmented">
+                        @for (int i = 0; i < FuelMarks.Length; i++)
+                        {
+                            int level = i;
+                            <button type="button" class="@(WorkOrder.FuelLevel == level ? "on" : WorkOrder.FuelLevel > level ? "fill" : null)"
+                                    @onclick="() => WorkOrder.FuelLevel = level">
+                                @FuelMarks[level]
+                            </button>
+                        }
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <label class="field-label">@Localizer[nameof(Resource.WorkOrder_DueDate)]</label>
+                    <InputDate class="form-control field" @bind-Value="WorkOrder.DueDate" />
+                </div>
+                <div class="col-sm-6">
+                    <label class="field-label">@Localizer[nameof(Resource.WorkOrder_Priority)]</label>
+                    <div class="segmented">
+                        @foreach (var item in Enum.GetValues<WorkOrderPriority>())
+                        {
+                            <button type="button" class="@(WorkOrder.Priority == item ? "on" : null)" @onclick="() => WorkOrder.Priority = item">
+                                @EnumMultilLanguage.GetLocalizedName(item)
+                            </button>
+                        }
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="d-flex justify-content-center gap-3 mt-4">
-        <ButtonFormSave IsSaving="IsSaving" />
+    <div class="product-footer">
         <ButtonFormBack OnClick="ReturnAction" />
+        <ButtonFormSave IsSaving="IsSaving" />
     </div>
 </EditForm>

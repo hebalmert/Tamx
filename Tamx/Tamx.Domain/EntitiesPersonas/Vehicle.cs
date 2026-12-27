@@ -1,4 +1,5 @@
 using Tamx.Domain.Entities;
+using Tamx.xLanguage.Resources;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -11,13 +12,19 @@ public class Vehicle
 
     public Guid ClientId { get; set; }
 
-    [Required, MaxLength(20)]
+    [Required(ErrorMessageResourceName = nameof(Resource.Validation_Required), ErrorMessageResourceType = typeof(Resource))]
+    [MaxLength(20, ErrorMessageResourceName = nameof(Resource.Validation_MaxLength), ErrorMessageResourceType = typeof(Resource))]
+    [Display(Name = nameof(Resource.Vehicle_Plate), ResourceType = typeof(Resource))]
     public string Plate { get; set; } = null!;
 
-    [Required, MaxLength(80)]
+    [Required(ErrorMessageResourceName = nameof(Resource.Validation_Required), ErrorMessageResourceType = typeof(Resource))]
+    [MaxLength(80, ErrorMessageResourceName = nameof(Resource.Validation_MaxLength), ErrorMessageResourceType = typeof(Resource))]
+    [Display(Name = nameof(Resource.Vehicle_Brand), ResourceType = typeof(Resource))]
     public string Brand { get; set; } = null!;
 
-    [Required, MaxLength(80)]
+    [Required(ErrorMessageResourceName = nameof(Resource.Validation_Required), ErrorMessageResourceType = typeof(Resource))]
+    [MaxLength(80, ErrorMessageResourceName = nameof(Resource.Validation_MaxLength), ErrorMessageResourceType = typeof(Resource))]
+    [Display(Name = nameof(Resource.Model), ResourceType = typeof(Resource))]
     public string Model { get; set; } = null!;
 
     [MaxLength(80)]
@@ -33,7 +40,7 @@ public class Vehicle
     public int? Mileage { get; set; }
 
     [MaxLength(17)]
-    [RegularExpression("^[A-HJ-NPR-Z0-9]{17}$")]
+    [RegularExpression("^[A-HJ-NPR-Za-hj-npr-z0-9]{17}$", ErrorMessageResourceName = nameof(Resource.Vehicle_VinInvalid), ErrorMessageResourceType = typeof(Resource))]
     public string? Vin { get; set; }
 
     [MaxLength(1000)]

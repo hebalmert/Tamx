@@ -65,6 +65,25 @@ public class VehiclesController : ControllerBase
         }
     }
 
+    [HttpGet("plate-check")]
+    public async Task<IActionResult> CheckPlateAsync([FromQuery] string plate, [FromQuery] Guid? vehicleId)
+    {
+        try
+        {
+            ClaimsDTOs userClaimsInfo = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            var response = await _unitOfWork.CheckPlateAsync(plate, vehicleId, userClaimsInfo.UserName);
+            return ResponseHelper.Format(response);
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetAsync(Guid id)
     {

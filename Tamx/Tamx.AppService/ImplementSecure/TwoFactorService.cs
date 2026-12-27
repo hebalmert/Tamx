@@ -3,6 +3,7 @@ using Microsoft.Extensions.Localization;
 using QRCoder;
 using Tamx.AppInfra;
 using Tamx.AppInfra.ErrorHandling;
+using Tamx.AppInfra.Transactions;
 using Tamx.AppInfra.UserHelper;
 using Tamx.AppService.InterfacesSecure;
 using Tamx.Domain.Entities;
@@ -30,17 +31,20 @@ public class TwoFactorService : ITwoFactorService
     private readonly IUserHelper _userHelper;
     private readonly HttpErrorHandler _httpErrorHandler;
     private readonly IStringLocalizer _localizer;
+    private readonly ITransactionManager _transaction;
 
     public TwoFactorService(
         DataContext context,
         IUserHelper userHelper,
         HttpErrorHandler httpErrorHandler,
-        IStringLocalizer localizer)
+        IStringLocalizer localizer,
+        ITransactionManager transaction)
     {
         _context = context;
         _userHelper = userHelper;
         _httpErrorHandler = httpErrorHandler;
         _localizer = localizer;
+        _transaction = transaction;
     }
 
     public async Task<ActionResponse<TwoFactorStatusDTO>> GetStatusAsync(string username)
@@ -111,14 +115,24 @@ public class TwoFactorService : ITwoFactorService
             if (!await _userHelper.VerifyAuthenticatorCodeAsync(user, Limpiar(code)))
                 return Fail<List<string>>(nameof(Resource.TwoFa_CodeInvalid));
 
+            await _transaction.BeginTransactionAsync();
             await _userHelper.SetTwoFactorEnabledAsync(user, true);
 
-            var codigos = await _userHelper.GenerateRecoveryCodesAsync(user);
+            var codigos = (await _userHelper.GenerateRecoveryCodesAsync(user)).ToList();
+            if (codigos.Count == 0)
+            {
+                //Sin codigos de respaldo no se activa
+                await _transaction.RollbackTransactionAsync();
+                return Fail<List<string>>(nameof(Resource.Generic_UnexpectedError));
+            }
 
-            return Success(codigos.ToList());
+            await _transaction.CommitTransactionAsync();
+
+            return Success(codigos);
         }
         catch (Exception ex)
         {
+            await _transaction.RollbackTransactionAsync();
             return await _httpErrorHandler.HandleErrorAsync<List<string>>(ex);
         }
     }
@@ -134,15 +148,23 @@ public class TwoFactorService : ITwoFactorService
             if (!user.TwoFactorEnabled)
                 return Fail<bool>(nameof(Resource.TwoFa_NotEnabled));
 
+            //Un codigo de respaldo se consume al verificarlo: va dentro de la transaccion
+            await _transaction.BeginTransactionAsync();
+
             if (!await _userHelper.VerifyTwoFactorCodeAsync(user, code))
+            {
+                await _transaction.RollbackTransactionAsync();
                 return Fail<bool>(nameof(Resource.TwoFa_CodeInvalid));
+            }
 
             await _userHelper.SetTwoFactorEnabledAsync(user, false);
+            await _transaction.CommitTransactionAsync();
 
             return Success(true);
         }
         catch (Exception ex)
         {
+            await _transaction.RollbackTransactionAsync();
             return await _httpErrorHandler.HandleErrorAsync<bool>(ex);
         }
     }
@@ -190,12 +212,15 @@ public class TwoFactorService : ITwoFactorService
             if (admin.CorporationId > 0 && user.CorporationId != admin.CorporationId)
                 return AuthFail<bool>();
 
+            await _transaction.BeginTransactionAsync();
             await _userHelper.SetTwoFactorEnabledAsync(user, false);
+            await _transaction.CommitTransactionAsync();
 
             return Success(true);
         }
         catch (Exception ex)
         {
+            await _transaction.RollbackTransactionAsync();
             return await _httpErrorHandler.HandleErrorAsync<bool>(ex);
         }
     }

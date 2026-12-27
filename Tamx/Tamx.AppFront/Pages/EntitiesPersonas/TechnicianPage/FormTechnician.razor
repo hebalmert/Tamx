@@ -1,103 +1,76 @@
-<EditForm Model="Technician" OnValidSubmit="OnSubmit">
+<EditForm Model="Technician" OnValidSubmit="OnSubmit" class="product-form">
     <DataAnnotationsValidator />
 
-    <div class="container">
-        <div class="row mb-2">
-            <div class="col-md-6">
-                <InputImageGeneral ImageSelected="ImageSelected" ImageUrl="@ImageUrl" />
-            </div>
+    <div class="product-grid">
+        <div class="product-side user-side">
+            <InputImageGeneral ImageSelected="ImageSelected" ImageUrl="@ImageUrl" />
 
-            <div class="col-md-6">
-                <div class="mb-2">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:150px">
-                            @Localizer[nameof(Resource.FirstName)]
-                        </span>
-                        <InputText class="form-control" @bind-Value="Technician.FirstName" />
-                    </div>
-                    <ValidationMessage For="@(() => Technician.FirstName)" />
-                </div>
-
-                <div class="mb-2">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:150px">
-                            @Localizer[nameof(Resource.LastName)]
-                        </span>
-                        <InputText class="form-control" @bind-Value="Technician.LastName" />
-                    </div>
-                    <ValidationMessage For="@(() => Technician.LastName)" />
-                </div>
-
-                <div class="mb-2">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:150px">
-                            @Localizer[nameof(Resource.NroDocuement)]
-                        </span>
-                        <InputText class="form-control" @bind-Value="Technician.Document" />
-                    </div>
-                    <ValidationMessage For="@(() => Technician.Document)" />
-                </div>
-
-                <div class="mb-2">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:150px">
-                            @Localizer[nameof(Resource.Phone)]
-                        </span>
-                        <InputText class="form-control" @bind-Value="Technician.PhoneNumber" />
-                    </div>
-                    <ValidationMessage For="@(() => Technician.PhoneNumber)" />
+            <div class="side-box side-box--switch">
+                <label for="technicianActive">@Localizer[nameof(Resource.Active)]</label>
+                <div class="form-check form-switch mb-0">
+                    <InputCheckbox id="technicianActive" class="form-check-input" role="switch" @bind-Value="Technician.Active" />
                 </div>
             </div>
         </div>
 
-        <div class="row mb-2">
-            <div class="input-group">
-                <span class="input-group-text" style="width:150px">
-                    @Localizer[nameof(Resource.Address)]
-                </span>
-                <InputTextArea class="form-control" @bind-Value="Technician.Address" />
+        <div class="product-data">
+            <div class="row g-2">
+            <div class="col-sm-6">
+                <label class="field-label">@Localizer[nameof(Resource.FirstName)]</label>
+                <InputText class="form-control field" @bind-Value="Technician.FirstName" />
+                <ValidationMessage For="@(() => Technician.FirstName)" />
             </div>
-            <ValidationMessage For="@(() => Technician.Address)" />
-        </div>
-
-        <div class="row mb-2">
-            <div class="col-md-6">
-                <div class="input-group">
-                    <span class="input-group-text" style="width:150px">
-                        @Localizer[nameof(Resource.Email)]
-                    </span>
-                    <InputText class="form-control" @bind-Value="Technician.Email" />
-                </div>
-                <ValidationMessage For="@(() => Technician.Email)" />
+            <div class="col-sm-6">
+                <label class="field-label">@Localizer[nameof(Resource.LastName)]</label>
+                <InputText class="form-control field" @bind-Value="Technician.LastName" />
+                <ValidationMessage For="@(() => Technician.LastName)" />
             </div>
-
-            <div class="col-md-6">
-                <div class="input-group">
-                    <span class="input-group-text" style="width:150px">
-                        @Localizer[nameof(Resource.UserName)]
-                    </span>
-                    <InputText class="form-control"
-                               @bind-Value="Technician.UserName"
-                               disabled="@IsEditControl" />
-                </div>
-                <ValidationMessage For="@(() => Technician.UserName)" />
+            <div class="col-12">
+                <label class="field-label">@Localizer[nameof(Resource.NroDocuement)]</label>
+                <InputText class="form-control field" @bind-Value="Technician.Document" />
+                <ValidationMessage For="@(() => Technician.Document)" />
             </div>
-        </div>
-
-        <div class="row mb-2">
-            <div class="col-md-6 d-flex align-items-center">
-                <span class="input-group-text" style="width:150px">
-                    @Localizer[nameof(Resource.Active)]
-                </span>
-                <div class="form-check form-switch ms-3">
-                    <InputCheckbox @bind-Value="Technician.Active" class="form-check-input" />
+            <div class="col-12">
+                <label class="field-label">@Localizer[nameof(Resource.Phone)]</label>
+                <div class="phone-row">
+                    <InputText class="form-control field" placeholder="+57" maxlength="6" @bind-Value="Technician.CodeCountry" />
+                    <InputText class="form-control field" placeholder="300" maxlength="6" @bind-Value="Technician.CodeNumber" />
+                    <InputText class="form-control field" placeholder="3675815" @bind-Value="Technician.PhoneNumber" />
                 </div>
+                <ValidationMessage For="@(() => Technician.PhoneNumber)" />
+            </div>
+            <div class="col-12">
+                <label class="field-label">@Localizer[nameof(Resource.Workshop)]</label>
+                <WorkshopSelect @bind-Value="Technician.WorkshopId" />
+            </div>
+            <div class="col-12">
+                <label class="field-label">@Localizer[nameof(Resource.Address)]</label>
+                <InputTextArea class="form-control field" rows="2" @bind-Value="Technician.Address" />
+                <ValidationMessage For="@(() => Technician.Address)" />
+            </div>
+            <InputUserName @bind-Value="Technician.UserName"
+                           FirstName="@Technician.FirstName"
+                           LastName="@Technician.LastName"
+                           ReadOnly="@IsEditControl"
+                           FieldCss="col-sm-6">
+                <Label>
+                    <label class="field-label">@Localizer[nameof(Resource.UserName)]</label>
+                </Label>
+                <ChildContent>
+                    <div class="col-sm-6">
+                        <label class="field-label">@Localizer[nameof(Resource.Email)]</label>
+                        <InputText class="form-control field" @bind-Value="Technician.Email" />
+                        <ValidationMessage For="@(() => Technician.Email)" />
+                    </div>
+                </ChildContent>
+            </InputUserName>
             </div>
         </div>
     </div>
 
-    <div class="d-flex justify-content-center gap-3 mt-5">
-        <ButtonFormSave IsSaving="IsSaving" />
+    <div class="product-footer">
+        <div class="me-auto">@FooterStart</div>
         <ButtonFormBack OnClick="ReturnAction" />
+        <ButtonFormSave IsSaving="IsSaving" />
     </div>
 </EditForm>

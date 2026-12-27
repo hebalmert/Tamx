@@ -8,4 +8,5 @@ public class InventoryTransferDTO
     public Guid ToProductStorageId { get; set; }
     public decimal Quantity { get; set; }
     public string? Reason { get; set; }
+    public string? ResponsibleName { get; set; }
 }

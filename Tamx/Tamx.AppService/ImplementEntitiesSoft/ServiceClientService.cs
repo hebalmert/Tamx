@@ -172,35 +172,36 @@ public class ServiceClientService : IServiceClientService
         ServiceClient model,
         string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user == null)
-            return Fail<ServiceClient>(nameof(Resource.Generic_AuthIdFail));
-
-        if (string.IsNullOrWhiteSpace(model.ServiceName)
-            || model.ServiceCategoryId == Guid.Empty
-            || model.TaxId == Guid.Empty)
-        {
-            return Fail<ServiceClient>(nameof(Resource.Generic_InvalidModel));
-        }
-
-        if (!string.IsNullOrWhiteSpace(model.ExternalCode)
-            && await _context.ServiceClients.AnyAsync(item =>
-                item.CorporationId == user.CorporationId
-                && item.ExternalCode == model.ExternalCode.Trim()))
-        {
-            return Fail<ServiceClient>(nameof(Resource.Db_Duplicate));
-        }
-
-        model.ServiceName = model.ServiceName.Trim();
-        model.ServiceCode = await GenerateServiceCodeAsync(user.CorporationId.Value);
-        model.ExternalCode = string.IsNullOrWhiteSpace(model.ExternalCode)
-            ? null
-            : model.ExternalCode.Trim();
-        model.CorporationId = user.CorporationId!.Value;
-
         try
         {
+            var user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+                return Fail<ServiceClient>(nameof(Resource.Generic_AuthIdFail));
+
+            if (string.IsNullOrWhiteSpace(model.ServiceName)
+                || model.ServiceCategoryId == Guid.Empty
+                || model.TaxId == Guid.Empty)
+            {
+                return Fail<ServiceClient>(nameof(Resource.Generic_InvalidModel));
+            }
+
+            if (!string.IsNullOrWhiteSpace(model.ExternalCode)
+                && await _context.ServiceClients.AnyAsync(item =>
+                    item.CorporationId == user.CorporationId
+                    && item.ExternalCode == model.ExternalCode.Trim()))
+            {
+                return Fail<ServiceClient>(nameof(Resource.Db_Duplicate));
+            }
+
+            model.ServiceName = model.ServiceName.Trim();
+            model.ServiceCode = await GenerateServiceCodeAsync(user.CorporationId.Value);
+            model.ExternalCode = string.IsNullOrWhiteSpace(model.ExternalCode)
+                ? null
+                : model.ExternalCode.Trim();
+            model.CorporationId = user.CorporationId!.Value;
+            model.Gain = ProfitMargin.Percent(model.Cost, model.Price);
+
             await _transaction.BeginTransactionAsync();
             _context.ServiceClients.Add(model);
             await _transaction.SaveChangesAsync();
@@ -219,80 +220,87 @@ public class ServiceClientService : IServiceClientService
         ServiceClient model,
         string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user == null)
-            return Fail<ServiceClient>(nameof(Resource.Generic_AuthIdFail));
-
-        var service = await _context.ServiceClients
-            .FirstOrDefaultAsync(item => item.ServiceClientId == model.ServiceClientId
-                                      && item.CorporationId == user.CorporationId);
-
-        if (service == null)
-            return Fail<ServiceClient>(nameof(Resource.Generic_IdNotFound));
-
-        if (string.IsNullOrWhiteSpace(model.ServiceName)
-            || model.ServiceCategoryId == Guid.Empty
-            || model.TaxId == Guid.Empty)
-        {
-            return Fail<ServiceClient>(nameof(Resource.Generic_InvalidModel));
-        }
-
-        if (!string.IsNullOrWhiteSpace(model.ExternalCode)
-            && await _context.ServiceClients.AnyAsync(item =>
-                item.CorporationId == user.CorporationId
-                && item.ExternalCode == model.ExternalCode.Trim()
-                && item.ServiceClientId != model.ServiceClientId))
-        {
-            return Fail<ServiceClient>(nameof(Resource.Db_Duplicate));
-        }
-
-        service.ServiceCategoryId = model.ServiceCategoryId;
-        service.ServiceName = model.ServiceName.Trim();
-        service.ExternalCode = string.IsNullOrWhiteSpace(model.ExternalCode)
-            ? null
-            : model.ExternalCode.Trim();
-        service.Description = model.Description;
-        service.Cost = model.Cost;
-        service.TaxId = model.TaxId;
-        service.Price = model.Price;
-        service.Active = model.Active;
-        service.EstimatedHours = model.EstimatedHours;
-        service.RequiresProduct = model.RequiresProduct;
-
         try
         {
+            var user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+                return Fail<ServiceClient>(nameof(Resource.Generic_AuthIdFail));
+
+            var service = await _context.ServiceClients
+                .FirstOrDefaultAsync(item => item.ServiceClientId == model.ServiceClientId
+                                          && item.CorporationId == user.CorporationId);
+
+            if (service == null)
+                return Fail<ServiceClient>(nameof(Resource.Generic_IdNotFound));
+
+            if (string.IsNullOrWhiteSpace(model.ServiceName)
+                || model.ServiceCategoryId == Guid.Empty
+                || model.TaxId == Guid.Empty)
+            {
+                return Fail<ServiceClient>(nameof(Resource.Generic_InvalidModel));
+            }
+
+            if (!string.IsNullOrWhiteSpace(model.ExternalCode)
+                && await _context.ServiceClients.AnyAsync(item =>
+                    item.CorporationId == user.CorporationId
+                    && item.ExternalCode == model.ExternalCode.Trim()
+                    && item.ServiceClientId != model.ServiceClientId))
+            {
+                return Fail<ServiceClient>(nameof(Resource.Db_Duplicate));
+            }
+
+            await _transaction.BeginTransactionAsync();
+            service.ServiceCategoryId = model.ServiceCategoryId;
+            service.ServiceName = model.ServiceName.Trim();
+            service.ExternalCode = string.IsNullOrWhiteSpace(model.ExternalCode)
+                ? null
+                : model.ExternalCode.Trim();
+            service.Description = model.Description;
+            service.Cost = model.Cost;
+            service.TaxId = model.TaxId;
+            service.Price = model.Price;
+            service.Gain = ProfitMargin.Percent(model.Cost, model.Price);
+            service.Active = model.Active;
+            service.EstimatedHours = model.EstimatedHours;
+            service.RequiresProduct = model.RequiresProduct;
+
             await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
             return Success(service);
         }
         catch (Exception exception)
         {
+            await _transaction.RollbackTransactionAsync();
             return await _errors.HandleErrorAsync<ServiceClient>(exception);
         }
     }
 
     public async Task<ActionResponse<bool>> DeleteAsync(Guid id, string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user == null)
-            return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
-
-        var service = await _context.ServiceClients
-            .FirstOrDefaultAsync(item => item.ServiceClientId == id
-                                      && item.CorporationId == user.CorporationId);
-
-        if (service == null)
-            return Fail<bool>(nameof(Resource.Generic_IdNotFound));
-
         try
         {
+            var user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+                return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
+
+            var service = await _context.ServiceClients
+                .FirstOrDefaultAsync(item => item.ServiceClientId == id
+                                          && item.CorporationId == user.CorporationId);
+
+            if (service == null)
+                return Fail<bool>(nameof(Resource.Generic_IdNotFound));
+
+            await _transaction.BeginTransactionAsync();
             _context.ServiceClients.Remove(service);
             await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
             return Success(true);
         }
         catch (Exception exception)
         {
+            await _transaction.RollbackTransactionAsync();
             return await _errors.HandleErrorAsync<bool>(exception);
         }
     }

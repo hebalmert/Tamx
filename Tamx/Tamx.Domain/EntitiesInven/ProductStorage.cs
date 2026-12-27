@@ -1,3 +1,4 @@
+using Tamx.Domain.EntitiesGen;
 using Tamx.Domain.Entities;
 using System.ComponentModel.DataAnnotations;
 
@@ -15,4 +16,9 @@ public class ProductStorage
 
     public Corporation? Corporation { get; set; }
     public ICollection<ProductStock>? ProductStocks { get; set; }
+
+    //Taller al que pertenece
+    public Guid? WorkshopId { get; set; }
+    public Workshop? Workshop { get; set; }
+
 }

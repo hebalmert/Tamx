@@ -17,13 +17,15 @@ public class WorkOrderDetailPartConfig : IEntityTypeConfiguration<WorkOrderDetai
         builder.HasIndex(item => new
         {
             item.CorporationId,
-            item.WorkOrderDetailId,
+            item.WorkOrderId,
             item.ProductId,
             item.ProductStorageId
-        }).IsUnique();
+        });
         builder.HasOne(item => item.Corporation).WithMany()
             .HasForeignKey(item => item.CorporationId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(item => item.WorkOrderDetail).WithMany(item => item.Parts)
+        builder.HasOne(item => item.WorkOrder).WithMany(item => item.Parts)
+            .HasForeignKey(item => item.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(item => item.WorkOrderDetail).WithMany()
             .HasForeignKey(item => item.WorkOrderDetailId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(item => item.Product).WithMany()
             .HasForeignKey(item => item.ProductId).OnDelete(DeleteBehavior.Restrict);

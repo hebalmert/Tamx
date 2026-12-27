@@ -137,9 +137,8 @@ public class BillingService : IBillingService
                     .ThenInclude(item => item.ServiceClient)
                 .Include(item => item.Details!)
                     .ThenInclude(item => item.Product)
-                .Include(item => item.Details!)
-                    .ThenInclude(item => item.Parts!)
-                        .ThenInclude(item => item.Product)
+                .Include(item => item.Parts!)
+                    .ThenInclude(item => item.Product)
                 .Include(item => item.Details!)
                     .ThenInclude(item => item.Technician)
                 .FirstOrDefaultAsync(item =>
@@ -149,7 +148,7 @@ public class BillingService : IBillingService
             if (source?.Client == null
                 || source.Vehicle == null
                 || source.Details == null
-                || source.Details.Count == 0)
+                || (source.Details.Count == 0 && (source.Parts?.Count ?? 0) == 0))
             {
                 return Fail<Sell>(nameof(Resource.Generic_InvalidModel));
             }
@@ -170,6 +169,7 @@ public class BillingService : IBillingService
             string registeredByName = $"{user.FirstName} {user.LastName}".Trim();
             var details = source.Details
                 .SelectMany(CreateSellDetails)
+                .Concat((source.Parts ?? []).Select(CreatePartSellDetail))
                 .ToList();
             decimal subTotal = details.Sum(item => item.SubTotal);
             decimal totalTax = details.Sum(item => item.TotalTax);
@@ -190,7 +190,7 @@ public class BillingService : IBillingService
                 ClientId = source.ClientId,
                 VehicleId = source.VehicleId,
                 ClientName = GetClientName(source.Client),
-                VehicleName = $"{source.Vehicle.Plate} - {source.Vehicle.Brand} {source.Vehicle.Model}".Trim(),
+                VehicleName = source.VehicleLabel,
                 ClientDocument = source.Client.Document,
                 ClientAddress = source.Client.Address,
                 SubTotal = subTotal,
@@ -300,33 +300,7 @@ public class BillingService : IBillingService
             CorporationId = source.CorporationId
         };
 
-        foreach (WorkOrderDetailPart part in source.Parts ?? [])
-        {
-            decimal productSubTotal = decimal.Round(part.Quantity * part.UnitPrice, 2);
-            decimal productUnitTax = decimal.Round(part.UnitPrice * part.TaxRate / 100, 2);
-            decimal productTotalTax = decimal.Round(part.Quantity * productUnitTax, 2);
-
-            yield return new SellDetail
-            {
-                WorkOrderDetailId = source.WorkOrderDetailId,
-                WorkOrderDetailPartId = part.WorkOrderDetailPartId,
-                DetailType = SellDetailType.SparePart,
-                ServiceName = "Repuesto",
-                ProductName = part.Product?.Name,
-                Quantity = part.Quantity,
-                TaxId = part.Product?.TaxId,
-                TaxRate = part.TaxRate,
-                UnitPrice = part.UnitPrice,
-                UnitTaxAmount = productUnitTax,
-                UnitTotal = part.UnitPrice + productUnitTax,
-                SubTotal = productSubTotal,
-                TotalTax = productTotalTax,
-                Total = productSubTotal + productTotalTax,
-                CorporationId = source.CorporationId
-            };
-        }
-
-        if (source.Parts?.Count > 0 || !source.ProductId.HasValue)
+        if (!source.ProductId.HasValue)
             yield break;
 
         decimal legacySubTotal = decimal.Round(source.ProductQuantity * source.ProductUnitPrice, 2);
@@ -348,6 +322,31 @@ public class BillingService : IBillingService
             TotalTax = legacyTotalTax,
             Total = legacySubTotal + legacyTotalTax,
             CorporationId = source.CorporationId
+        };
+    }
+
+    private SellDetail CreatePartSellDetail(WorkOrderDetailPart part)
+    {
+        decimal subTotal = decimal.Round(part.Quantity * part.UnitPrice, 2);
+        decimal unitTax = decimal.Round(part.UnitPrice * part.TaxRate / 100, 2);
+        decimal totalTax = decimal.Round(part.Quantity * unitTax, 2);
+
+        return new SellDetail
+        {
+            WorkOrderDetailPartId = part.WorkOrderDetailPartId,
+            DetailType = SellDetailType.SparePart,
+            ServiceName = "Repuesto",
+            ProductName = part.Product?.Name,
+            Quantity = part.Quantity,
+            TaxId = part.Product?.TaxId,
+            TaxRate = part.TaxRate,
+            UnitPrice = part.UnitPrice,
+            UnitTaxAmount = unitTax,
+            UnitTotal = part.UnitPrice + unitTax,
+            SubTotal = subTotal,
+            TotalTax = totalTax,
+            Total = subTotal + totalTax,
+            CorporationId = part.CorporationId
         };
     }
 

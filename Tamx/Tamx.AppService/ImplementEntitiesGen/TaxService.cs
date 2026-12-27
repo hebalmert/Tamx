@@ -89,13 +89,13 @@ public class TaxService : ITaxService
 
     public async Task<ActionResponse<Tax>> AddAsync(Tax model, string username)
     {
-        var user = await GetCorporateUserAsync(username);
-        if (user == null) return Fail<Tax>(nameof(Resource.Generic_AuthIdFail));
-        if (string.IsNullOrWhiteSpace(model.TaxName) || model.Rate is < 0 or > 100) return Fail<Tax>(nameof(Resource.Generic_InvalidModel));
-        if (await NameExistsAsync(model.TaxName, user.CorporationId!.Value, null)) return Fail<Tax>(nameof(Resource.Db_Duplicate));
-        await _transaction.BeginTransactionAsync();
         try
         {
+            var user = await GetCorporateUserAsync(username);
+            if (user == null) return Fail<Tax>(nameof(Resource.Generic_AuthIdFail));
+            if (string.IsNullOrWhiteSpace(model.TaxName) || model.Rate is < 0 or > 100) return Fail<Tax>(nameof(Resource.Generic_InvalidModel));
+            if (await NameExistsAsync(model.TaxName, user.CorporationId!.Value, null)) return Fail<Tax>(nameof(Resource.Db_Duplicate));
+            await _transaction.BeginTransactionAsync();
             model.TaxId = Guid.Empty;
             model.TaxName = model.TaxName.Trim();
             model.CorporationId = user.CorporationId.Value;
@@ -104,45 +104,56 @@ public class TaxService : ITaxService
             await _transaction.CommitTransactionAsync();
             return Success(model);
         }
-        catch (Exception ex)
+        catch (Exception exception)
         {
             await _transaction.RollbackTransactionAsync();
-            return await _errors.HandleErrorAsync<Tax>(ex);
+            return await _errors.HandleErrorAsync<Tax>(exception);
         }
     }
 
     public async Task<ActionResponse<Tax>> UpdateAsync(Tax model, string username)
     {
-        var user = await GetCorporateUserAsync(username);
-        if (user == null) return Fail<Tax>(nameof(Resource.Generic_AuthIdFail));
-        if (model.TaxId == Guid.Empty || string.IsNullOrWhiteSpace(model.TaxName) || model.Rate is < 0 or > 100) return Fail<Tax>(nameof(Resource.Generic_InvalidModel));
-        var current = await _context.Taxes.FirstOrDefaultAsync(x => x.TaxId == model.TaxId && x.CorporationId == user.CorporationId);
-        if (current == null) return Fail<Tax>(nameof(Resource.Generic_IdNotFound));
-        if (await NameExistsAsync(model.TaxName, user.CorporationId!.Value, model.TaxId)) return Fail<Tax>(nameof(Resource.Db_Duplicate));
         try
         {
+            var user = await GetCorporateUserAsync(username);
+            if (user == null) return Fail<Tax>(nameof(Resource.Generic_AuthIdFail));
+            if (model.TaxId == Guid.Empty || string.IsNullOrWhiteSpace(model.TaxName) || model.Rate is < 0 or > 100) return Fail<Tax>(nameof(Resource.Generic_InvalidModel));
+            var current = await _context.Taxes.FirstOrDefaultAsync(x => x.TaxId == model.TaxId && x.CorporationId == user.CorporationId);
+            if (current == null) return Fail<Tax>(nameof(Resource.Generic_IdNotFound));
+            if (await NameExistsAsync(model.TaxName, user.CorporationId!.Value, model.TaxId)) return Fail<Tax>(nameof(Resource.Db_Duplicate));
+            await _transaction.BeginTransactionAsync();
             current.TaxName = model.TaxName.Trim();
             current.Rate = model.Rate;
             current.Active = model.Active;
             await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
             return Success(current);
         }
-        catch (Exception ex)
+        catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<Tax>(ex);
+            await _transaction.RollbackTransactionAsync();
+            return await _errors.HandleErrorAsync<Tax>(exception);
         }
     }
 
     public async Task<ActionResponse<bool>> DeleteAsync(Guid id, string username)
     {
-        var user = await GetCorporateUserAsync(username);
-        if (user == null) return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
-        var model = await _context.Taxes.FirstOrDefaultAsync(x => x.TaxId == id && x.CorporationId == user.CorporationId);
-        if (model == null) return Fail<bool>(nameof(Resource.Generic_IdNotFound));
-        try { _context.Taxes.Remove(model); await _transaction.SaveChangesAsync(); return Success(true); }
-        catch (Exception ex)
+        try
         {
-            return await _errors.HandleErrorAsync<bool>(ex);
+            var user = await GetCorporateUserAsync(username);
+            if (user == null) return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
+            var model = await _context.Taxes.FirstOrDefaultAsync(x => x.TaxId == id && x.CorporationId == user.CorporationId);
+            if (model == null) return Fail<bool>(nameof(Resource.Generic_IdNotFound));
+            await _transaction.BeginTransactionAsync();
+            _context.Taxes.Remove(model);
+            await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
+            return Success(true);
+        }
+        catch (Exception exception)
+        {
+            await _transaction.RollbackTransactionAsync();
+            return await _errors.HandleErrorAsync<bool>(exception);
         }
     }
 

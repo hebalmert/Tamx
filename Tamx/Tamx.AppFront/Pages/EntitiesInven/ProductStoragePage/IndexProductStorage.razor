@@ -1,13 +1,15 @@
 ﻿@page "/productstorages"
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
-@using Tamx.Domain.EntitiesInven
+@using Tamx.Domain.EntitiesInvenDTO
 
 <div class="container pt-4">
+    <IndexBanner Icon="fa fa-warehouse"
+                 Title="@Localizer[nameof(Resource.Inv_Warehouses)]"
+                 Description="@Localizer["Idx_Storage_Subtitle"]"
+                 Count="TotalRecords" />
+
     <div class="card p-4 mb-5 tamx-index-card">
-        <StandardIndexHeader Icon="fa fa-warehouse"
-                             Title="Bodegas"
-                             Description="@Localizer["Idx_Storage_Subtitle"]" />
         <div class="row align-items-center mb-3">
             <div class="col-md-3 d-flex justify-content-start">
                 <ButtonFormNew Style="width:130px" OnClick="() => ShowModalAsync()" />
@@ -16,45 +18,51 @@
                 <FilterComponent ApplyFilter="SetFilterValue" />
             </div>
         </div>
-        <hr />
 
-        <GenericList MyList="Storages">
-            <Body>
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Bodega</th>
-                                <th>Activa</th>
-                                <th></th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (ProductStorage item in Storages!)
-                            {
-                                <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.ProductStorageId, true)">
-                                    <td>@item.StorageName</td>
-                                    <td>
-                                        <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
-                                    </td>
-                                    <td @ondblclick:stopPropagation style="width:1px">
-                                        <ButtonEdit OnClick="() => ShowModalAsync(item.ProductStorageId, true)" />
-                                    </td>
-                                    <td @ondblclick:stopPropagation style="width:1px">
-                                        <ButtonDelete OnClick="() => DeleteAsync(item.ProductStorageId)" />
-                                    </td>
+        <div class="tamx-grid">
+            <GenericList MyList="Storages">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>@Localizer[nameof(Resource.Inv_Storage)]</th>
+                                    <th>@Localizer[nameof(Resource.Workshop)]</th>
+                                    <th>@Localizer[nameof(Resource.Inv_ActiveFemale)]</th>
+                                    <th></th>
+                                    <th></th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </Body>
-        </GenericList>
+                            </thead>
+                            <tbody>
+                                @foreach (ProductStorageListDTO item in Storages ?? [])
+                                {
+                                    <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.ProductStorageId, true)">
+                                        <td class="tamx-grid__name">@item.StorageName</td>
+                                        <td>@item.WorkshopName</td>
+                                        <td>
+                                            <span class="acc-pill @(item.Active ? "is-on" : "is-off")">
+                                                @Localizer[item.Active ? nameof(Resource.Active) : nameof(Resource.Inactive)]
+                                            </span>
+                                        </td>
+                                        <td @ondblclick:stopPropagation style="width:1px">
+                                            <ButtonEdit OnClick="() => ShowModalAsync(item.ProductStorageId, true)" />
+                                        </td>
+                                        <td @ondblclick:stopPropagation style="width:1px">
+                                            <ButtonDelete OnClick="() => DeleteAsync(item.ProductStorageId)" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
 
-        <hr />
-        <Pagination CurrentPage="CurrentPage"
-                    SelectedPage="SelectedPage"
-                    TotalPages="TotalPages" />
+            <div class="tamx-grid__foot">
+                <Pagination CurrentPage="CurrentPage"
+                            SelectedPage="SelectedPage"
+                            TotalPages="TotalPages" />
+            </div>
+        </div>
     </div>
 </div>

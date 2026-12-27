@@ -14,6 +14,17 @@ public class WorkOrderAcceptancePdfDTO
     public decimal Subtotal { get; set; }
     public decimal Tax { get; set; }
     public decimal Total { get; set; }
+    public int? Mileage { get; set; }
+    public int? FuelLevel { get; set; }
+    public string? DamageNotes { get; set; }
+    public List<WorkOrderAcceptancePhotoDTO> Photos { get; set; } = [];
+}
+
+public class WorkOrderAcceptancePhotoDTO
+{
+    public string Label { get; set; } = string.Empty;
+    public byte[] Content { get; set; } = [];
+    public DateTime DateCreated { get; set; }
 }
 
 public class WorkOrderAcceptanceItemDTO

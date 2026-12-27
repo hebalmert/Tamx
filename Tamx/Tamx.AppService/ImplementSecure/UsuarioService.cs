@@ -197,6 +197,11 @@ public class UsuarioService : IUsuarioService
                 modelo.ImageFullPath = _imgOption.ImgNoImage;
             }
 
+            modelo.Roles = await _context.UsuarioRoles
+                .Where(x => x.UsuarioId == modelo.UsuarioId)
+                .Select(x => x.UserType)
+                .ToListAsync();
+
             return new ActionResponse<Usuario>
             {
                 WasSuccess = true,
@@ -209,227 +214,320 @@ public class UsuarioService : IUsuarioService
         }
     }
 
-    public async Task<ActionResponse<Usuario>> UpdateAsync(Usuario modelo, string urlFront, string username)
+    //Para avisar en pantalla antes de guardar
+    public async Task<ActionResponse<UserAccountCheckDTO>> CheckAccountAsync(string? userName, string? email, Guid? id, string username)
     {
-        if (modelo == null || modelo.UsuarioId == Guid.Empty)
-        {
-            return new ActionResponse<Usuario>
-            {
-                WasSuccess = false,
-                Message = _localizer[nameof(Resource.Generic_InvalidId)]
-            };
-        }
-
-        User authenticatedUser = await _userHelper.GetUserByUserNameAsync(username);
-        if (authenticatedUser?.CorporationId == null)
-        {
-            return new ActionResponse<Usuario>
-            {
-                WasSuccess = false,
-                Message = _localizer[nameof(Resource.Generic_AuthIdFail)]
-            };
-        }
-
-        Usuario? currentModel = await _context.Usuarios
-            .AsNoTracking()
-            .FirstOrDefaultAsync(x => x.UsuarioId == modelo.UsuarioId &&
-                                      x.CorporationId == authenticatedUser.CorporationId.Value);
-        if (currentModel == null)
-        {
-            return new ActionResponse<Usuario>
-            {
-                WasSuccess = false,
-                Message = _localizer[nameof(Resource.Generic_IdNotFound)]
-            };
-        }
-
-        // Nunca se confia en los campos de pertenencia recibidos desde el Front.
-        modelo.CorporationId = currentModel.CorporationId;
-        modelo.UserName = currentModel.UserName;
-        modelo.Photo = currentModel.Photo;
-
-        await _transactionManager.BeginTransactionAsync();
         try
         {
+            User authenticatedUser = await _userHelper.GetUserByUserNameAsync(username);
+            if (authenticatedUser?.CorporationId == null) return Fail<UserAccountCheckDTO>(_localizer[nameof(Resource.Generic_AuthIdFail)]);
+
+            Usuario? current = id == null
+                ? null
+                : await _context.Usuarios
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.UsuarioId == id && x.CorporationId == authenticatedUser.CorporationId.Value);
+
+            return Success(await CheckTakenAsync(userName, email, current));
+        }
+        catch (Exception ex)
+        {
+            return await _httpErrorHandler.HandleErrorAsync<UserAccountCheckDTO>(ex);
+        }
+    }
+
+    public async Task<ActionResponse<IEnumerable<RoleOptionDTO>>> RoleOptionsAsync()
+    {
+        try
+        {
+            List<RoleOptionDTO> list = Enum.GetValues<UserTypeDTO>()
+                .Select(role => new RoleOptionDTO
+                {
+                    Value = (int)role,
+                    Name = _localizer[$"UserTypeDTO_{role}"],
+                    Description = _localizer[$"RoleDesc_{role}"]
+                })
+                .ToList();
+
+            return Success<IEnumerable<RoleOptionDTO>>(list);
+        }
+        catch (Exception ex)
+        {
+            return await _httpErrorHandler.HandleErrorAsync<IEnumerable<RoleOptionDTO>>(ex);
+        }
+    }
+
+    public async Task<ActionResponse<Usuario>> UpdateAsync(Usuario modelo, string urlFront, string username)
+    {
+        if (modelo == null || modelo.UsuarioId == Guid.Empty) return Fail<Usuario>(_localizer[nameof(Resource.Generic_InvalidId)]);
+
+        string? newPhoto = null;
+        try
+        {
+            User authenticatedUser = await _userHelper.GetUserByUserNameAsync(username);
+            if (authenticatedUser?.CorporationId == null) return Fail<Usuario>(_localizer[nameof(Resource.Generic_AuthIdFail)]);
+
+            Usuario? currentModel = await _context.Usuarios
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.UsuarioId == modelo.UsuarioId &&
+                                          x.CorporationId == authenticatedUser.CorporationId.Value);
+            if (currentModel == null) return Fail<Usuario>(_localizer[nameof(Resource.Generic_IdNotFound)]);
+
+            // Nunca se confia en los campos de pertenencia recibidos desde el Front.
+            modelo.CorporationId = currentModel.CorporationId;
+            modelo.UserName = currentModel.UserName;
+            modelo.Photo = currentModel.Photo;
+            modelo.UsuarioRoles = null;
+
+            string? error = await ValidateAsync(modelo, currentModel);
+            if (error != null) return Fail<Usuario>(error);
+
+            //Nadie se quita a si mismo el rol de administrador: quedaria por fuera
+            bool isSelf = string.Equals(currentModel.UserName, username, StringComparison.OrdinalIgnoreCase);
+            if (isSelf && !modelo.Roles.Contains(UserType.Administrator) &&
+                await _context.UsuarioRoles.AnyAsync(x => x.UsuarioId == modelo.UsuarioId && x.UserType == UserType.Administrator))
+            {
+                return Fail<Usuario>(_localizer[nameof(Resource.Usuario_KeepAdmin)]);
+            }
+
+            await _transactionManager.BeginTransactionAsync();
+
             if (!string.IsNullOrEmpty(modelo.ImgBase64))
             {
-                string guid;
-                if (modelo.Photo == null)
-                {
-                    guid = Guid.NewGuid().ToString() + ".jpg";
-                }
-                else
-                {
-                    guid = modelo.Photo;
-                }
-                var imageId = Convert.FromBase64String(modelo.ImgBase64);
-                modelo.Photo = await _fileStorage.SaveImageAsync(imageId, guid, _imgOption.ImgUsuario);
+                string guid = modelo.Photo ?? Guid.NewGuid().ToString() + ".jpg";
+                if (modelo.Photo == null) newPhoto = guid;
+                modelo.Photo = await _fileStorage.SaveImageAsync(Convert.FromBase64String(modelo.ImgBase64), guid, _imgOption.ImgUsuario);
             }
             _context.Usuarios.Update(modelo);
             await _transactionManager.SaveChangesAsync();
 
-            User UserCurrent = await _userHelper.GetUserByUserNameAsync(modelo.UserName);
-            if (UserCurrent != null)
+            User identity = await _userHelper.GetUserByUserNameAsync(modelo.UserName);
+            bool created = false;
+            if (identity != null)
             {
-                UserCurrent.FirstName = modelo.FirstName;
-                UserCurrent.LastName = modelo.LastName;
-                UserCurrent.PhoneNumber = modelo.PhoneNumber;
-                UserCurrent.Email = modelo.Email;
-                UserCurrent.PhotoUser = modelo.Photo;
-                UserCurrent.JobPosition = modelo.Job!;
-                UserCurrent.Active = modelo.Active;
-                IdentityResult result = await _userHelper.UpdateUserAsync(UserCurrent);
+                identity.FirstName = modelo.FirstName;
+                identity.LastName = modelo.LastName;
+                identity.PhoneNumber = modelo.FullPhone;
+                identity.Email = modelo.Email;
+                identity.PhotoUser = modelo.Photo;
+                identity.JobPosition = modelo.Job!;
+                identity.Active = modelo.Active;
+
+                IdentityResult result = await _userHelper.UpdateUserAsync(identity);
+                if (!result.Succeeded) return await UndoAsync(newPhoto, nameof(Resource.Generic_UserCreationFail));
             }
-            else
+            else if (modelo.Active)
             {
-                if (modelo.Active)
-                {
-                    Response response = await AcivateUser(modelo, urlFront);
-                    if (response.IsSuccess == false)
-                    {
-                        var guid = modelo.Photo;
-                        await _fileStorage.RemoveFileAsync(_imgOption.ImgUsuario, guid!);
-                        await _transactionManager.RollbackTransactionAsync();
-                        return new ActionResponse<Usuario>
-                        {
-                            WasSuccess = true,
-                            Message = _localizer[nameof(Resource.Generic_UserCreationFail)]
-                        };
-                    }
-                }
+                identity = await CreateIdentityAsync(modelo);
+                if (identity == null) return await UndoAsync(newPhoto, nameof(Resource.Generic_UserCreationFail));
+                created = true;
             }
+
+            await SyncRolesAsync(modelo, identity);
+
+            //El correo se envia de ultimo, cuando ya todo lo demas quedo bien
+            if (created && !(await SendActivationEmailAsync(identity!, urlFront)).IsSuccess)
+                return await UndoAsync(newPhoto, nameof(Resource.Generic_UserCreationFail));
 
             await _transactionManager.CommitTransactionAsync();
+            modelo.UsuarioRoles = null;
 
-            return new ActionResponse<Usuario>
-            {
-                WasSuccess = true,
-                Result = modelo
-            };
+            return Success(modelo);
         }
         catch (Exception ex)
         {
             await _transactionManager.RollbackTransactionAsync();
+            await RemovePhotoAsync(newPhoto);
             return await _httpErrorHandler.HandleErrorAsync<Usuario>(ex); // ✅ Manejo de errores automático
         }
     }
 
     public async Task<ActionResponse<Usuario>> AddAsync(Usuario modelo, string urlFront, string username)
     {
-        User user = await _userHelper.GetUserByUserNameAsync(username);
-        if (user == null)
-        {
-            return new ActionResponse<Usuario>
-            {
-                WasSuccess = false,
-                Message = _localizer[nameof(Resource.Generic_AuthIdFail)]
-            };
-        }
-        if (!user.CorporationId.HasValue)
-        {
-            return new ActionResponse<Usuario>
-            {
-                WasSuccess = false,
-                Message = _localizer[nameof(Resource.Generic_AuthIdFail)]
-            };
-        }
-
-        // La Corporation debe tener un proveedor predeterminado, activo y configurado
-        // antes de crear usuarios que requieran correo de activacion.
-        bool hasValidEmailProvider = await _context.EmailProviderSettings
-            .AsNoTracking()
-            .AnyAsync(provider =>
-                provider.CorporationId == user.CorporationId.Value &&
-                provider.Active &&
-                provider.IsDefault &&
-                (
-                    (provider.ProviderType == EmailProviderType.SendGrid &&
-                     provider.SendGridApiKeyEncrypted != null &&
-                     provider.SendGridApiKeyEncrypted != string.Empty) ||
-                    (provider.ProviderType == EmailProviderType.Gmail &&
-                     provider.SmtpHost != null &&
-                     provider.SmtpHost != string.Empty &&
-                     provider.SmtpPort.HasValue &&
-                     provider.SmtpPort.Value > 0 &&
-                     provider.SmtpPasswordEncrypted != null &&
-                     provider.SmtpPasswordEncrypted != string.Empty)
-                ));
-
-        if (!hasValidEmailProvider)
-        {
-            return new ActionResponse<Usuario>
-            {
-                WasSuccess = false,
-                Message = _localizer[nameof(Resource.Generic_CorporationEmailProviderRequired)]
-            };
-        }
-
-        // El UserName debe ser unico en toda la plataforma, no solamente en la Corporation.
-        User userNameCheck = await _userHelper.GetUserByUserNameAsync(modelo.UserName);
-        if (userNameCheck != null)
-        {
-            return new ActionResponse<Usuario>
-            {
-                WasSuccess = false,
-                Message = _localizer[nameof(Resource.Generic_UserNameAlreadyUsed)]
-            };
-        }
-
-        // El correo tambien debe ser unico globalmente para todas las cuentas de Identity.
-        User emailCheck = await _userHelper.GetUserByEmailAsync(modelo.Email);
-        if (emailCheck != null)
-        {
-            return new ActionResponse<Usuario>
-            {
-                WasSuccess = false,
-                Message = _localizer[nameof(Resource.Generic_EmailAlreadyUsed)]
-            };
-        }
-
-        await _transactionManager.BeginTransactionAsync();
+        string? newPhoto = null;
         try
         {
-            modelo.CorporationId = Convert.ToInt32(user.CorporationId);
-            if (modelo.ImgBase64 is not null)
+            User user = await _userHelper.GetUserByUserNameAsync(username);
+            if (user?.CorporationId == null) return Fail<Usuario>(_localizer[nameof(Resource.Generic_AuthIdFail)]);
+
+            // La Corporation debe tener un proveedor predeterminado, activo y configurado
+            // antes de crear usuarios que requieran correo de activacion.
+            bool hasValidEmailProvider = await _context.EmailProviderSettings
+                .AsNoTracking()
+                .AnyAsync(provider =>
+                    provider.CorporationId == user.CorporationId.Value &&
+                    provider.Active &&
+                    provider.IsDefault &&
+                    (
+                        (provider.ProviderType == EmailProviderType.SendGrid &&
+                         provider.SendGridApiKeyEncrypted != null &&
+                         provider.SendGridApiKeyEncrypted != string.Empty) ||
+                        (provider.ProviderType == EmailProviderType.Gmail &&
+                         provider.SmtpHost != null &&
+                         provider.SmtpHost != string.Empty &&
+                         provider.SmtpPort.HasValue &&
+                         provider.SmtpPort.Value > 0 &&
+                         provider.SmtpPasswordEncrypted != null &&
+                         provider.SmtpPasswordEncrypted != string.Empty)
+                    ));
+            if (!hasValidEmailProvider) return Fail<Usuario>(_localizer[nameof(Resource.Generic_CorporationEmailProviderRequired)]);
+
+            modelo.UsuarioId = Guid.Empty;
+            modelo.CorporationId = user.CorporationId.Value;
+            modelo.UsuarioRoles = null;
+
+            string? error = await ValidateAsync(modelo, null);
+            if (error != null) return Fail<Usuario>(error);
+
+            await _transactionManager.BeginTransactionAsync();
+
+            if (!string.IsNullOrEmpty(modelo.ImgBase64))
             {
-                string guid = Guid.NewGuid().ToString() + ".jpg";
-                var imageId = Convert.FromBase64String(modelo.ImgBase64);
-                modelo.Photo = await _fileStorage.SaveImageAsync(imageId, guid, _imgOption.ImgUsuario);
+                newPhoto = Guid.NewGuid().ToString() + ".jpg";
+                modelo.Photo = await _fileStorage.SaveImageAsync(Convert.FromBase64String(modelo.ImgBase64), newPhoto, _imgOption.ImgUsuario);
             }
             _context.Usuarios.Add(modelo);
             await _transactionManager.SaveChangesAsync();
 
-            //Aseguramos los cambios en la base de datos
+            User? identity = null;
             if (modelo.Active)
             {
-                Response response = await AcivateUser(modelo, urlFront);
-                if (response.IsSuccess == false)
-                {
-                    var guid = modelo.Photo;
-                    await _fileStorage.RemoveFileAsync(_imgOption.ImgUsuario, guid!);
-                    await _transactionManager.RollbackTransactionAsync();
-                    return new ActionResponse<Usuario>
-                    {
-                        WasSuccess = true,
-                        Message = _localizer[nameof(Resource.Generic_UserCreationFail)]
-                    };
-                }
+                identity = await CreateIdentityAsync(modelo);
+                if (identity == null) return await UndoAsync(newPhoto, nameof(Resource.Generic_UserCreationFail));
             }
 
-            await _transactionManager.CommitTransactionAsync();
+            await SyncRolesAsync(modelo, identity);
 
-            return new ActionResponse<Usuario>
-            {
-                WasSuccess = true,
-                Result = modelo
-            };
+            //El correo se envia de ultimo, cuando ya todo lo demas quedo bien
+            if (identity != null && !(await SendActivationEmailAsync(identity, urlFront)).IsSuccess)
+                return await UndoAsync(newPhoto, nameof(Resource.Generic_UserCreationFail));
+
+            await _transactionManager.CommitTransactionAsync();
+            modelo.UsuarioRoles = null;
+
+            return Success(modelo);
         }
         catch (Exception ex)
         {
             await _transactionManager.RollbackTransactionAsync();
+            await RemovePhotoAsync(newPhoto);
             return await _httpErrorHandler.HandleErrorAsync<Usuario>(ex); // ✅ Manejo de errores automático
         }
     }
+
+    //current es el registro guardado; null cuando se esta creando
+    private async Task<string?> ValidateAsync(Usuario modelo, Usuario? current)
+    {
+        if (!PhoneParts.IsComplete(modelo.CodeCountry, modelo.CodeNumber, modelo.PhoneNumber))
+            return _localizer[nameof(Resource.Validation_PhoneParts)];
+
+        if (modelo.Roles.Any(role => !Enum.IsDefined(typeof(UserTypeDTO), (int)role)))
+            return _localizer[nameof(Resource.Generic_InvalidModel)];
+
+        if (!await _context.Workshops.AnyAsync(x => x.WorkshopId == modelo.WorkshopId && x.CorporationId == modelo.CorporationId))
+            return _localizer[nameof(Resource.Workshop_Required)];
+        modelo.Workshop = null;
+
+        UserAccountCheckDTO check = await CheckTakenAsync(modelo.UserName, modelo.Email, current);
+        if (check.UserNameTaken) return _localizer[nameof(Resource.Generic_UserNameAlreadyUsed)];
+        if (check.EmailTaken) return _localizer[nameof(Resource.Generic_EmailAlreadyUsed)];
+
+        return null;
+    }
+
+    //Se revisa Identity y tambien las tablas: un inactivo todavia no tiene cuenta, pero ya aparto su nombre y su correo
+    private async Task<UserAccountCheckDTO> CheckTakenAsync(string? userName, string? email, Usuario? current)
+    {
+        UserAccountCheckDTO check = new();
+        Guid currentId = current?.UsuarioId ?? Guid.Empty;
+
+        //El nombre de usuario no cambia al editar
+        if (current == null && !string.IsNullOrWhiteSpace(userName))
+        {
+            check.UserNameTaken = await _userHelper.GetUserByUserNameAsync(userName) != null
+                || await _context.Usuarios.AnyAsync(x => x.UserName == userName)
+                || await _context.Managers.AnyAsync(x => x.UserName == userName)
+                || await _context.Technicians.AnyAsync(x => x.UserName == userName)
+                || await _context.Clients.AnyAsync(x => x.UserName == userName);
+        }
+
+        bool sameEmail = string.Equals(current?.Email, email, StringComparison.OrdinalIgnoreCase);
+        if (!string.IsNullOrWhiteSpace(email) && !sameEmail)
+        {
+            User identity = await _userHelper.GetUserByEmailAsync(email);
+            check.EmailTaken = (identity != null && !string.Equals(identity.UserName, current?.UserName, StringComparison.OrdinalIgnoreCase))
+                || await _context.Usuarios.AnyAsync(x => x.Email == email && x.UsuarioId != currentId)
+                || await _context.Managers.AnyAsync(x => x.Email == email)
+                || await _context.Technicians.AnyAsync(x => x.Email == email)
+                || await _context.Clients.AnyAsync(x => x.Email == email);
+        }
+
+        return check;
+    }
+
+    //Deja los roles como quedaron marcados. Sin cuenta todavia, se guardan para cuando se active
+    private async Task SyncRolesAsync(Usuario modelo, User? identity)
+    {
+        List<UsuarioRole> stored = await _context.UsuarioRoles
+            .Where(x => x.UsuarioId == modelo.UsuarioId && x.CorporationId == modelo.CorporationId)
+            .ToListAsync();
+        List<UserType> wanted = modelo.Roles.Distinct().ToList();
+        List<UsuarioRole> removed = stored.Where(x => !wanted.Contains(x.UserType)).ToList();
+
+        _context.UsuarioRoles.RemoveRange(removed);
+        foreach (UserType role in wanted.Where(role => stored.All(x => x.UserType != role)))
+        {
+            _context.UsuarioRoles.Add(new UsuarioRole { UsuarioId = modelo.UsuarioId, UserType = role, CorporationId = modelo.CorporationId });
+        }
+        await _transactionManager.SaveChangesAsync();
+
+        if (identity == null) return;
+
+        List<UserRoleDetails> details = await _context.UserRoleDetails
+            .Where(x => x.UserId == identity.Id)
+            .ToListAsync();
+
+        foreach (UsuarioRole item in removed)
+        {
+            if (await _userHelper.IsUserInRoleAsync(identity, item.UserType.ToString()))
+            {
+                await _userHelper.RemoveUserToRoleAsync(identity, item.UserType.ToString());
+                await _userHelper.RemoveUserClaims(item.UserType, identity.UserName!);
+            }
+            _context.UserRoleDetails.RemoveRange(details.Where(x => x.UserType == item.UserType));
+        }
+
+        foreach (UserType role in wanted)
+        {
+            if (!await _userHelper.IsUserInRoleAsync(identity, role.ToString()))
+            {
+                await _userHelper.AddUserToRoleAsync(identity, role.ToString());
+                await _userHelper.AddUserClaims(role, identity.UserName!);
+            }
+            if (details.All(x => x.UserType != role))
+            {
+                _context.UserRoleDetails.Add(new UserRoleDetails { UserId = identity.Id, UserType = role });
+            }
+        }
+        await _transactionManager.SaveChangesAsync();
+    }
+
+    private async Task<ActionResponse<Usuario>> UndoAsync(string? newPhoto, string message)
+    {
+        await _transactionManager.RollbackTransactionAsync();
+        await RemovePhotoAsync(newPhoto);
+
+        return Fail<Usuario>(_localizer[message]);
+    }
+
+    //Solo la foto que se acaba de subir: la que ya tenia se conserva
+    private async Task RemovePhotoAsync(string? photo)
+    {
+        if (photo != null) await _fileStorage.RemoveFileAsync(_imgOption.ImgUsuario, photo);
+    }
+
+    private static ActionResponse<T> Success<T>(T result) => new() { WasSuccess = true, Result = result };
+    private static ActionResponse<T> Fail<T>(string message) => new() { WasSuccess = false, Message = message };
 
     public async Task<ActionResponse<bool>> ResendActivationEmailAsync(Guid id, string urlFront, string username)
     {
@@ -554,45 +652,37 @@ public class UsuarioService : IUsuarioService
             };
         }
 
-        await _transactionManager.BeginTransactionAsync();
         try
         {
             var DataRemove = await _context.Usuarios
                 .FirstOrDefaultAsync(x => x.UsuarioId == id &&
                                           x.CorporationId == authenticatedUser.CorporationId.Value);
-            if (DataRemove == null)
-            {
-                return new ActionResponse<bool>
-                {
-                    WasSuccess = false,
-                    Message = _localizer[nameof(Resource.Generic_IdNotFound)]
-                };
-            }
+            if (DataRemove == null) return Fail<bool>(_localizer[nameof(Resource.Generic_IdNotFound)]);
 
+            await _transactionManager.BeginTransactionAsync();
+
+            //Los roles se van con el usuario
+            List<UsuarioRole> roles = await _context.UsuarioRoles
+                .Where(x => x.UsuarioId == DataRemove.UsuarioId)
+                .ToListAsync();
+            _context.UsuarioRoles.RemoveRange(roles);
             _context.Usuarios.Remove(DataRemove);
             await _transactionManager.SaveChangesAsync();
 
-            if (DataRemove.Photo is not null)
-            {
-                var response = await _fileStorage.RemoveFileAsync(_imgOption.ImgUsuario, DataRemove.Photo);
-                if (!response)
-                {
-                    return new ActionResponse<bool>
-                    {
-                        WasSuccess = true,
-                        Message = _localizer[nameof(Resource.Generic_RecordDeletedNoImage)]
-                    };
-                }
-            }
             await _userHelper.DeleteUser(DataRemove.UserName);
-
             await _transactionManager.CommitTransactionAsync();
 
-            return new ActionResponse<bool>
+            //La foto se borra cuando el registro ya quedo eliminado
+            if (DataRemove.Photo is not null && !await _fileStorage.RemoveFileAsync(_imgOption.ImgUsuario, DataRemove.Photo))
             {
-                WasSuccess = true,
-                Result = true
-            };
+                return new ActionResponse<bool>
+                {
+                    WasSuccess = true,
+                    Message = _localizer[nameof(Resource.Generic_RecordDeletedNoImage)]
+                };
+            }
+
+            return Success(true);
         }
         catch (Exception ex)
         {
@@ -601,21 +691,10 @@ public class UsuarioService : IUsuarioService
         }
     }
 
-    private async Task<Response> AcivateUser(Usuario modelo, string urlFront)
+    private async Task<User> CreateIdentityAsync(Usuario modelo)
     {
-        User user = await _userHelper.AddUserUsuarioSoftAsync(modelo.FirstName, modelo.LastName, modelo.UserName, modelo.Email,
-            modelo.PhoneNumber!, modelo.Address!, modelo.Job!, modelo.CorporationId, modelo.Photo!, "UsuarioSoftware", modelo.Active);
-
-        if (user == null)
-        {
-            return new Response
-            {
-                IsSuccess = false,
-                Message = "No se pudo crear el usuario."
-            };
-        }
-
-        return await SendActivationEmailAsync(user, urlFront);
+        return await _userHelper.AddUserUsuarioSoftAsync(modelo.FirstName, modelo.LastName, modelo.UserName, modelo.Email,
+            modelo.FullPhone, modelo.Address!, modelo.Job!, modelo.CorporationId, modelo.Photo!, "UsuarioSoftware", modelo.Active);
     }
 
     private async Task<Response> SendActivationEmailAsync(User user, string urlFront)
@@ -626,7 +705,7 @@ public class UsuarioService : IUsuarioService
         string tokenLink = $"{urlFront}/api/accounts/ConfirmEmail?userid={user.Id}&token={myToken}";
 
         string subject = _localizer["AccountActivation_Subject"];
-        string body = LocalizedEmailTemplateFactory.BuildAccountActivation(_localizer, user.FirstName, user.LastName, user.Pass, tokenLink);
+        string body = LocalizedEmailTemplateFactory.BuildAccountActivation(_localizer, user.FirstName, user.LastName, user.UserName, user.Pass, tokenLink);
 
         Response response = await SendCorporateEmailAsync(user, subject, body);
         if (response.IsSuccess == false)

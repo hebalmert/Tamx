@@ -6,5 +6,7 @@ public enum RegisterNumberType
     Invoice = 2,
     AccountReceivable = 3,
     ClientPayment = 4,
-    TechnicianPayment = 5
+    TechnicianPayment = 5,
+    Transfer = 6,
+    StockRemoval = 7
 }

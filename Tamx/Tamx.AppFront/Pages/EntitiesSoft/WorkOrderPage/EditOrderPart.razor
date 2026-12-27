@@ -1,0 +1,51 @@
+﻿<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-dialog-centered tamx-modal-wide">
+        <div class="modal-content tamx-modal-content position-relative">
+            <StandardModalHeader Title="@Title"
+                                 OnClose="Cancel" />
+
+            @if (Part is null)
+            {
+                <Loading />
+            }
+            else
+            {
+                <div class="parts-body">
+                    <h5 class="mb-3">@Part.Name</h5>
+
+                    <div class="parts-add">
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label class="field-label">@Localizer[nameof(Resource.Inv_Storage)]</label>
+                                <select class="form-select" value="@Part.ProductStorageId" @onchange="StorageChanged">
+                                    @foreach (var storage in Part.Storages)
+                                    {
+                                        <option value="@storage.Value">@storage.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="field-label">@Localizer[nameof(Resource.Price)]</label>
+                                <select class="form-select" value="@Part.PriceLevel" @onchange="PriceChanged">
+                                    @foreach (var price in Part.Prices)
+                                    {
+                                        <option value="@price.Value">@price.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="field-label">@Localizer[nameof(Resource.WorkOrder_Quantity)]</label>
+                                <InputNumber TValue="decimal" class="form-control" @bind-Value="Part.Quantity" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-footer">
+                    <ButtonFormBack OnClick="Cancel" />
+                    <ButtonFormSaveOnClick IsSaving="IsSaving" OnClick="SaveAsync" />
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -16,6 +16,10 @@ public class Register
 
     public int TechnicianPayments { get; set; }
 
+    public int Transfers { get; set; }
+
+    public int StockRemovals { get; set; }
+
     public int CorporationId { get; set; }
 
     public Corporation? Corporation { get; set; }

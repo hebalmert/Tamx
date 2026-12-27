@@ -1374,7 +1374,7 @@
     <value>Create ID Pic</value>
   </data>
   <data name="Control_Technitian" xml:space="preserve">
-    <value>Control Technictian</value>
+    <value>Technicians</value>
   </data>
   <data name="Equipment" xml:space="preserve">
     <value>Equipment</value>
@@ -1496,7 +1496,7 @@
   <data name="AccountActivation_Subject" xml:space="preserve"><value>Activate your account</value></data>
   <data name="AccountActivation_Title" xml:space="preserve"><value>Welcome! Activate your account</value></data>
   <data name="AccountActivation_Hello" xml:space="preserve"><value>Hello</value></data>
-  <data name="AccountActivation_Welcome" xml:space="preserve"><value>Your account has been created successfully. Complete the activation to access the system.</value></data>
+  <data name="AccountActivation_Welcome" xml:space="preserve"><value>Your account has been created. These are your sign-in credentials:</value></data>
   <data name="AccountActivation_TemporaryPassword" xml:space="preserve"><value>Temporary password</value></data>
   <data name="AccountActivation_Instruction" xml:space="preserve"><value>Use the button below to confirm your email and activate your account.</value></data>
   <data name="AccountActivation_Button" xml:space="preserve"><value>Confirm email</value></data>
@@ -1555,7 +1555,7 @@
   <data name="Select_Product" xml:space="preserve"><value>[Select Product]</value></data>
   <data name="WorkOrder_DateCreated" xml:space="preserve"><value>Date created</value></data>
   <data name="WorkOrder_AssignedByBackend" xml:space="preserve"><value>Assigned when saved</value></data>
-  <data name="WorkOrderStatus_Draft" xml:space="preserve"><value>Draft</value></data>
+  <data name="WorkOrderStatus_Draft" xml:space="preserve"><value>Open</value></data>
   <data name="WorkOrder_DetailsTitle" xml:space="preserve"><value>Work order details</value></data>
   <data name="WorkOrder_EditService" xml:space="preserve"><value>Edit service</value></data>
   <data name="WorkOrder_Receive" xml:space="preserve"><value>Receive order</value></data>
@@ -1677,7 +1677,7 @@
   <data name="Idx_Service_Subtitle" xml:space="preserve"><value>Jobs and prices offered by the workshop</value></data>
   <data name="Idx_Tax_Subtitle" xml:space="preserve"><value>Taxes applied when billing</value></data>
   <data name="Idx_Zone_Subtitle" xml:space="preserve"><value>Areas where clients are located</value></data>
-  <data name="Idx_Inventory_Subtitle" xml:space="preserve"><value>Stock, transfers and write offs</value></data>
+  <data name="Idx_Inventory_Subtitle" xml:space="preserve"><value>Stock, transfers and removals</value></data>
   <data name="Idx_Storage_Subtitle" xml:space="preserve"><value>Places where parts and products are kept</value></data>
   <data name="Idx_Purchase_Subtitle" xml:space="preserve"><value>Purchases that add stock to each warehouse</value></data>
   <data name="Idx_CxC_Subtitle" xml:space="preserve"><value>Balances and payments from clients</value></data>
@@ -1854,4 +1854,800 @@
   <data name="Split_Products" xml:space="preserve">
     <value>Products</value>
   </data>
+  <data name="NoRecordsFound" xml:space="preserve">
+    <value>No records found</value>
+  </data>
+  <data name="Select_AllStorages" xml:space="preserve">
+    <value>All warehouses</value>
+  </data>
+  <data name="Select_AllTypes" xml:space="preserve">
+    <value>All types</value>
+  </data>
+  <data name="InventoryMovementType_Purchase" xml:space="preserve">
+    <value>Purchase</value>
+  </data>
+  <data name="InventoryMovementType_WorkOrderConsumption" xml:space="preserve">
+    <value>Work order</value>
+  </data>
+  <data name="InventoryMovementType_ManualAdjustment" xml:space="preserve">
+    <value>Stock removed</value>
+  </data>
+  <data name="InventoryMovementType_WorkOrderReturn" xml:space="preserve">
+    <value>Work order return</value>
+  </data>
+  <data name="InventoryMovementType_TransferOut" xml:space="preserve">
+    <value>Transfer out</value>
+  </data>
+  <data name="InventoryMovementType_TransferIn" xml:space="preserve">
+    <value>Transfer in</value>
+  </data>
+  <data name="Select_Supplier" xml:space="preserve">
+    <value>[Select supplier]</value>
+  </data>
+  <data name="Select_Storage" xml:space="preserve">
+    <value>[Select warehouse]</value>
+  </data>
+  <data name="PurchaseStatus_Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="PurchaseStatus_Completed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="PurchaseStatus_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Inv_SupplierNameExists" xml:space="preserve">
+    <value>A supplier with that name already exists.</value>
+  </data>
+  <data name="Inv_SupplierInUse" xml:space="preserve">
+    <value>The supplier has purchases. You can set it as inactive.</value>
+  </data>
+  <data name="Inv_PurchaseNotDraft" xml:space="preserve">
+    <value>The purchase is no longer a draft.</value>
+  </data>
+  <data name="Inv_LineRequired" xml:space="preserve">
+    <value>Product, quantity and cost are required.</value>
+  </data>
+  <data name="Inv_InvalidProduct" xml:space="preserve">
+    <value>The product or the warehouse is not valid.</value>
+  </data>
+  <data name="Inv_PurchaseNoItems" xml:space="preserve">
+    <value>Add at least one product before closing the purchase.</value>
+  </data>
+  <data name="Inv_SelectSupplierError" xml:space="preserve">
+    <value>Select the supplier.</value>
+  </data>
+  <data name="Inv_SelectStorageError" xml:space="preserve">
+    <value>Select a valid warehouse.</value>
+  </data>
+  <data name="Inv_InvoiceRepeated" xml:space="preserve">
+    <value>Invoice {0} from that supplier is already registered.</value>
+  </data>
+  <data name="Inv_PurchaseReason" xml:space="preserve">
+    <value>Purchase #{0}</value>
+  </data>
+  <data name="Inv_QuantityRequired" xml:space="preserve">
+    <value>The quantity must be greater than zero.</value>
+  </data>
+  <data name="Inv_SameStorage" xml:space="preserve">
+    <value>The source and target warehouses must be different.</value>
+  </data>
+  <data name="Inv_NoStock" xml:space="preserve">
+    <value>The product has no stock in that warehouse.</value>
+  </data>
+  <data name="Inv_ReasonRequired" xml:space="preserve">
+    <value>Write the reason for removing the stock.</value>
+  </data>
+  <data name="Inv_TransferReason" xml:space="preserve">
+    <value>Transfer between warehouses.</value>
+  </data>
+  <data name="Inv_NotEnoughStock" xml:space="preserve">
+    <value>Not enough stock. Available: {0:N2}; required: {1:N2}.</value>
+  </data>
+  <data name="Inv_StorageNameRequired" xml:space="preserve">
+    <value>The warehouse name is required.</value>
+  </data>
+  <data name="Inv_StorageInUse" xml:space="preserve">
+    <value>The warehouse has stock or movements. You can set it as inactive.</value>
+  </data>
+  <data name="Inv_Subtitle_Suppliers" xml:space="preserve">
+    <value>Who you buy from</value>
+  </data>
+  <data name="Inv_Subtitle_Movements" xml:space="preserve">
+    <value>Audit of entries and exits</value>
+  </data>
+  <data name="Inv_PurchaseNumber" xml:space="preserve">
+    <value>Purchase #{0}</value>
+  </data>
+  <data name="Inv_ProductsCount" xml:space="preserve">
+    <value>{0} products</value>
+  </data>
+  <data name="Inv_SubtitleInvoice" xml:space="preserve">
+    <value>{0} · Invoice {1}</value>
+  </data>
+  <data name="Inv_Suppliers" xml:space="preserve">
+    <value>Suppliers</value>
+  </data>
+  <data name="Inv_Supplier" xml:space="preserve">
+    <value>Supplier</value>
+  </data>
+  <data name="Inv_Document" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="Inv_DocumentType" xml:space="preserve">
+    <value>Document type</value>
+  </data>
+  <data name="Inv_Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Inv_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Inv_Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Inv_Contact" xml:space="preserve">
+    <value>Contact</value>
+  </data>
+  <data name="Inv_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Inv_ActiveMale" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Inv_ActiveFemale" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Inv_NewSupplier" xml:space="preserve">
+    <value>New supplier</value>
+  </data>
+  <data name="Inv_EditSupplier" xml:space="preserve">
+    <value>Edit supplier</value>
+  </data>
+  <data name="Inv_SupplierSaved" xml:space="preserve">
+    <value>Supplier saved</value>
+  </data>
+  <data name="Inv_Saved" xml:space="preserve">
+    <value>The data was saved.</value>
+  </data>
+  <data name="Inv_DeleteSupplier" xml:space="preserve">
+    <value>Delete supplier</value>
+  </data>
+  <data name="Inv_DeleteSupplierAsk" xml:space="preserve">
+    <value>Do you want to delete this supplier?</value>
+  </data>
+  <data name="Inv_SupplierDeleted" xml:space="preserve">
+    <value>Supplier deleted</value>
+  </data>
+  <data name="Inv_SupplierDeletedText" xml:space="preserve">
+    <value>The supplier was deleted.</value>
+  </data>
+  <data name="Inv_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Inv_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Inv_Purchases" xml:space="preserve">
+    <value>Purchases</value>
+  </data>
+  <data name="Inv_NewPurchase" xml:space="preserve">
+    <value>New purchase</value>
+  </data>
+  <data name="Inv_EditPurchase" xml:space="preserve">
+    <value>Edit purchase</value>
+  </data>
+  <data name="Inv_Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Inv_Invoice" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="Inv_Storage" xml:space="preserve">
+    <value>Warehouse</value>
+  </data>
+  <data name="Inv_Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Inv_ViewPurchase" xml:space="preserve">
+    <value>View purchase</value>
+  </data>
+  <data name="Inv_DeletePurchase" xml:space="preserve">
+    <value>Delete purchase</value>
+  </data>
+  <data name="Inv_DeletePurchaseAsk" xml:space="preserve">
+    <value>The draft and its products will be deleted.</value>
+  </data>
+  <data name="Inv_PurchaseDeleted" xml:space="preserve">
+    <value>Purchase deleted</value>
+  </data>
+  <data name="Inv_DraftDeleted" xml:space="preserve">
+    <value>The draft was deleted.</value>
+  </data>
+  <data name="Inv_Product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Inv_SearchProduct" xml:space="preserve">
+    <value>Search product...</value>
+  </data>
+  <data name="Inv_Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Inv_CostNoTax" xml:space="preserve">
+    <value>Cost without tax</value>
+  </data>
+  <data name="Inv_Tax" xml:space="preserve">
+    <value>Tax</value>
+  </data>
+  <data name="Inv_LineTotal" xml:space="preserve">
+    <value>Line total</value>
+  </data>
+  <data name="Inv_Cost" xml:space="preserve">
+    <value>Cost</value>
+  </data>
+  <data name="Inv_Subtotal" xml:space="preserve">
+    <value>Subtotal</value>
+  </data>
+  <data name="Inv_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Inv_Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Inv_ClosePurchase" xml:space="preserve">
+    <value>Close purchase</value>
+  </data>
+  <data name="Inv_Closing" xml:space="preserve">
+    <value>Closing purchase</value>
+  </data>
+  <data name="Inv_MissingData" xml:space="preserve">
+    <value>Missing data</value>
+  </data>
+  <data name="Inv_SelectProductQuantity" xml:space="preserve">
+    <value>Select the product and the quantity.</value>
+  </data>
+  <data name="Inv_RemoveProduct" xml:space="preserve">
+    <value>Remove product</value>
+  </data>
+  <data name="Inv_RemoveProductAsk" xml:space="preserve">
+    <value>Do you want to remove this product from the purchase?</value>
+  </data>
+  <data name="Inv_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Inv_CloseAsk" xml:space="preserve">
+    <value>This adds the stock and cannot be undone from this screen.</value>
+  </data>
+  <data name="Inv_UpdatePrices" xml:space="preserve">
+    <value>Update sale prices?</value>
+  </data>
+  <data name="Inv_UpdatePricesText" xml:space="preserve">
+    <value>Unit prices are recalculated with the new cost and the profit percentage of each product.</value>
+  </data>
+  <data name="Inv_YesUpdate" xml:space="preserve">
+    <value>Yes, update</value>
+  </data>
+  <data name="Inv_NoKeep" xml:space="preserve">
+    <value>No, keep prices</value>
+  </data>
+  <data name="Inv_PurchaseClosed" xml:space="preserve">
+    <value>Purchase closed</value>
+  </data>
+  <data name="Inv_PurchaseClosedText" xml:space="preserve">
+    <value>The goods are now in the warehouse.</value>
+  </data>
+  <data name="Inv_Inventory" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="Inv_Stock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="Inv_ViewMovements" xml:space="preserve">
+    <value>View movements</value>
+  </data>
+  <data name="Inv_Transfer" xml:space="preserve">
+    <value>Transfer</value>
+  </data>
+  <data name="Inv_WriteOff" xml:space="preserve">
+    <value>Remove stock</value>
+  </data>
+  <data name="Inv_TransferDone" xml:space="preserve">
+    <value>Transfer completed</value>
+  </data>
+  <data name="Inv_TransferDoneText" xml:space="preserve">
+    <value>The stock was moved between warehouses.</value>
+  </data>
+  <data name="Inv_WriteOffDone" xml:space="preserve">
+    <value>Stock removed</value>
+  </data>
+  <data name="Inv_WriteOffDoneText" xml:space="preserve">
+    <value>The stock was updated.</value>
+  </data>
+  <data name="Inv_Movements" xml:space="preserve">
+    <value>Movements</value>
+  </data>
+  <data name="Inv_CurrentStock" xml:space="preserve">
+    <value>Current stock</value>
+  </data>
+  <data name="Inv_Entries" xml:space="preserve">
+    <value>Entries in the period</value>
+  </data>
+  <data name="Inv_Exits" xml:space="preserve">
+    <value>Exits in the period</value>
+  </data>
+  <data name="Inv_From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Inv_To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Inv_Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Inv_Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Inv_Balance" xml:space="preserve">
+    <value>Balance</value>
+  </data>
+  <data name="Inv_User" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="Inv_Reference" xml:space="preserve">
+    <value>Reference</value>
+  </data>
+  <data name="Inv_TransferTitle" xml:space="preserve">
+    <value>Transfer between warehouses</value>
+  </data>
+  <data name="Inv_WriteOffTitle" xml:space="preserve">
+    <value>Remove stock</value>
+  </data>
+  <data name="Inv_Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Inv_SelectCategory" xml:space="preserve">
+    <value>Select a category...</value>
+  </data>
+  <data name="Inv_SelectProduct" xml:space="preserve">
+    <value>Select a product...</value>
+  </data>
+  <data name="Inv_SourceStorage" xml:space="preserve">
+    <value>Source warehouse</value>
+  </data>
+  <data name="Inv_TargetStorage" xml:space="preserve">
+    <value>Target warehouse</value>
+  </data>
+  <data name="Inv_SelectSource" xml:space="preserve">
+    <value>Select the source warehouse...</value>
+  </data>
+  <data name="Inv_SelectTarget" xml:space="preserve">
+    <value>Select the target warehouse...</value>
+  </data>
+  <data name="Inv_SelectTheStorage" xml:space="preserve">
+    <value>Select the warehouse...</value>
+  </data>
+  <data name="Inv_ReasonOptional" xml:space="preserve">
+    <value>Reason (optional)</value>
+  </data>
+  <data name="Inv_Reason" xml:space="preserve">
+    <value>Reason for removal</value>
+  </data>
+  <data name="Inv_Warehouses" xml:space="preserve">
+    <value>Warehouses</value>
+  </data>
+  <data name="Inv_NewStorage" xml:space="preserve">
+    <value>New warehouse</value>
+  </data>
+  <data name="Inv_EditStorage" xml:space="preserve">
+    <value>Edit warehouse</value>
+  </data>
+  <data name="Inv_StorageUpdated" xml:space="preserve">
+    <value>Warehouse updated</value>
+  </data>
+  <data name="Inv_StorageCreated" xml:space="preserve">
+    <value>Warehouse created</value>
+  </data>
+  <data name="Inv_StorageUpdatedText" xml:space="preserve">
+    <value>The warehouse was updated.</value>
+  </data>
+  <data name="Inv_StorageCreatedText" xml:space="preserve">
+    <value>The warehouse was created.</value>
+  </data>
+  <data name="Inv_DeleteStorage" xml:space="preserve">
+    <value>Delete warehouse</value>
+  </data>
+  <data name="Inv_DeleteStorageAsk" xml:space="preserve">
+    <value>Do you want to delete this warehouse?</value>
+  </data>
+  <data name="Inv_StorageDeleted" xml:space="preserve">
+    <value>Warehouse deleted</value>
+  </data>
+  <data name="Inv_StorageDeletedText" xml:space="preserve">
+    <value>The warehouse was deleted.</value>
+  </data>
+  <data name="Http_NoConnectionTitle" xml:space="preserve">
+    <value>No connection to the server</value>
+  </data>
+  <data name="Http_NoConnectionMsg" xml:space="preserve">
+    <value>Check your connection and try again.</value>
+  </data>
+  <data name="Inv_QuickHistory" xml:space="preserve">
+    <value>Quick history</value>
+  </data>
+  <data name="Inv_LastMovements" xml:space="preserve">
+    <value>Last 5 movements of this product in this warehouse</value>
+  </data>
+  <data name="Inv_ViewAllMovements" xml:space="preserve">
+    <value>View all movements</value>
+  </data>
+  <data name="Inv_From_Storage" xml:space="preserve">
+    <value>Leaves from</value>
+  </data>
+  <data name="Inv_To_Storage" xml:space="preserve">
+    <value>Goes to</value>
+  </data>
+  <data name="Inv_Available" xml:space="preserve">
+    <value>Available stock</value>
+  </data>
+  <data name="Inv_RemainsIn" xml:space="preserve">
+    <value>Remains in {0}</value>
+  </data>
+  <data name="Inv_Removed" xml:space="preserve">
+    <value>Being removed</value>
+  </data>
+  <data name="Inv_Responsible" xml:space="preserve">
+    <value>Person in charge</value>
+  </data>
+  <data name="Inv_ResponsiblePlaceholder" xml:space="preserve">
+    <value>Who answers for the goods</value>
+  </data>
+  <data name="Inv_ResponsibleRequired" xml:space="preserve">
+    <value>Write the person in charge.</value>
+  </data>
+  <data name="Register_Transfers" xml:space="preserve">
+    <value>Transfers</value>
+  </data>
+  <data name="Register_StockRemovals" xml:space="preserve">
+    <value>Stock removals</value>
+  </data>
+  <data name="Inv_ViewVoucher" xml:space="preserve">
+    <value>View voucher</value>
+  </data>
+  <data name="Inv_ViewVoucherAsk" xml:space="preserve">
+    <value>Do you want to view the voucher?</value>
+  </data>
+  <data name="Inv_NotNow" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+  <data name="Inv_VoucherTransfer" xml:space="preserve">
+    <value>Warehouse transfer voucher</value>
+  </data>
+  <data name="Inv_VoucherRemoval" xml:space="preserve">
+    <value>Stock removal voucher</value>
+  </data>
+  <data name="Inv_VoucherRecordedBy" xml:space="preserve">
+    <value>Recorded by</value>
+  </data>
+  <data name="Inv_MovementDetail" xml:space="preserve">
+    <value>Movement detail</value>
+  </data>
+  <data name="Inv_StockBefore" xml:space="preserve">
+    <value>Stock before</value>
+  </data>
+  <data name="Inv_StockAfter" xml:space="preserve">
+    <value>Stock after</value>
+  </data>
+  <data name="Inv_Transfers" xml:space="preserve">
+    <value>Transfers</value>
+  </data>
+  <data name="Inv_Removals" xml:space="preserve">
+    <value>Stock removals</value>
+  </data>
+  <data name="Inv_NewTransfer" xml:space="preserve">
+    <value>New transfer</value>
+  </data>
+  <data name="Inv_NewRemoval" xml:space="preserve">
+    <value>New removal</value>
+  </data>
+  <data name="Inv_Subtitle_Transfers" xml:space="preserve">
+    <value>Stock moved between warehouses</value>
+  </data>
+  <data name="Inv_Subtitle_Removals" xml:space="preserve">
+    <value>Stock taken out of a warehouse</value>
+  </data>
+  <data name="Inv_SearchDocument" xml:space="preserve">
+    <value>Number, product or responsible...</value>
+  </data>
+  <data name="Inv_SelectStorageFirst" xml:space="preserve">
+    <value>Select a warehouse first</value>
+  </data>
+  <data name="Inv_Number" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="Inv_TransferDetail" xml:space="preserve">
+    <value>Transfer detail</value>
+  </data>
+  <data name="Inv_RemovalDetail" xml:space="preserve">
+    <value>Removal detail</value>
+  </data>
+  <data name="Menu_Suppliers" xml:space="preserve">
+    <value>Suppliers</value>
+  </data>
+  <data name="Menu_Warehouses" xml:space="preserve">
+    <value>Warehouses</value>
+  </data>
+  <data name="Menu_Purchases" xml:space="preserve">
+    <value>Purchases</value>
+  </data>
+  <data name="Create_Technician" xml:space="preserve">
+    <value>New technician</value>
+  </data>
+  <data name="Edit_Technician" xml:space="preserve">
+    <value>Edit technician</value>
+  </data>
+  <data name="ButtonResendEmail" xml:space="preserve">
+    <value>Resend email</value>
+  </data>
+  <data name="ResendEmail_Success" xml:space="preserve">
+    <value>Activation email sent</value>
+  </data>
+  <data name="Btn_PaymentConfig" xml:space="preserve">
+    <value>Payment setup</value>
+  </data>
+  <data name="PhoneCode" xml:space="preserve">
+    <value>Country code</value>
+  </data>
+  <data name="PhoneArea" xml:space="preserve">
+    <value>Operator code</value>
+  </data>
+  <data name="Validation_PhoneParts" xml:space="preserve">
+    <value>Complete the phone: country code, operator code and number</value>
+  </data>
+  <data name="Usuario_Data" xml:space="preserve">
+    <value>User data</value>
+  </data>
+  <data name="Usuario_Roles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="Account_Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="Account_InUse" xml:space="preserve">
+    <value>Already in use</value>
+  </data>
+  <data name="Usuario_KeepAdmin" xml:space="preserve">
+    <value>You cannot remove your own administrator role</value>
+  </data>
+  <data name="RoleDesc_Administrator" xml:space="preserve">
+    <value>Full access to the workshop</value>
+  </data>
+  <data name="RoleDesc_Auxiliar" xml:space="preserve">
+    <value>Operation and inventory</value>
+  </data>
+  <data name="RoleDesc_Cachier" xml:space="preserve">
+    <value>Cash and payments</value>
+  </data>
+  <data name="RoleDesc_Collector" xml:space="preserve">
+    <value>Collections</value>
+  </data>
+  <data name="UserName_Suggest" xml:space="preserve">
+    <value>Suggest user names</value>
+  </data>
+  <data name="UserName_Others" xml:space="preserve">
+    <value>Other options:</value>
+  </data>
+  <data name="UserName_Free" xml:space="preserve">
+    <value>Available:</value>
+  </data>
+  <data name="Client_DocumentType" xml:space="preserve">
+    <value>Document type</value>
+  </data>
+  <data name="Client_Business" xml:space="preserve">
+    <value>Company</value>
+  </data>
+  <data name="AccountActivation_CaseNotice" xml:space="preserve">
+    <value>Type them exactly as shown: uppercase and lowercase matter.</value>
+  </data>
+  <data name="Splash_Scan" xml:space="preserve">
+    <value>Running the scanner...</value>
+  </data>
+  <data name="Splash_System" xml:space="preserve">
+    <value>Checking the system...</value>
+  </data>
+  <data name="Splash_Ready" xml:space="preserve">
+    <value>All good...</value>
+  </data>
+  <data name="Splash_Authorizing" xml:space="preserve">
+    <value>Authorizing</value>
+  </data>
+  <data name="Splash_Key" xml:space="preserve">
+    <value>Turning the key...</value>
+  </data>
+  <data name="Splash_Ignition" xml:space="preserve">
+    <value>Starting up...</value>
+  </data>
+  <data name="Splash_Go" xml:space="preserve">
+    <value>Let's roll!</value>
+  </data>
+  <data name="Password_Match" xml:space="preserve">
+    <value>Passwords match</value>
+  </data>
+  <data name="Password_NoMatch" xml:space="preserve">
+    <value>Passwords do not match</value>
+  </data>
+  <data name="PasswordRecovery_Help" xml:space="preserve">
+    <value>Enter your email and username. We will send you a link to create a new password.</value>
+  </data>
+  <data name="Vehicle_Title" xml:space="preserve">
+    <value>Vehicles</value>
+  </data>
+  <data name="Vehicle_One" xml:space="preserve">
+    <value>Vehicle</value>
+  </data>
+  <data name="Vehicle_New" xml:space="preserve">
+    <value>New vehicle</value>
+  </data>
+  <data name="Vehicle_Edit" xml:space="preserve">
+    <value>Edit vehicle</value>
+  </data>
+  <data name="Vehicle_Plate" xml:space="preserve">
+    <value>Plate</value>
+  </data>
+  <data name="Vehicle_Year" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="Vehicle_Brand" xml:space="preserve">
+    <value>Make</value>
+  </data>
+  <data name="Vehicle_Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Vehicle_Color" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="Vehicle_Mileage" xml:space="preserve">
+    <value>Mileage</value>
+  </data>
+  <data name="Vehicle_Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Vehicle_Vin" xml:space="preserve">
+    <value>VIN</value>
+  </data>
+  <data name="Vehicle_Select" xml:space="preserve">
+    <value>[Select]</value>
+  </data>
+  <data name="Vehicle_BrandHint" xml:space="preserve">
+    <value>Type the make...</value>
+  </data>
+  <data name="Vehicle_ClientHint" xml:space="preserve">
+    <value>Type to search...</value>
+  </data>
+  <data name="Vehicle_VinHint" xml:space="preserve">
+    <value>17 characters</value>
+  </data>
+  <data name="Vehicle_VinSearch" xml:space="preserve">
+    <value>Look up VIN</value>
+  </data>
+  <data name="Vehicle_VinInvalid" xml:space="preserve">
+    <value>The VIN must have 17 valid characters.</value>
+  </data>
+  <data name="Vehicle_VinExists" xml:space="preserve">
+    <value>A vehicle with this VIN is already registered.</value>
+  </data>
+  <data name="Vehicle_VinFail" xml:space="preserve">
+    <value>The VIN could not be checked.</value>
+  </data>
+  <data name="Vehicle_VinNotFound" xml:space="preserve">
+    <value>No information was found for this VIN.</value>
+  </data>
+  <data name="Vehicle_VinLoaded" xml:space="preserve">
+    <value>Vehicle information loaded from the VIN.</value>
+  </data>
+  <data name="Vehicle_SelectClient" xml:space="preserve">
+    <value>Select the client who owns the vehicle.</value>
+  </data>
+  <data name="Vehicle_Scan" xml:space="preserve"><value>Scan the VIN</value></data>
+  <data name="Vehicle_ScanHint" xml:space="preserve"><value>Point the camera at the barcode on the driver door frame</value></data>
+  <data name="Vehicle_ScanError" xml:space="preserve"><value>The camera could not be opened. Check the permission and use HTTPS</value></data>
+  <data name="Vehicle_Searching" xml:space="preserve"><value>Searching...</value></data>
+  <data name="Vehicle_PlateInUse" xml:space="preserve"><value>This plate is also on: {0}</value></data>
+  <data name="Vehicle_Field" xml:space="preserve"><value>Vehicle</value></data>
+  <data name="WorkOrder_VehicleHint" xml:space="preserve"><value>Plate, VIN or client</value></data>
+  <data name="WorkOrder_SelectVehicle" xml:space="preserve"><value>Select the vehicle</value></data>
+  <data name="WorkOrder_OpenOrder" xml:space="preserve"><value>The vehicle already has an open work order. Close or cancel it first</value></data>
+  <data name="WorkOrder_OpenOrderNumber" xml:space="preserve"><value>This vehicle has order #{0} still open</value></data>
+  <data name="WorkOrder_LastVisit" xml:space="preserve"><value>Last visit</value></data>
+  <data name="WorkOrder_FirstVisit" xml:space="preserve"><value>No previous visits</value></data>
+  <data name="WorkOrder_Report" xml:space="preserve"><value>What does the client report?</value></data>
+  <data name="WorkOrder_Mileage" xml:space="preserve"><value>Mileage at entry</value></data>
+  <data name="WorkOrder_MileageLower" xml:space="preserve"><value>Lower than the last one recorded ({0} km)</value></data>
+  <data name="WorkOrder_Fuel" xml:space="preserve"><value>Fuel level</value></data>
+  <data name="WorkOrder_TabReception" xml:space="preserve"><value>Reception</value></data>
+  <data name="WorkOrder_TabPhotos" xml:space="preserve"><value>Photos</value></data>
+  <data name="Photo_Front" xml:space="preserve"><value>Front</value></data>
+  <data name="Photo_Rear" xml:space="preserve"><value>Rear</value></data>
+  <data name="Photo_Left" xml:space="preserve"><value>Left side</value></data>
+  <data name="Photo_Right" xml:space="preserve"><value>Right side</value></data>
+  <data name="Photo_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Photo_Interior" xml:space="preserve"><value>Interior</value></data>
+  <data name="Photo_Damage" xml:space="preserve"><value>Damage</value></data>
+  <data name="Photo_Add" xml:space="preserve"><value>Add damage</value></data>
+  <data name="WorkOrder_Damage" xml:space="preserve"><value>Visible damage</value></data>
+  <data name="WorkOrder_PhotosHint" xml:space="preserve"><value>Photos are saved with the order. Once it is received they cannot be deleted</value></data>
+  <data name="WorkOrder_PhotoPending" xml:space="preserve"><value>not saved yet</value></data>
+  <data name="WorkOrder_PhotoTaken" xml:space="preserve"><value>That photo already exists on this order</value></data>
+  <data name="WorkOrder_PhotoLocked" xml:space="preserve"><value>The order was already received; its photos cannot be deleted</value></data>
+  <data name="WorkOrder_PhotoFail" xml:space="preserve"><value>The image could not be read</value></data>
+  <data name="Photo_TakePhotos" xml:space="preserve"><value>Take photos</value></data>
+  <data name="Photo_Shoot" xml:space="preserve"><value>Take photo</value></data>
+  <data name="Photo_Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Photo_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Photo_Count" xml:space="preserve"><value>Photo {0} of {1}</value></data>
+  <data name="Photo_HintSide" xml:space="preserve"><value>Fit the whole side of the car inside the outline</value></data>
+  <data name="Photo_HintFrame" xml:space="preserve"><value>Fit this part of the car inside the frame</value></data>
+  <data name="Photo_HintDamage" xml:space="preserve"><value>Get close to the damage</value></data>
+  <data name="WorkOrder_CameraError" xml:space="preserve"><value>The camera could not be opened. Check the permission and use HTTPS</value></data>
+  <data name="WorkOrder_VehicleClient" xml:space="preserve"><value>Vehicle / Client</value></data>
+  <data name="WorkOrder_Payments" xml:space="preserve"><value>Payments</value></data>
+  <data name="WorkOrder_EntryPhotos" xml:space="preserve"><value>Entry photos</value></data>
+  <data name="WorkOrder_ReceivedBy" xml:space="preserve"><value>Received by</value></data>
+  <data name="WorkOrder_ServicesDone" xml:space="preserve"><value>{0} · {1} done</value></data>
+  <data name="WorkOrder_Parts" xml:space="preserve"><value>Parts</value></data>
+  <data name="Acceptance_Signature" xml:space="preserve"><value>Acceptance signature</value></data>
+  <data name="Acceptance_SignHint" xml:space="preserve"><value>The client signs inside the box</value></data>
+  <data name="Acceptance_Save" xml:space="preserve"><value>Save signature</value></data>
+  <data name="Acceptance_Generate" xml:space="preserve"><value>Generate acceptance</value></data>
+  <data name="Acceptance_GenerateText" xml:space="preserve"><value>The acceptance PDF of this finished order will be generated</value></data>
+  <data name="Acceptance_Generated" xml:space="preserve"><value>The PDF was saved and is ready to sign</value></data>
+  <data name="Acceptance_View" xml:space="preserve"><value>View acceptance</value></data>
+  <data name="Acceptance_Sign" xml:space="preserve"><value>Sign acceptance</value></data>
+  <data name="Acceptance_Signed" xml:space="preserve"><value>The signature was added to the final PDF</value></data>
+  <data name="ButtonClear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Workshop" xml:space="preserve"><value>Workshop</value></data>
+  <data name="Workshops" xml:space="preserve"><value>Workshops</value></data>
+  <data name="Select_Workshop" xml:space="preserve"><value>[Select workshop]</value></data>
+  <data name="Idx_Workshop_Subtitle" xml:space="preserve"><value>Your locations and their warehouses</value></data>
+  <data name="Workshop_People" xml:space="preserve"><value>People</value></data>
+  <data name="Workshop_New" xml:space="preserve"><value>New workshop</value></data>
+  <data name="Workshop_Edit" xml:space="preserve"><value>Edit workshop</value></data>
+  <data name="Workshop_Saved" xml:space="preserve"><value>The workshop was saved</value></data>
+  <data name="Workshop_Delete" xml:space="preserve"><value>Delete workshop</value></data>
+  <data name="Workshop_DeleteAsk" xml:space="preserve"><value>Do you want to delete this workshop?</value></data>
+  <data name="Workshop_Required" xml:space="preserve"><value>Select a workshop</value></data>
+  <data name="Workshop_InUse" xml:space="preserve"><value>This workshop has warehouses, people or orders. Deactivate it instead</value></data>
+  <data name="Workshop_Last" xml:space="preserve"><value>There must be at least one active workshop</value></data>
+  <data name="WorkOrderStatus_Testing" xml:space="preserve"><value>Testing</value></data>
+  <data name="WorkOrderStatus_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="WorkOrder_ServicesParts" xml:space="preserve"><value>Services and products</value></data>
+  <data name="Part" xml:space="preserve"><value>Product</value></data>
+  <data name="Part_WindowTitle" xml:space="preserve"><value>Service parts</value></data>
+  <data name="Part_Search" xml:space="preserve"><value>Type to search...</value></data>
+  <data name="Part_Add" xml:space="preserve"><value>Add product</value></data>
+  <data name="Part_Added" xml:space="preserve"><value>{0} was added</value></data>
+  <data name="Part_Available" xml:space="preserve"><value>{0} available in this workshop</value></data>
+  <data name="Part_NoStockHere" xml:space="preserve"><value>There is no stock in this workshop. Available in: {0}. Ask for a transfer</value></data>
+  <data name="Part_NoStockAnywhere" xml:space="preserve"><value>There is no stock of this product</value></data>
+  <data name="Part_AlreadyAdded" xml:space="preserve"><value>This product is already on the order. Use + to add more</value></data>
+  <data name="Part_OtherWorkshop" xml:space="preserve"><value>That warehouse belongs to another workshop</value></data>
+  <data name="Part_Less" xml:space="preserve"><value>One less</value></data>
+  <data name="Part_More" xml:space="preserve"><value>One more</value></data>
+  <data name="Part_Remove" xml:space="preserve"><value>Remove product</value></data>
+  <data name="Part_RemoveAsk" xml:space="preserve"><value>The product goes back to inventory</value></data>
+  <data name="Part_Edit" xml:space="preserve"><value>Edit product</value></data>
+  <data name="Part_CurrentPrice" xml:space="preserve"><value>Current</value></data>
+  <data name="Work_Close" xml:space="preserve"><value>Close order</value></data>
+  <data name="Work_CloseAsk" xml:space="preserve"><value>The invoice for {0} will be created and the order can no longer be changed</value></data>
+  <data name="Work_Closed" xml:space="preserve"><value>The order was closed and billed</value></data>
+  <data name="WorkOrder_HistoryClosed" xml:space="preserve"><value>Order closed and billed</value></data>
+  <data name="Status_Tab" xml:space="preserve"><value>Status</value></data>
+  <data name="Photos_Tab" xml:space="preserve"><value>Photos</value></data>
+  <data name="Status_Current" xml:space="preserve"><value>Current</value></data>
+  <data name="Status_ChangeTo" xml:space="preserve"><value>Change to</value></data>
+  <data name="Status_CommentHint" xml:space="preserve"><value>Write what was done or why the status changes...</value></data>
+  <data name="Photo_Before" xml:space="preserve"><value>Before</value></data>
+  <data name="Photo_After" xml:space="preserve"><value>After</value></data>
+  <data name="Work_CloseHint" xml:space="preserve"><value>Finish all services to close the order</value></data>
+  <data name="Status_MoveTo" xml:space="preserve"><value>Move the service to</value></data>
+  <data name="Status_Selected" xml:space="preserve"><value>Selected</value></data>
 </root>

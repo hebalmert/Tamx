@@ -149,27 +149,26 @@ public class DocumentTypeService : IDocumentTypeService
 
     public async Task<ActionResponse<DocumentType>> AddAsync(DocumentType model, string username)
     {
-        User? user = await GetCorporateUserAsync(username);
-        if (user?.CorporationId is not int corporationId)
-        {
-            return Fail<DocumentType>(nameof(Resource.Generic_AuthIdFail));
-        }
-
-        if (string.IsNullOrWhiteSpace(model.DocumentName))
-        {
-            return Fail<DocumentType>(nameof(Resource.Generic_InvalidModel));
-        }
-
-        string documentName = model.DocumentName.Trim();
-        if (await NameExistsAsync(documentName, corporationId, null))
-        {
-            return Fail<DocumentType>(nameof(Resource.Db_Duplicate));
-        }
-
-        await _transaction.BeginTransactionAsync();
-
         try
         {
+            User? user = await GetCorporateUserAsync(username);
+            if (user?.CorporationId is not int corporationId)
+            {
+                return Fail<DocumentType>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            if (string.IsNullOrWhiteSpace(model.DocumentName))
+            {
+                return Fail<DocumentType>(nameof(Resource.Generic_InvalidModel));
+            }
+
+            string documentName = model.DocumentName.Trim();
+            if (await NameExistsAsync(documentName, corporationId, null))
+            {
+                return Fail<DocumentType>(nameof(Resource.Db_Duplicate));
+            }
+
+            await _transaction.BeginTransactionAsync();
             model.DocumentTypeId = Guid.Empty;
             model.DocumentName = documentName;
             model.Description = NormalizeDescription(model.Description);
@@ -190,81 +189,87 @@ public class DocumentTypeService : IDocumentTypeService
 
     public async Task<ActionResponse<DocumentType>> UpdateAsync(DocumentType model, string username)
     {
-        User? user = await GetCorporateUserAsync(username);
-        if (user?.CorporationId is not int corporationId)
-        {
-            return Fail<DocumentType>(nameof(Resource.Generic_AuthIdFail));
-        }
-
-        if (model.DocumentTypeId == Guid.Empty || string.IsNullOrWhiteSpace(model.DocumentName))
-        {
-            return Fail<DocumentType>(nameof(Resource.Generic_InvalidModel));
-        }
-
-        DocumentType? current = await _context.DocumentTypes.FirstOrDefaultAsync(x =>
-            x.DocumentTypeId == model.DocumentTypeId &&
-            x.CorporationId == corporationId);
-
-        if (current == null)
-        {
-            return Fail<DocumentType>(nameof(Resource.Generic_IdNotFound));
-        }
-
-        string documentName = model.DocumentName.Trim();
-        if (await NameExistsAsync(documentName, corporationId, model.DocumentTypeId))
-        {
-            return Fail<DocumentType>(nameof(Resource.Db_Duplicate));
-        }
-
         try
         {
+            User? user = await GetCorporateUserAsync(username);
+            if (user?.CorporationId is not int corporationId)
+            {
+                return Fail<DocumentType>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            if (model.DocumentTypeId == Guid.Empty || string.IsNullOrWhiteSpace(model.DocumentName))
+            {
+                return Fail<DocumentType>(nameof(Resource.Generic_InvalidModel));
+            }
+
+            DocumentType? current = await _context.DocumentTypes.FirstOrDefaultAsync(x =>
+                x.DocumentTypeId == model.DocumentTypeId &&
+                x.CorporationId == corporationId);
+
+            if (current == null)
+            {
+                return Fail<DocumentType>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            string documentName = model.DocumentName.Trim();
+            if (await NameExistsAsync(documentName, corporationId, model.DocumentTypeId))
+            {
+                return Fail<DocumentType>(nameof(Resource.Db_Duplicate));
+            }
+
+            await _transaction.BeginTransactionAsync();
             current.DocumentName = documentName;
             current.Description = NormalizeDescription(model.Description);
             current.Active = model.Active;
 
             await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
             return Success(current);
         }
         catch (Exception exception)
         {
+            await _transaction.RollbackTransactionAsync();
             return await _errors.HandleErrorAsync<DocumentType>(exception);
         }
     }
 
     public async Task<ActionResponse<bool>> DeleteAsync(Guid id, string username)
     {
-        User? user = await GetCorporateUserAsync(username);
-        if (user?.CorporationId is not int corporationId)
-        {
-            return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
-        }
-
-        DocumentType? model = await _context.DocumentTypes.FirstOrDefaultAsync(x =>
-            x.DocumentTypeId == id &&
-            x.CorporationId == corporationId);
-
-        if (model == null)
-        {
-            return Fail<bool>(nameof(Resource.Generic_IdNotFound));
-        }
-
-        if (await _context.Clients.AnyAsync(x => x.DocumentTypeId == id))
-        {
-            return new ActionResponse<bool>
-            {
-                WasSuccess = false,
-                Message = "No se puede eliminar un tipo de documento que está asignado a clientes."
-            };
-        }
-
         try
         {
+            User? user = await GetCorporateUserAsync(username);
+            if (user?.CorporationId is not int corporationId)
+            {
+                return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            DocumentType? model = await _context.DocumentTypes.FirstOrDefaultAsync(x =>
+                x.DocumentTypeId == id &&
+                x.CorporationId == corporationId);
+
+            if (model == null)
+            {
+                return Fail<bool>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            if (await _context.Clients.AnyAsync(x => x.DocumentTypeId == id))
+            {
+                return new ActionResponse<bool>
+                {
+                    WasSuccess = false,
+                    Message = "No se puede eliminar un tipo de documento que está asignado a clientes."
+                };
+            }
+
+            await _transaction.BeginTransactionAsync();
             _context.DocumentTypes.Remove(model);
             await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
             return Success(true);
         }
         catch (Exception exception)
         {
+            await _transaction.RollbackTransactionAsync();
             return await _errors.HandleErrorAsync<bool>(exception);
         }
     }

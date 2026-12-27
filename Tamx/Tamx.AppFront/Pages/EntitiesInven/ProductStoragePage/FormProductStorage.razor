@@ -1,25 +1,37 @@
-<EditForm Model="ProductStorage" OnValidSubmit="OnSubmit">
+<EditForm Model="ProductStorage" OnValidSubmit="OnSubmit" class="product-form">
     <DataAnnotationsValidator />
 
-    <div class="mb-3">
-        <div class="input-group">
-            <span class="input-group-text" style="width:150px">Bodega</span>
-            <InputText class="form-control" @bind-Value="ProductStorage.StorageName" />
+    <div class="product-grid product-grid--compact">
+        <div class="product-side">
+            <i class="fa fa-warehouse product-side__icon" aria-hidden="true"></i>
         </div>
-        <ValidationMessage For="@(() => ProductStorage.StorageName)" />
-    </div>
 
-    <div class="mb-3">
-        <div class="input-group">
-            <span class="input-group-text" style="width:150px">Activa</span>
-            <div class="d-flex align-items-center ps-3">
-                <InputCheckbox @bind-Value="ProductStorage.Active" class="form-check-input" />
+        <div class="product-data">
+            <div class="mb-4">
+                <label class="field-label">@Localizer[nameof(Resource.Workshop)]</label>
+                <WorkshopSelect @bind-Value="ProductStorage.WorkshopId" />
+            </div>
+
+            <div class="mb-4">
+                <label class="field-label mb-0">@Localizer[nameof(Resource.Inv_Storage)]</label>
+                <div class="name-line">
+                    <InputText class="name-input" @bind-Value="ProductStorage.StorageName" />
+                    <i class="fa fa-pencil-alt" aria-hidden="true"></i>
+                </div>
+                <ValidationMessage For="@(() => ProductStorage.StorageName)" />
+            </div>
+
+            <div class="active-box active-box--plain">
+                <label class="field-label mb-0" for="storageActive">@Localizer[nameof(Resource.Inv_ActiveFemale)]</label>
+                <div class="form-check form-switch mb-0">
+                    <InputCheckbox id="storageActive" class="form-check-input" role="switch" @bind-Value="ProductStorage.Active" />
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="d-flex justify-content-center gap-3 mt-5">
-        <ButtonFormSave IsSaving="IsSaving" />
+    <div class="product-footer">
         <ButtonFormBack OnClick="ReturnAction" />
+        <ButtonFormSave IsSaving="IsSaving" />
     </div>
 </EditForm>

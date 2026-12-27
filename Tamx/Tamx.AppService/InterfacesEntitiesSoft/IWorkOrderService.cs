@@ -8,7 +8,7 @@ namespace Tamx.AppService.InterfacesEntitiesSoft;
 
 public interface IWorkOrderService
 {
-    Task<ActionResponse<IEnumerable<WorkOrder>>> GetAsync(PaginationDTO pagination, string username);
+    Task<ActionResponse<IEnumerable<WorkOrderListDTO>>> GetAsync(PaginationDTO pagination, string username);
     Task<ActionResponse<WorkOrder>> GetAsync(Guid id, string username);
     Task<ActionResponse<WorkOrderFormDataDTO>> GetFormDataAsync(string username, Guid? id = null);
     Task<ActionResponse<IEnumerable<IntItemModel>>> GetStatusOptionsAsync(Guid id, string username);
@@ -16,6 +16,8 @@ public interface IWorkOrderService
     Task<ActionResponse<WorkOrder>> AddAsync(WorkOrder model, string username);
     Task<ActionResponse<WorkOrder>> UpdateAsync(WorkOrder model, string username);
     Task<ActionResponse<WorkOrder>> ChangeStatusAsync(WorkOrderStatusUpdateDTO model, string username);
-    Task<ActionResponse<WorkOrder>> ReceiveAsync(Guid id, string username);
+    Task<ActionResponse<WorkOrder>> CloseAsync(Guid id, string username);
     Task<ActionResponse<bool>> DeleteAsync(Guid id, string username);
+    Task<ActionResponse<IEnumerable<GuidItemModel>>> VehicleComboAsync(string? filter, string username);
+    Task<ActionResponse<VehicleReceptionDTO>> GetReceptionAsync(Guid vehicleId, Guid? orderId, string username);
 }

@@ -1,0 +1,132 @@
+@page "/purchases/{PurchaseId:guid}"
+@layout MainLayout
+@attribute [Authorize(Roles = "Administrator,Auxiliar")]
+@using Tamx.Domain.EntitiesInven
+
+@if (Purchase is null)
+{
+    <FullScreenSpinner IsVisible="true" />
+}
+else
+{
+    <div class="container pt-4">
+        <IndexBanner Icon="fa fa-file-invoice"
+                     Title="@Localizer[nameof(Resource.Inv_PurchaseNumber), Purchase.PurchaseNumber]"
+                     Description="@Subtitle"
+                     Summary="@Localizer[nameof(Resource.Inv_ProductsCount), Purchase.Details?.Count ?? 0]" />
+
+        <div class="card p-4 mb-5 tamx-index-card">
+            <div class="purchase-head">
+                <div><small>@Localizer[nameof(Resource.Inv_Supplier)]</small><b>@Purchase.SupplierName</b></div>
+                <div><small>@Localizer[nameof(Resource.Inv_Storage)]</small><b>@Purchase.ProductStorage?.StorageName</b></div>
+                <div><small>@Localizer[nameof(Resource.Inv_Date)]</small><b>@Purchase.PurchaseDate.ToString("d")</b></div>
+                <div><small>@Localizer[nameof(Resource.Inv_Status)]</small><span class="acc-pill @(IsDraft ? "is-draft" : Purchase.Status == PurchaseStatus.Completed ? "is-on" : "is-out")">@Enums.GetLocalizedName(Purchase.Status)</span></div>
+                @if (IsDraft)
+                {
+                    <div class="text-end"><ButtonEdit OnClick="ShowEditHeaderAsync" /></div>
+                }
+            </div>
+
+            @if (IsDraft)
+            {
+                <div class="purchase-add">
+                    <div>
+                        <label>@Localizer[nameof(Resource.Inv_Product)]</label>
+                        @if (IsEditingLine)
+                        {
+                            <input class="form-control" value="@LineProductName" readonly />
+                        }
+                        else
+                        {
+                            <AutoCompleteGuidSelect @key="ProductBoxVersion"
+                                                    Icon="fa fa-search"
+                                                    Placeholder="@Localizer[nameof(Resource.Inv_SearchProduct)]"
+                                                    ApiUrl="api/v1/products/search"
+                                                    OnSelected="ProductSelectedAsync"
+                                                    OnCleared="ResetLine" />
+                        }
+                    </div>
+                    <div>
+                        <label>@Localizer[nameof(Resource.Inv_Quantity)]</label>
+                        <InputDecimal Format="#,##0.##" @bind-Value="Line.Quantity" />
+                    </div>
+                    <div>
+                        <label>@Localizer[nameof(Resource.Inv_CostNoTax)]</label>
+                        <InputDecimal @bind-Value="Line.UnitCost" />
+                    </div>
+                    <div>
+                        <label>@Localizer[nameof(Resource.Inv_Tax)]</label>
+                        <InputDecimal Format="#,##0.##" Suffix=" %" ReadOnly="true" Value="Line.TaxRate" />
+                    </div>
+                    <div>
+                        <label>@Localizer[nameof(Resource.Inv_LineTotal)]</label>
+                        <InputDecimal ReadOnly="true" Value="LineTotal" />
+                    </div>
+                    <div class="purchase-add__buttons">
+                        <ButtonFormSaveOnClick TooTip="@Localizer[IsEditingLine ? nameof(Resource.Inv_Update) : nameof(Resource.Inv_Add)]"
+                                               Icon="@(IsEditingLine ? "fa fa-check" : "fa fa-plus")"
+                                               Style="width:150px"
+                                               IsSaving="IsAddingLine"
+                                               OnClick="SaveLineAsync" />
+                        @if (IsEditingLine)
+                        {
+                            <ButtonFormBack TooTip="@Localizer[nameof(Resource.Inv_Cancel)]" Style="width:150px" OnClick="ResetLine" />
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="tamx-grid">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>@Localizer[nameof(Resource.Inv_Product)]</th>
+                                <th class="text-end">@Localizer[nameof(Resource.Inv_Quantity)]</th>
+                                <th class="text-end">@Localizer[nameof(Resource.Inv_Cost)]</th>
+                                <th class="text-end">@Localizer[nameof(Resource.Inv_Tax)]</th>
+                                <th class="text-end">@Localizer[nameof(Resource.Inv_Total)]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (PurchaseDetail item in Purchase.Details ?? [])
+                            {
+                                <tr class="@(IsDraft ? "row-dbl" : "")" @ondblclick="() => EditLine(item)">
+                                    <td class="tamx-grid__name">@item.Product?.Name</td>
+                                    <td class="text-end">@item.Quantity.ToString("#,##0.##")</td>
+                                    <td class="text-end">@item.UnitCost.ToString("N2")</td>
+                                    <td class="text-end">@item.TaxAmount.ToString("N2")</td>
+                                    <td class="text-end tamx-grid__qty">@((item.Quantity * item.UnitCost + item.TaxAmount).ToString("N2"))</td>
+                                    <td @ondblclick:stopPropagation>
+                                        @if (IsDraft)
+                                        {
+                                            <div class="d-flex justify-content-end gap-2">
+                                                <ButtonEdit OnClick="() => EditLine(item)" />
+                                                <ButtonDelete OnClick="() => DeleteLineAsync(item.PurchaseDetailId)" />
+                                            </div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="purchase-totals">
+                <div>@Localizer[nameof(Resource.Inv_Subtotal)]<b>@Purchase.Subtotal.ToString("N2")</b></div>
+                <div>@Localizer[nameof(Resource.Inv_Tax)]<b>@Purchase.TaxTotal.ToString("N2")</b></div>
+                <div>@Localizer[nameof(Resource.Inv_Total)]<b>@Purchase.Total.ToString("N2")</b></div>
+            </div>
+
+            <div class="purchase-bar">
+                <ButtonFormBack Style="width:130px" OnClick="ReturnToList" />
+                @if (IsDraft)
+                {
+                    <ButtonFormSaveOnClick TooTip="@Localizer[nameof(Resource.Inv_ClosePurchase)]" ProgressText="@Localizer[nameof(Resource.Inv_Closing)]" Icon="fa fa-check" Style="width:auto" IsSaving="IsClosing" OnClick="CompleteAsync" />
+                }
+            </div>
+        </div>
+    </div>
+}

@@ -167,19 +167,19 @@ public class ServiceCategoryService : IServiceCategoryService
         ServiceCategory model,
         string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user == null)
-            return Fail<ServiceCategory>(nameof(Resource.Generic_AuthIdFail));
-
-        if (string.IsNullOrWhiteSpace(model.Name))
-            return Fail<ServiceCategory>(nameof(Resource.Generic_InvalidModel));
-
-        model.Name = model.Name.Trim();
-        model.CorporationId = user.CorporationId!.Value;
-
         try
         {
+            var user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+                return Fail<ServiceCategory>(nameof(Resource.Generic_AuthIdFail));
+
+            if (string.IsNullOrWhiteSpace(model.Name))
+                return Fail<ServiceCategory>(nameof(Resource.Generic_InvalidModel));
+
+            model.Name = model.Name.Trim();
+            model.CorporationId = user.CorporationId!.Value;
+
             await _transaction.BeginTransactionAsync();
             _context.ServiceCategories.Add(model);
             await _transaction.SaveChangesAsync();
@@ -198,57 +198,63 @@ public class ServiceCategoryService : IServiceCategoryService
         ServiceCategory model,
         string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user == null)
-            return Fail<ServiceCategory>(nameof(Resource.Generic_AuthIdFail));
-
-        var category = await _context.ServiceCategories
-            .FirstOrDefaultAsync(item => item.ServiceCategoryId == model.ServiceCategoryId
-                                      && item.CorporationId == user.CorporationId);
-
-        if (category == null)
-            return Fail<ServiceCategory>(nameof(Resource.Generic_IdNotFound));
-
-        if (string.IsNullOrWhiteSpace(model.Name))
-            return Fail<ServiceCategory>(nameof(Resource.Generic_InvalidModel));
-
-        category.Name = model.Name.Trim();
-        category.Active = model.Active;
-
         try
         {
+            var user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+                return Fail<ServiceCategory>(nameof(Resource.Generic_AuthIdFail));
+
+            var category = await _context.ServiceCategories
+                .FirstOrDefaultAsync(item => item.ServiceCategoryId == model.ServiceCategoryId
+                                          && item.CorporationId == user.CorporationId);
+
+            if (category == null)
+                return Fail<ServiceCategory>(nameof(Resource.Generic_IdNotFound));
+
+            if (string.IsNullOrWhiteSpace(model.Name))
+                return Fail<ServiceCategory>(nameof(Resource.Generic_InvalidModel));
+
+            await _transaction.BeginTransactionAsync();
+            category.Name = model.Name.Trim();
+            category.Active = model.Active;
+
             await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
             return Success(category);
         }
         catch (Exception exception)
         {
+            await _transaction.RollbackTransactionAsync();
             return await _errors.HandleErrorAsync<ServiceCategory>(exception);
         }
     }
 
     public async Task<ActionResponse<bool>> DeleteAsync(Guid id, string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user == null)
-            return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
-
-        var category = await _context.ServiceCategories
-            .FirstOrDefaultAsync(item => item.ServiceCategoryId == id
-                                      && item.CorporationId == user.CorporationId);
-
-        if (category == null)
-            return Fail<bool>(nameof(Resource.Generic_IdNotFound));
-
         try
         {
+            var user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+                return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
+
+            var category = await _context.ServiceCategories
+                .FirstOrDefaultAsync(item => item.ServiceCategoryId == id
+                                          && item.CorporationId == user.CorporationId);
+
+            if (category == null)
+                return Fail<bool>(nameof(Resource.Generic_IdNotFound));
+
+            await _transaction.BeginTransactionAsync();
             _context.ServiceCategories.Remove(category);
             await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
             return Success(true);
         }
         catch (Exception exception)
         {
+            await _transaction.RollbackTransactionAsync();
             return await _errors.HandleErrorAsync<bool>(exception);
         }
     }

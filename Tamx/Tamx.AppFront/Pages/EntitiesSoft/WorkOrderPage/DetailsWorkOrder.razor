@@ -2,205 +2,219 @@
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
-@if (WorkOrder is null)
+@if (WorkOrder is null || Bill is null)
 {
     <Loading />
 }
 else
 {
-    <div class="container-fluid pt-4">
-        <div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3 class="mb-0">
-                    @Localizer[nameof(Resource.WorkOrder_DetailsTitle)]
-                    #@WorkOrder.WorkOrderNumber
-                </h3>
-                @if (CanChangeStatus)
+    <div class="container pt-4">
+        <IndexBanner Icon="fa fa-clipboard-list"
+                     Title="@($"{Localizer[nameof(Resource.WorkOrder_DetailsTitle)]} #{WorkOrder.WorkOrderNumber}")"
+                     Description="@($"{GetDateCreated()} · {Localizer[nameof(Resource.WorkOrder_Priority)]}: {GetPriorityName(WorkOrder.Priority)} · {Localizer[nameof(Resource.Workshop)]}: {Bill.WorkshopName} · {GetStatusName(WorkOrder.Status)}")"
+                     Summary="@($"{Localizer[nameof(Resource.WorkOrder_Total)]}: {Bill.Total:N2}")" />
+
+        <div class="card mb-5 wo-card">
+            <div class="wo-car">
+                <div class="plate-view">
+                    <small>@Localizer[nameof(Resource.Vehicle_Plate)]</small>
+                    <strong>@(WorkOrder.VehiclePlate ?? WorkOrder.Vehicle?.Plate)</strong>
+                </div>
+                <div>
+                    <b>@WorkOrder.Vehicle?.Brand @WorkOrder.Vehicle?.Model</b>
+                    <small>@VehicleSummary</small>
+                </div>
+                <div>
+                    <small>@Localizer[nameof(Resource.Client)]</small>
+                    @GetClientName() · @WorkOrder.Client?.FullPhone
+                </div>
+                <div>
+                    <small>@Localizer[nameof(Resource.WorkOrder_Mileage)] / @Localizer[nameof(Resource.WorkOrder_Fuel)]</small>
+                    @(WorkOrder.Mileage == null ? "-" : $"{WorkOrder.Mileage:N0} km") · @FuelText
+                </div>
+                @if (Photos.Count > 0)
                 {
-                    <ButtonFormNew Icon=""
-                                   CssClass="@GetWorkOrderStatusCssClass(WorkOrder.Status)"
-                                   Style="padding:0.55rem 0.9rem; width:auto; cursor:pointer;"
-                                   TooTip="@GetStatusName(WorkOrder.Status)"
-                                   OnClick="ShowStatusModalAsync" />
+                    <div class="wo-thumbs ms-auto" @onclick="() => ShowPhotos = true">
+                        <img src="@Photos[0].Url" alt="" />
+                        @if (Photos.Count > 1)
+                        {
+                            <span>+@(Photos.Count - 1)</span>
+                        }
+                    </div>
                 }
-                else
-                {
-                    <span class="@GetWorkOrderStatusCssClass(WorkOrder.Status)">
-                        @GetStatusName(WorkOrder.Status)
+            </div>
+
+            <div class="wo-bill">
+                <div class="wo-note">
+                    <strong>@Localizer[nameof(Resource.WorkOrder_Report)]</strong> @WorkOrder.Notes
+                    <span class="text-muted">
+                        · @Localizer[nameof(Resource.WorkOrder_DueDate)] @WorkOrder.DueDate.ToString("MM/dd/yyyy")
+                        · @Localizer[nameof(Resource.WorkOrder_ReceivedBy)] @WorkOrder.RegisterByName
                     </span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(WorkOrder.DamageNotes))
+                {
+                    <div class="wo-note wo-note--damage">
+                        <strong>@Localizer[nameof(Resource.WorkOrder_Damage)]:</strong> @WorkOrder.DamageNotes
+                    </div>
                 }
+
+                <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+                    <h5 class="mb-0">@Localizer[nameof(Resource.WorkOrder_ServicesParts)]</h5>
+                    @if (CanEditDetails)
+                    {
+                        <div class="d-flex gap-2">
+                            <ButtonFormNew TooTip="@Localizer[nameof(Resource.WorkOrder_AddService)]"
+                                           Style="width:190px; white-space:nowrap;"
+                                           OnClick="() => ShowDetailModalAsync()" />
+                            <ButtonFormNew TooTip="@Localizer[nameof(Resource.Part_Add)]"
+                                           Icon="fa fa-cart-plus"
+                                           Style="width:210px; white-space:nowrap;"
+                                           OnClick="ShowPartsModalAsync" />
+                        </div>
+                    }
+                </div>
+
+                <div class="tamx-grid">
+                    <GenericList MyList="Rows">
+                        <Body>
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>@Localizer[nameof(Resource.Description)]</th>
+                                            <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
+                                            <th class="text-center">@Localizer[nameof(Resource.WorkOrder_Quantity)]</th>
+                                            <th class="text-end">@Localizer[nameof(Resource.Price)]</th>
+                                            <th class="text-end">@Localizer[nameof(Resource.Tax)]</th>
+                                            <th class="text-end">@Localizer[nameof(Resource.WorkOrder_Total)]</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var service in Bill.Services)
+                                        {
+                                            <tr class="wo-service row-dbl" @key="service.WorkOrderDetailId" @ondblclick="() => CanEditDetails ? ShowDetailModalAsync(service.WorkOrderDetailId, true) : Task.CompletedTask">
+                                                <td>
+                                                    <span class="tamx-grid__name">@service.Name</span>
+                                                    <small>@Localizer[nameof(Resource.WorkOrder_Technician)]: @service.Technician</small>
+                                                </td>
+                                                <td @ondblclick:stopPropagation>
+                                                    @if (CanEditDetails)
+                                                    {
+                                                        <ButtonFormNew Icon=""
+                                                                       CssClass="@($"wo-pill st-{service.Status.ToString().ToLower()}")"
+                                                                       Style="width:auto"
+                                                                       TooTip="@GetDetailStatusName(service.Status)"
+                                                                       OnClick="() => ShowDetailStatusModalAsync(service)" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="wo-pill st-@service.Status.ToString().ToLower()">@GetDetailStatusName(service.Status)</span>
+                                                    }
+                                                </td>
+                                                <td class="text-center">@service.Quantity.ToString("0.##")</td>
+                                                <td class="text-end">@service.Price.ToString("N2")</td>
+                                                <td class="text-end">@service.Tax.ToString("N2")</td>
+                                                <td class="text-end">@service.Total.ToString("N2")</td>
+                                                <td @ondblclick:stopPropagation style="width:1px">
+                                                    <div class="row-actions justify-content-end">
+                                                        @if (CanEditDetails)
+                                                        {
+                                                            <ButtonEdit OnClick="() => ShowDetailModalAsync(service.WorkOrderDetailId, true)" />
+                                                            <ButtonDelete OnClick="() => DeleteDetailAsync(service.WorkOrderDetailId)" />
+                                                        }
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                        }
+
+                                        @foreach (var part in Bill.Parts)
+                                        {
+                                            <tr class="row-dbl" @key="(object?)part.WorkOrderDetailPartId ?? part" @ondblclick="() => ShowEditPartAsync(part.WorkOrderDetailPartId)">
+                                                <td>
+                                                    <span class="tamx-grid__name">@part.Name</span>
+                                                    <small>@part.StorageName</small>
+                                                </td>
+                                                <td></td>
+                                                <td class="text-center" @ondblclick:stopPropagation>
+                                                    @if (CanEditDetails && part.WorkOrderDetailPartId is Guid qtyId)
+                                                    {
+                                                        <QuantityStepper Value="part.Quantity"
+                                                                         LessTooltip="@Localizer[nameof(Resource.Part_Less)]"
+                                                                         MoreTooltip="@Localizer[nameof(Resource.Part_More)]"
+                                                                         OnChange="change => ChangeQuantityAsync(qtyId, change)" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <b>@part.Quantity.ToString("0.##")</b>
+                                                    }
+                                                </td>
+                                                <td class="text-end">@part.Price.ToString("N2")</td>
+                                                <td class="text-end">@part.Tax.ToString("N2")</td>
+                                                <td class="text-end">@part.Total.ToString("N2")</td>
+                                                <td @ondblclick:stopPropagation style="width:1px">
+                                                    <div class="row-actions justify-content-end">
+                                                        @if (CanEditDetails && part.WorkOrderDetailPartId is Guid partId)
+                                                        {
+                                                            <ButtonEdit OnClick="() => ShowEditPartAsync(partId)" />
+                                                            <ButtonDelete OnClick="() => DeletePartAsync(partId)" />
+                                                        }
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </Body>
+                    </GenericList>
+                </div>
+
+                <div class="wo-totals">
+                    <div><span>@Localizer[nameof(Resource.Subtotal)]</span><span>@Bill.Subtotal.ToString("N2")</span></div>
+                    <div><span>@Localizer[nameof(Resource.Tax)]</span><span>@Bill.Tax.ToString("N2")</span></div>
+                    <div><span>@Localizer[nameof(Resource.WorkOrder_Total)]</span><span>@Bill.Total.ToString("N2")</span></div>
+                </div>
             </div>
 
-            <hr />
-
-            <div class="row g-3 mb-4">
-                <div class="col-md-6 col-lg-4">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:140px">
-                            @Localizer[nameof(Resource.WorkOrder_Client)]
-                        </span>
-                        <input class="form-control" value="@GetClientName()" readonly />
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:140px">
-                            Vehiculo
-                        </span>
-                        <input class="form-control" value="@GetVehicleName()" readonly />
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:140px">
-                            @Localizer[nameof(Resource.WorkOrder_DateCreated)]
-                        </span>
-                        <input class="form-control" value="@GetDateCreated()" readonly />
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:140px">
-                            @Localizer[nameof(Resource.WorkOrder_DueDate)]
-                        </span>
-                        <input class="form-control"
-                               value="@WorkOrder.DueDate.ToString("MM/dd/yyyy")"
-                               readonly />
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:140px">
-                            @Localizer[nameof(Resource.WorkOrder_Priority)]
-                        </span>
-                        <input class="form-control"
-                               value="@GetPriorityName(WorkOrder.Priority)"
-                               readonly />
-                    </div>
-                </div>
-            </div>
-
-            <div class="d-flex flex-wrap gap-3 mb-4">
+            <div class="product-footer wo-footer">
                 <ButtonFormBack OnClick="Return" />
-
-                <ButtonFormNew Icon="fa fa-clock-rotate-left"
-                               TooTip="@Localizer[nameof(Resource.History)]"
-                               Style="width:180px; white-space:nowrap;"
-                               OnClick="ShowWorkOrderHistoryAsync" />
-
                 @if (CanEditDetails)
                 {
-                    <ButtonFormNew TooTip="@Localizer[nameof(Resource.WorkOrder_AddService)]"
-                                   Style="width:190px; white-space:nowrap;"
-                                   OnClick="() => ShowDetailModalAsync()" />
-                }
+                    <ButtonFormSaveOnClick TooTip="@Localizer[nameof(Resource.Work_Close)]"
+                                           Icon="fa fa-file-invoice-dollar"
+                                           CssClass="btn-gradient-green"
+                                           Style="width:210px; white-space:nowrap;"
+                                           Disabled="@(!CanClose)"
+                                           IsSaving="IsClosing"
+                                           OnClick="CloseOrderAsync" />
 
-                @if (WorkOrder.Status == WorkOrderStatus.Draft
-                    && Details?.Count > 0)
+                    @if (!CanClose)
+                    {
+                        <span class="text-muted align-self-center">@Localizer[nameof(Resource.Work_CloseHint)]</span>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@if (ShowPhotos)
+{
+    <div class="vin-scanner">
+        <div class="wo-gallery">
+            <div>
+                @foreach (var photo in Photos)
                 {
-                    <ButtonFormSaveOnClick TooTip="@Localizer[nameof(Resource.WorkOrder_Receive)]"
-                                           Icon="fa fa-check-circle"
-                                           Style="width:190px; white-space:nowrap;"
-                                           IsSaving="IsReceiving"
-                                           OnClick="ReceiveAsync" />
+                    <figure>
+                        <img src="@photo.Url" alt="" />
+                        <figcaption>@PhotoCaption(photo)</figcaption>
+                    </figure>
                 }
             </div>
-
-            <hr />
-
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="mb-0">@Localizer[nameof(Resource.WorkOrder_Services)]</h4>
-                <strong>
-                    @Localizer[nameof(Resource.WorkOrder_Total)]:
-                    @WorkOrder.Total.ToString("N2")
-                </strong>
-            </div>
-
-            <GenericList MyList="Details">
-                <Body>
-                    <div class="table-responsive">
-                        <table class="table table-hover table-striped align-middle">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th>@Localizer[nameof(Resource.WorkOrder_Service)]</th>
-                                    <th>@Localizer[nameof(Resource.WorkOrder_Quantity)]</th>
-                                    <th>@Localizer[nameof(Resource.WorkOrder_Technician)]</th>
-                                    <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
-                                    <th>Repuestos</th>
-                                    <th>@Localizer[nameof(Resource.WorkOrder_Total)]</th>
-                                    <th></th>
-                                    <th></th>
-                                    <th></th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var item in Details ?? [])
-                                {
-                                    <tr class="row-dbl" @ondblclick="() => CanEditDetails ? ShowDetailModalAsync(item.WorkOrderDetailId, true) : Task.CompletedTask">
-                                        <td>@item.ServiceClient?.ServiceName</td>
-                                        <td>@item.Quantity.ToString("N2")</td>
-                                        <td>@GetTechnicianName(item)</td>
-                                        <td @ondblclick:stopPropagation>
-                                            @if (CanEditDetails)
-                                            {
-                                                <ButtonFormNew Icon=""
-                                                               CssClass="@GetDetailStatusCssClass(item.Status)"
-                                                               Style="padding:0.35rem 0.65rem; width:auto; cursor:pointer;"
-                                                               TooTip="@GetDetailStatusName(item.Status)"
-                                                               OnClick="() => ShowDetailStatusModalAsync(item)" />
-                                            }
-                                            else
-                                            {
-                                                <span class="@GetDetailStatusCssClass(item.Status)">
-                                                    @GetDetailStatusName(item.Status)
-                                                </span>
-                                            }
-                                        </td>
-                                        <td>@(item.Parts?.Count ?? (item.ProductId.HasValue ? 1 : 0))</td>
-                                        <td>@GetDetailTotal(item).ToString("N2")</td>
-                                        <td @ondblclick:stopPropagation style="width:1px;">
-                                            <ButtonGeneric Icon="fa fa-clock-rotate-left"
-                                                           TooTip="@Localizer[nameof(Resource.History)]"
-                                                           OnClick="() => ShowDetailHistoryAsync(item.WorkOrderDetailId)" />
-                                        </td>
-                                        <td @ondblclick:stopPropagation style="width:1px;">
-                                            @if (CanEditDetails)
-                                            {
-                                                <ButtonGeneric Icon="fa fa-screwdriver-wrench"
-                                                               TooTip="Repuestos"
-                                                               OnClick="() => ShowPartsModalAsync(item.WorkOrderDetailId)" />
-                                            }
-                                        </td>
-                                        <td @ondblclick:stopPropagation style="width:1px;">
-                                            @if (CanEditDetails)
-                                            {
-                                                <ButtonEdit OnClick="() => ShowDetailModalAsync(item.WorkOrderDetailId, true)" />
-                                            }
-                                        </td>
-                                        <td @ondblclick:stopPropagation style="width:1px;">
-                                            @if (CanEditDetails)
-                                            {
-                                                <ButtonDelete OnClick="() => DeleteDetailAsync(item.WorkOrderDetailId)" />
-                                            }
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </Body>
-            </GenericList>
-
-            <hr />
-
-            <Pagination CurrentPage="CurrentPage"
-                        SelectedPage="SelectedPage"
-                        TotalPages="TotalPages" />
+            <ButtonFormBack OnClick="() => ShowPhotos = false" />
         </div>
     </div>
 }

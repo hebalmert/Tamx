@@ -34,5 +34,9 @@ public class UsuarioServiceX : IUsuarioServiceX
         return await _usuarioService.ResendActivationEmailAsync(id, urlFront, username);
     }
 
+    public async Task<ActionResponse<UserAccountCheckDTO>> CheckAccountAsync(string? userName, string? email, Guid? id, string username) => await _usuarioService.CheckAccountAsync(userName, email, id, username);
+
+    public async Task<ActionResponse<IEnumerable<RoleOptionDTO>>> RoleOptionsAsync() => await _usuarioService.RoleOptionsAsync();
+
     public async Task<ActionResponse<bool>> DeleteAsync(Guid id, string username) => await _usuarioService.DeleteAsync(id, username);
 }

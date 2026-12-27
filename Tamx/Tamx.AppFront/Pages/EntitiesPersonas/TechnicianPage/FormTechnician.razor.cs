@@ -13,6 +13,9 @@ public partial class FormTechnician
     [Parameter, EditorRequired] public EventCallback ReturnAction { get; set; }
     [Parameter] public bool IsEditControl { get; set; }
     [Parameter] public bool IsSaving { get; set; }
+
+    //Botones propios de quien abre la ventana, a la izquierda del pie
+    [Parameter] public RenderFragment? FooterStart { get; set; }
     private string? ImageUrl;
     protected override void OnInitialized()
     {

@@ -1,0 +1,60 @@
+@using Tamx.DomainLogic.EnumTypes
+
+<div class="camera">
+    <div class="camera-top">
+        <div>
+            <h2>@ViewName(Current)</h2>
+            <span>@Progress</span>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Plate))
+        {
+            <strong class="camera-plate">@Plate</strong>
+        }
+    </div>
+
+    <div class="camera-main">
+        <div class="camera-view">
+            <video @ref="video" autoplay muted playsinline></video>
+
+            <svg class="camera-guide" viewBox="0 0 360 200" aria-hidden="true">
+                @if (Current is EntryPhotoView.Left or EntryPhotoView.Right)
+                {
+                    <path d="M20 127C20 111 30 105 50 102L94 95C116 73 140 60 178 59C218 58 244 71 270 94L320 103C338 108 344 117 342 129C341 136 337 139 330 139L30 139C23 139 20 134 20 127Z" />
+                    <circle cx="92" cy="139" r="23" />
+                    <circle cx="268" cy="139" r="23" />
+                }
+                else if (Current != EntryPhotoView.Damage)
+                {
+                    <rect x="30" y="20" width="300" height="160" rx="18" />
+                }
+            </svg>
+
+            <p>@(HasError ? Localizer[nameof(Resource.WorkOrder_CameraError)] : Hint)</p>
+        </div>
+
+        <div class="camera-side">
+            <ButtonFormBack Icon="fa fa-forward" TooTip="@Localizer[nameof(Resource.Photo_Skip)]" OnClick="Skip" />
+            <button type="button" class="camera-shutter" title="@Localizer[nameof(Resource.Photo_Shoot)]" disabled="@(!CanShoot)" @onclick="ShootAsync"></button>
+            <ButtonFormBack Icon="fa fa-check" TooTip="@Localizer[nameof(Resource.Photo_Done)]" OnClick="OnClose" />
+        </div>
+    </div>
+
+    <div class="camera-strip">
+        @foreach (var view in Views)
+        {
+            var photo = Photos.FirstOrDefault(item => item.View == view);
+
+            <button type="button" class="@(view == Current ? "on" : null)" @onclick="() => Current = view">
+                @if (photo != null)
+                {
+                    <img src="@photo.Url" alt="" />
+                    <i class="fa fa-check"></i>
+                }
+                <span>@ViewName(view)</span>
+            </button>
+        }
+        <button type="button" class="damage @(Current == EntryPhotoView.Damage ? "on" : null)" @onclick="() => Current = EntryPhotoView.Damage">
+            <span>+ @ViewName(EntryPhotoView.Damage) (@DamageCount)</span>
+        </button>
+    </div>
+</div>

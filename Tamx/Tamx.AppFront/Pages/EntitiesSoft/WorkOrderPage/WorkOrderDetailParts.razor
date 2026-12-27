@@ -1,105 +1,78 @@
-﻿@using Tamx.Domain.EntitiesSoft
-@using Tamx.Domain.EntitiesSoftDTO
-@using Tamx.Domain.EntitiesInven
+﻿<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-dialog-centered tamx-modal-wide">
+        <div class="modal-content tamx-modal-content position-relative">
+            <StandardModalHeader Title="@Title"
+                                 OnClose="Return" />
 
-@if (Parts is null || FormData is null)
-{
-    <Loading />
-}
-else
-{
-    <div class="container-fluid">
-        <h4 class="mb-3">Repuestos del servicio</h4>
+            <div class="parts-body">
+                <p class="text-muted mb-3">@Subtitle</p>
 
-        <div class="table-responsive mb-4">
-            <table class="table table-hover table-striped align-middle">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Repuesto</th>
-                        <th>Bodega</th>
-                        <th>Cantidad</th>
-                        <th>Precio</th>
-                        <th>Total</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Parts)
+                <div class="parts-add">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="field-label">@Localizer[nameof(Resource.Part)]</label>
+                            <AutoCompleteGuidSelect @key="SearchKey"
+                                                    ApiUrl="api/v1/workorderdetailparts/products"
+                                                    Icon="fa fa-search"
+                                                    MinLength="2"
+                                                    Placeholder="@Localizer[nameof(Resource.Part_Search)].Value"
+                                                    OnSelected="ProductSelectedAsync"
+                                                    OnCleared="Clear" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="field-label">@Localizer[nameof(Resource.Inv_Storage)]</label>
+                            <select class="form-select" value="@Model.ProductStorageId" @onchange="StorageChanged">
+                                @foreach (var storage in Availability?.Storages ?? [])
+                                {
+                                    <option value="@storage.Value">@storage.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="field-label">@Localizer[nameof(Resource.Price)]</label>
+                            <select class="form-select" value="@Model.PriceLevel" @onchange="PriceChanged">
+                                @foreach (var price in Availability?.Prices ?? [])
+                                {
+                                    <option value="@price.Value">@price.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="field-label">@Localizer[nameof(Resource.WorkOrder_Quantity)]</label>
+                            <InputNumber TValue="decimal" class="form-control" @bind-Value="Model.Quantity" />
+                        </div>
+                    </div>
+
+                    @if (Availability?.Warning is not null)
                     {
-                        <tr>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <AvatarImage Url="@item.Product?.ImageFullPath1" Icon="fa fa-box" Size="34" />
-                                    <span>@item.Product?.Name</span>
-                                </div>
-                            </td>
-                            <td>@item.ProductStorage?.StorageName</td>
-                            <td>@item.Quantity.ToString("N2")</td>
-                            <td>@item.UnitPrice.ToString("N2")</td>
-                            <td>@GetTotal(item).ToString("N2")</td>
-                            <td style="width:1px;">
-                                <ButtonDelete OnClick="() => DeleteAsync(item.WorkOrderDetailPartId)" />
-                            </td>
-                        </tr>
+                        <div class="wo-note wo-note--damage">@Availability.Warning</div>
                     }
-                </tbody>
-            </table>
-        </div>
+                    else if (SelectedStock is not null)
+                    {
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="parts-ok">
+                                <i class="fa fa-check" aria-hidden="true"></i>
+                                @string.Format(Localizer[nameof(Resource.Part_Available)], SelectedStock.Stock.ToString("0.##"))
+                            </span>
+                            <ButtonFormNew TooTip="@Localizer[nameof(Resource.Part_Add)]"
+                                           Style="width:170px; white-space:nowrap;"
+                                           OnClick="AddAsync" />
+                        </div>
+                    }
+                </div>
 
-        <EditForm Model="Model" OnValidSubmit="AddAsync">
-            <DataAnnotationsValidator />
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <GenericSelectWrapper Tmodel="Product" Items="FormData.Products">
-                        <Body>
-                            <div class="input-group">
-                                <span class="input-group-text" style="width:115px">Repuesto</span>
-                                <select class="form-select" value="@Model.ProductId" @onchange="ProductChanged">
-                                    @foreach (var product in FormData.Products)
-                                    {
-                                        <option value="@product.ProductId">@product.Name</option>
-                                    }
-                                </select>
-                            </div>
-                        </Body>
-                    </GenericSelectWrapper>
-                </div>
-                <div class="col-md-3">
-                    <GenericSelectWrapper Tmodel="ProductStorage" Items="FormData.ProductStorages">
-                        <Body>
-                            <div class="input-group">
-                                <span class="input-group-text" style="width:100px">Bodega</span>
-                                <select class="form-select" value="@Model.ProductStorageId" @onchange="StorageChanged">
-                                    @foreach (var storage in FormData.ProductStorages)
-                                    {
-                                        <option value="@storage.ProductStorageId">@storage.StorageName</option>
-                                    }
-                                </select>
-                            </div>
-                        </Body>
-                    </GenericSelectWrapper>
-                </div>
-                <div class="col-md-2">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:70px">Precio</span>
-                        <select class="form-select" @bind="Model.PriceLevel">
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                        </select>
+                @if (AddedName is not null)
+                {
+                    <div class="parts-added">
+                        <i class="fa fa-check-circle" aria-hidden="true"></i>
+                        @string.Format(Localizer[nameof(Resource.Part_Added)], AddedName)
                     </div>
-                </div>
-                <div class="col-md-3">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:100px">Cantidad</span>
-                        <InputNumber class="form-control" @bind-Value="Model.Quantity" />
-                    </div>
-                </div>
+                }
             </div>
-            <div class="d-flex justify-content-center gap-3 mt-4">
-                <ButtonFormSaveOnClick TooTip="Agregar repuesto" IsSaving="IsSaving" OnClick="AddAsync" />
+
+            <div class="product-footer">
                 <ButtonFormBack OnClick="Return" />
             </div>
-        </EditForm>
+        </div>
     </div>
-}
+</div>

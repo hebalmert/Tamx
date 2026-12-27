@@ -30,14 +30,16 @@ public class TransactionManager : ITransactionManager
             throw new InvalidOperationException(_localizer[nameof(Resource.Transaction_NoActiveToCommit)]);
 
         await _transaction.CommitAsync();
+        await CloseAsync();
     }
 
     public async Task RollbackTransactionAsync()
     {
-        if (_transaction == null)
-            throw new InvalidOperationException(_localizer[nameof(Resource.Transaction_NoActiveToRollback)]);
+        //Sin transaccion abierta no hay nada que deshacer: no debe tapar el error original
+        if (_transaction == null) return;
 
         await _transaction.RollbackAsync();
+        await CloseAsync();
     }
 
     public async Task<int> SaveChangesAsync()
@@ -50,6 +52,12 @@ public class TransactionManager : ITransactionManager
         return _transaction;
     }
 
+
+    private async Task CloseAsync()
+    {
+        await _transaction!.DisposeAsync();
+        _transaction = null;
+    }
 
     public void Dispose()
     {

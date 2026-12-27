@@ -1,0 +1,105 @@
+﻿<div class="product-form">
+    <div class="product-grid">
+        <div class="product-side">
+            <i class="fa fa-box-open product-side__icon transfer-icon"></i>
+            @if (IsLocked)
+            {
+                <div class="transfer-name">@SelectedProduct</div>
+                <div class="transfer-category">@CategoryName</div>
+
+                <div class="side-box">
+                    <label>@Localizer[nameof(Resource.Inv_Storage)]</label>
+                    <div class="transfer-from"><i class="fa fa-warehouse me-2"></i>@SelectedStorage</div>
+                </div>
+            }
+            else
+            {
+                <div class="side-box">
+                    <label>@Localizer[nameof(Resource.Inv_Storage)]</label>
+                    <GenericSelectWrapper Tmodel="GuidItemModel" Items="Sources">
+                        <Body>
+                            <select class="form-select" value="@Model.ProductStorageId" @onchange="SourceChanged">
+                                @foreach (GuidItemModel item in Sources!)
+                                {
+                                    <option value="@item.Value">@item.Name</option>
+                                }
+                            </select>
+                        </Body>
+                    </GenericSelectWrapper>
+                </div>
+
+                <div class="side-box">
+                    <label>@Localizer[nameof(Resource.Inv_Product)]</label>
+                    @if (Model.ProductStorageId == Guid.Empty)
+                    {
+                        <div class="small">@Localizer[nameof(Resource.Inv_SelectStorageFirst)]</div>
+                    }
+                    else
+                    {
+                        <AutoCompleteGuidSelect @key="Model.ProductStorageId"
+                                                Icon="fa fa-search"
+                                                Placeholder="@Localizer[nameof(Resource.Inv_SearchProduct)]"
+                                                ApiUrl="@($"api/v1/inventory/stockProducts/{Model.ProductStorageId}")"
+                                                OnSelected="ProductSelectedAsync"
+                                                OnCleared="ClearProduct" />
+                    }
+                    <div class="transfer-category mt-1">@CategoryName</div>
+                </div>
+            }
+
+            <div class="side-box text-center">
+                <label>@Localizer[nameof(Resource.Inv_Available)]</label>
+                <div class="transfer-stock">@Available.ToString("#,##0.##")</div>
+            </div>
+        </div>
+
+        <div class="product-data">
+            <div class="row">
+                <div class="col-sm-4">
+                    <label class="field-label">@Localizer[nameof(Resource.Inv_Quantity)]</label>
+                    <InputDecimal Format="#,##0.##" CssClass="form-control field text-end fw-bold" @bind-Value="Model.Quantity" />
+                </div>
+            </div>
+
+            <div class="transfer-after">
+                <div>
+                    @Localizer[nameof(Resource.Inv_Removed)]
+                    <b class="text-danger">@((-Model.Quantity).ToString("#,##0.##"))</b>
+                </div>
+                @if (SelectedStorage is not null)
+                {
+                    <div>
+                        @Localizer[nameof(Resource.Inv_RemainsIn), SelectedStorage]
+                        <b class="@(Available - Model.Quantity < 0 ? "text-danger" : "")">@((Available - Model.Quantity).ToString("#,##0.##"))</b>
+                    </div>
+                }
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-8">
+                    <label class="field-label">@Localizer[nameof(Resource.Inv_Responsible)]</label>
+                    <input type="text" class="form-control field" maxlength="100"
+                           placeholder="@Localizer[nameof(Resource.Inv_ResponsiblePlaceholder)]"
+                           @bind="Model.ResponsibleName" />
+                </div>
+                <div class="col-sm-4">
+                    <label class="field-label">@Localizer[nameof(Resource.Inv_Date)]</label>
+                    <input type="text" class="form-control field" value="@DateTime.Today.ToString("d")" readonly />
+                </div>
+            </div>
+
+            <label class="field-label">@Localizer[nameof(Resource.Inv_Reason)]</label>
+            <textarea class="form-control field" rows="3" maxlength="@ReasonLength" @bind="Model.Reason" @bind:event="oninput"></textarea>
+            <div class="text-muted small text-end mt-1">@(Model.Reason?.Length ?? 0) / @ReasonLength</div>
+        </div>
+    </div>
+
+    <div class="product-footer">
+        <ButtonFormBack OnClick="ReturnAction" />
+        <ButtonFormSaveOnClick TooTip="@Localizer[nameof(Resource.Inv_WriteOff)]"
+                               Icon="fa fa-arrow-down"
+                               Style="width:190px"
+                               IsSaving="IsSaving"
+                               OnClick="OnSubmit" />
+    </div>
+</div>

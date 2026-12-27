@@ -1,7 +1,7 @@
 using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
-using Tamx.Domain.EntitiesPersonas;
+using Tamx.DomainLogic.EntitiesSoftDTO;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Components;
@@ -24,8 +24,9 @@ public partial class IndexVehicle
     private string Filter = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
+    private int TotalRecords;
 
-    public List<Vehicle>? Vehicles { get; set; }
+    public List<VehicleListDTO>? Vehicles { get; set; }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -53,10 +54,10 @@ public partial class IndexVehicle
 
         if (!string.IsNullOrWhiteSpace(Filter))
         {
-            url += $"&filter={Filter}";
+            url += $"&filter={Uri.EscapeDataString(Filter)}";
         }
 
-        var response = await Repository.GetAsync<List<Vehicle>>(url);
+        var response = await Repository.GetAsync<List<VehicleListDTO>>(url);
 
         if (await Responses.HandleErrorAsync(response))
         {
@@ -66,6 +67,7 @@ public partial class IndexVehicle
 
         Vehicles = response.Response;
         TotalPages = int.Parse(response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+        TotalRecords = int.Parse(response.HttpResponseMessage.Headers.GetValues("Counting").FirstOrDefault()!);
 
         await InvokeAsync(StateHasChanged);
     }
@@ -81,7 +83,7 @@ public partial class IndexVehicle
             parameters = new Dictionary<string, object>
             {
                 { "Id", id! },
-                { "Title", "Editar vehiculo" }
+                { "Title", Localizer[nameof(Resource.Vehicle_Edit)].Value }
             };
         }
         else
@@ -89,7 +91,7 @@ public partial class IndexVehicle
             component = typeof(CreateVehicle);
             parameters = new Dictionary<string, object>
             {
-                { "Title", "Crear vehiculo" }
+                { "Title", Localizer[nameof(Resource.Vehicle_New)].Value }
             };
         }
 
@@ -139,15 +141,15 @@ public partial class IndexVehicle
             SweetAlertIcon.Success);
     }
 
-    private static string GetClientName(Vehicle vehicle)
+    private void ShowHistory(Guid id)
     {
-        if (vehicle.Client == null)
-        {
-            return string.Empty;
-        }
+        Navigation.NavigateTo($"/vehicle-history?vehicleId={id}");
+    }
 
-        return string.IsNullOrWhiteSpace(vehicle.Client.BusinessName)
-            ? $"{vehicle.Client.FirstName} {vehicle.Client.LastName}".Trim()
-            : vehicle.Client.BusinessName;
+    //Segunda linea del vehiculo: solo lo que tenga dato
+    private static string Summary(VehicleListDTO vehicle)
+    {
+        return string.Join(" · ", new[] { vehicle.Year?.ToString(), vehicle.VehicleType, vehicle.Color }
+            .Where(part => !string.IsNullOrWhiteSpace(part)));
     }
 }

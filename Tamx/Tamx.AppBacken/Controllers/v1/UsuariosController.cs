@@ -50,6 +50,44 @@ namespace Tamx.AppBack.Controllers
             }
         }
 
+        [HttpGet("availability")]
+        public async Task<IActionResult> CheckAccountAsync([FromQuery] string? userName, [FromQuery] string? email, [FromQuery] Guid? id)
+        {
+            try
+            {
+                ClaimsDTOs userClaimsInfo = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+                var response = await _unitOfWork.CheckAccountAsync(userName, email, id, userClaimsInfo.UserName);
+                return ResponseHelper.Format(response);
+            }
+            catch (ApplicationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+            }
+        }
+
+        [HttpGet("rolesList")]
+        public async Task<IActionResult> RoleOptionsAsync()
+        {
+            try
+            {
+                ClaimsDTOs userClaimsInfo = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+                var response = await _unitOfWork.RoleOptionsAsync();
+                return ResponseHelper.Format(response);
+            }
+            catch (ApplicationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+            }
+        }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetAsync(Guid id)
         {
@@ -70,6 +108,7 @@ namespace Tamx.AppBack.Controllers
         }
 
         [HttpPut]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Administrator")]
         public async Task<IActionResult> PutAsync(Usuario modelo)
         {
             try
@@ -89,6 +128,7 @@ namespace Tamx.AppBack.Controllers
         }
 
         [HttpPost]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Administrator")]
         public async Task<IActionResult> PostAsync(Usuario modelo)
         {
             try

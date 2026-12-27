@@ -17,7 +17,7 @@ public class WorkOrderServiceX : IWorkOrderServiceX
         _service = service;
     }
 
-    public Task<ActionResponse<IEnumerable<WorkOrder>>> GetAsync(
+    public Task<ActionResponse<IEnumerable<WorkOrderListDTO>>> GetAsync(
         PaginationDTO pagination,
         string username)
     {
@@ -67,13 +67,23 @@ public class WorkOrderServiceX : IWorkOrderServiceX
         return _service.ChangeStatusAsync(model, username);
     }
 
-    public Task<ActionResponse<WorkOrder>> ReceiveAsync(Guid id, string username)
+    public Task<ActionResponse<WorkOrder>> CloseAsync(Guid id, string username)
     {
-        return _service.ReceiveAsync(id, username);
+        return _service.CloseAsync(id, username);
     }
 
     public Task<ActionResponse<bool>> DeleteAsync(Guid id, string username)
     {
         return _service.DeleteAsync(id, username);
+    }
+
+    public Task<ActionResponse<IEnumerable<GuidItemModel>>> VehicleComboAsync(string? filter, string username)
+    {
+        return _service.VehicleComboAsync(filter, username);
+    }
+
+    public Task<ActionResponse<VehicleReceptionDTO>> GetReceptionAsync(Guid vehicleId, Guid? orderId, string username)
+    {
+        return _service.GetReceptionAsync(vehicleId, orderId, username);
     }
 }

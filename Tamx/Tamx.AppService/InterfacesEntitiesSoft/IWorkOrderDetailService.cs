@@ -47,5 +47,7 @@ public interface IWorkOrderDetailService
         PaginationDTO pagination,
         string username);
 
+    Task<ActionResponse<WorkOrderBillDTO>> GetBillAsync(Guid workOrderId, string username);
+
     Task<ActionResponse<bool>> DeleteAsync(Guid id, string username);
 }

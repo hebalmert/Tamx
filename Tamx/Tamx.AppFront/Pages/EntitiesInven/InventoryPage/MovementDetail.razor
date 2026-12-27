@@ -1,0 +1,75 @@
+﻿@using Tamx.Domain.EntitiesInvenDTO
+
+<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-dialog-centered modal-lg tamx-modal-wide">
+        <div class="modal-content tamx-modal-content position-relative">
+            <StandardModalHeader Title="@Localizer[nameof(Resource.Inv_MovementDetail)]"
+                                 OnClose="Return" />
+
+            <div class="product-form">
+                <div class="product-grid">
+                    <div class="product-side">
+                        <i class="@Icon product-side__icon transfer-icon"></i>
+                        <div class="transfer-name">@Movement.ProductName</div>
+                        <div class="transfer-category">@Enums.GetLocalizedName(Movement.MovementType)</div>
+
+                        @if (Movement.Document is not null)
+                        {
+                            <div class="side-box text-center">
+                                <label>@Localizer[nameof(Resource.Inv_Document)]</label>
+                                <div class="transfer-stock">@Movement.Document</div>
+                            </div>
+                        }
+
+                        <div class="side-box text-center">
+                            <label>@Localizer[nameof(Resource.Inv_Change)]</label>
+                            <div class="transfer-stock">@((Movement.StockAfter - Movement.StockBefore).ToString("+#,##0.##;-#,##0.##;0"))</div>
+                        </div>
+                    </div>
+
+                    <div class="product-data">
+                        <div class="movement-info">
+                            <div>
+                                <span>@Localizer[nameof(Resource.Inv_Date)]</span>
+                                <b>@Movement.DateCreated.ToLocalTime().ToString("g")</b>
+                            </div>
+                            <div>
+                                <span>@Localizer[nameof(Resource.Inv_Storage)]</span>
+                                <b>@Movement.StorageName</b>
+                            </div>
+                            <div>
+                                <span>@Localizer[nameof(Resource.Inv_StockBefore)]</span>
+                                <b>@Movement.StockBefore.ToString("#,##0.##")</b>
+                            </div>
+                            <div>
+                                <span>@Localizer[nameof(Resource.Inv_StockAfter)]</span>
+                                <b>@Movement.StockAfter.ToString("#,##0.##")</b>
+                            </div>
+
+                            @if (Movement.ResponsibleName is not null)
+                            {
+                                <div>
+                                    <span>@Localizer[nameof(Resource.Inv_Responsible)]</span>
+                                    <b>@Movement.ResponsibleName</b>
+                                </div>
+                            }
+
+                            <div>
+                                <span>@Localizer[nameof(Resource.Inv_VoucherRecordedBy)]</span>
+                                <b>@Movement.UserByName</b>
+                            </div>
+                            <div class="movement-info__wide">
+                                <span>@Localizer[nameof(Resource.Inv_Reference)]</span>
+                                <b>@Movement.Reason</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-footer">
+                    <ButtonFormBack OnClick="Return" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

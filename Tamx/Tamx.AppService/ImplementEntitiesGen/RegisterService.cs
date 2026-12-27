@@ -131,6 +131,8 @@ public class RegisterService : IRegisterService
             RegisterNumberType.AccountReceivable => nameof(Register.AccountsReceivable),
             RegisterNumberType.ClientPayment => nameof(Register.ClientPayments),
             RegisterNumberType.TechnicianPayment => nameof(Register.TechnicianPayments),
+            RegisterNumberType.Transfer => nameof(Register.Transfers),
+            RegisterNumberType.StockRemoval => nameof(Register.StockRemovals),
             _ => throw new ArgumentOutOfRangeException(nameof(numberType), numberType, null)
         };
     }

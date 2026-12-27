@@ -1,0 +1,38 @@
+﻿<div class="camera">
+    <div class="camera-top">
+        <div>
+            <h2>@Current?.Name</h2>
+            <span>@Shots.Count(item => item.Image != null) / @Shots.Count</span>
+        </div>
+    </div>
+
+    <div class="camera-main">
+        <div class="camera-view">
+            <video @ref="video" autoplay muted playsinline></video>
+
+            @if (HasError)
+            {
+                <p>@Localizer[nameof(Resource.WorkOrder_CameraError)]</p>
+            }
+        </div>
+
+        <div class="camera-side">
+            <button type="button" class="camera-shutter" title="@Localizer[nameof(Resource.Photo_Shoot)]" disabled="@(!CanShoot)" @onclick="ShootAsync"></button>
+            <ButtonFormBack Icon="fa fa-check" TooTip="@Localizer[nameof(Resource.Photo_Done)]" OnClick="OnClose" />
+        </div>
+    </div>
+
+    <div class="camera-strip camera-strip--four">
+        @foreach (var shot in Shots.OrderBy(item => item.Type).ThenBy(item => item.Number))
+        {
+            <button type="button" class="@(shot == Current ? "on" : null)" @onclick="() => Selected = shot">
+                @if (shot.Image != null)
+                {
+                    <img src="@shot.Image.ImageFullPath" alt="" />
+                    <i class="fa fa-check"></i>
+                }
+                <span>@shot.Name</span>
+            </button>
+        }
+    </div>
+</div>

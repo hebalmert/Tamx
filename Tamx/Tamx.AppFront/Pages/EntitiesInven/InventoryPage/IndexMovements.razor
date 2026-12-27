@@ -1,0 +1,129 @@
+@page "/inventory/movements"
+@page "/inventory/movements/{ProductId:guid}"
+@layout MainLayout
+@attribute [Authorize(Roles = "Administrator,Auxiliar")]
+@using Tamx.Domain.EntitiesInvenDTO
+
+<div class="container pt-4">
+    <IndexBanner Icon="fa fa-clock-rotate-left"
+                 Title="@Localizer[nameof(Resource.Inv_Movements)]"
+                 Description="@(ProductId == Guid.Empty ? Localizer[nameof(Resource.Inv_Subtitle_Movements)].Value : Summary?.ProductName ?? "")"
+                 Count="TotalRecords" />
+
+    <div class="card p-4 mb-5 tamx-index-card">
+        @if (ProductId != Guid.Empty && Summary is not null)
+        {
+            <div class="tamx-summary">
+                <div>@Localizer[nameof(Resource.Inv_CurrentStock)]<b>@Summary.CurrentStock.ToString("#,##0.##")</b></div>
+                <div>@Localizer[nameof(Resource.Inv_Entries)]<b>+@Summary.Entries.ToString("#,##0.##")</b></div>
+                <div>@Localizer[nameof(Resource.Inv_Exits)]<b>-@Summary.Exits.ToString("#,##0.##")</b></div>
+            </div>
+        }
+
+        <div class="tamx-filters">
+            @if (ProductId == Guid.Empty)
+            {
+                <div class="tamx-filters__wide">
+                    <label>@Localizer[nameof(Resource.Inv_Product)]</label>
+                    <AutoCompleteGuidSelect Icon="fa fa-search"
+                                            Placeholder="@Localizer[nameof(Resource.Inv_SearchProduct)]"
+                                            ApiUrl="api/v1/products/search"
+                                            OnSelected="ProductSelected" />
+                </div>
+            }
+            <div class="tamx-filters__field">
+                <label>@Localizer[nameof(Resource.Inv_From)]</label>
+                <input type="date" class="form-control" value="@DateFrom?.ToString("yyyy-MM-dd")" @onchange="DateFromChangedAsync" />
+            </div>
+            <div class="tamx-filters__field">
+                <label>@Localizer[nameof(Resource.Inv_To)]</label>
+                <input type="date" class="form-control" value="@DateTo?.ToString("yyyy-MM-dd")" @onchange="DateToChangedAsync" />
+            </div>
+            <div class="tamx-filters__field">
+                <label>@Localizer[nameof(Resource.Inv_Storage)]</label>
+                <GenericSelectWrapper Tmodel="GuidItemModel" Items="Storages">
+                    <Body>
+                        <select class="form-select" value="@StorageId" @onchange="StorageChangedAsync">
+                            @foreach (GuidItemModel item in Storages!)
+                            {
+                                <option value="@item.Value">@item.Name</option>
+                            }
+                        </select>
+                    </Body>
+                </GenericSelectWrapper>
+            </div>
+            <div class="tamx-filters__field">
+                <label>@Localizer[nameof(Resource.Inv_Type)]</label>
+                <GenericSelectWrapper Tmodel="IntItemModel" Items="MovementTypes">
+                    <Body>
+                        <select class="form-select" value="@MovementType" @onchange="TypeChangedAsync">
+                            @foreach (IntItemModel item in MovementTypes!)
+                            {
+                                <option value="@item.Value">@item.Name</option>
+                            }
+                        </select>
+                    </Body>
+                </GenericSelectWrapper>
+            </div>
+            @if (ProductId != Guid.Empty)
+            {
+                <div class="ms-auto">
+                    <ButtonFormBack Style="width:130px" OnClick="ReturnAsync" />
+                </div>
+            }
+        </div>
+
+        <div class="tamx-grid">
+            <GenericList MyList="Movements">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>@Localizer[nameof(Resource.Inv_Date)]</th>
+                                    <th>@Localizer[nameof(Resource.Inv_Type)]</th>
+                                    @if (ProductId == Guid.Empty)
+                                    {
+                                        <th>@Localizer[nameof(Resource.Inv_Product)]</th>
+                                    }
+                                    <th>@Localizer[nameof(Resource.Inv_Storage)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Inv_Change)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Inv_Balance)]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (InventoryMovementDTO item in Movements!)
+                                {
+                                    decimal change = item.StockAfter - item.StockBefore;
+
+                                    <tr class="row-dbl" @ondblclick="() => ShowDetailAsync(item)">
+                                        <td>@item.DateCreated.ToLocalTime().ToString("g")</td>
+                                        <td><span class="acc-pill @(change < 0 ? "is-out" : "is-on")">@Enums.GetLocalizedName(item.MovementType)</span></td>
+                                        @if (ProductId == Guid.Empty)
+                                        {
+                                            <td class="tamx-grid__name">@item.ProductName</td>
+                                        }
+                                        <td>@item.StorageName</td>
+                                        <td class="text-end tamx-grid__qty @(change < 0 ? "text-danger" : "")">@change.ToString("+#,##0.##;-#,##0.##;0")</td>
+                                        <td class="text-end">@item.StockAfter.ToString("#,##0.##")</td>
+                                        <td class="text-end text-nowrap" @ondblclick:stopPropagation>
+                                            <ButtonGeneric TooTip="@Localizer[nameof(Resource.ButtonDetails)]"
+                                                           OnClick="() => ShowDetailAsync(item)" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
+
+            <div class="tamx-grid__foot">
+                <Pagination CurrentPage="CurrentPage"
+                            SelectedPage="LoadMovementsAsync"
+                            TotalPages="TotalPages" />
+            </div>
+        </div>
+    </div>
+</div>

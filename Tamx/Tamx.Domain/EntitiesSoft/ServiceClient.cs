@@ -2,6 +2,7 @@ using Tamx.Domain.EntitiesGen;
 using Tamx.Domain.Entities;
 using Tamx.xLanguage.Resources;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Tamx.Domain.EntitiesSoft;
 
@@ -41,6 +42,10 @@ public class ServiceClient
     [Required]
     [Display(Name = nameof(Resource.Price), ResourceType = typeof(Resource))]
     public decimal Price { get; set; }
+
+    //Porcentaje de ganancia sobre el costo, se recalcula al guardar
+    [Column(TypeName = "decimal(18,4)")]
+    public decimal? Gain { get; set; }
 
     [Display(Name = nameof(Resource.Active), ResourceType = typeof(Resource))]
     public bool Active { get; set; }

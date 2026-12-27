@@ -104,7 +104,7 @@ public partial class TechnicianTaskCalendarSummary
 
     private string GetVehicleName()
     {
-        return TaskDetail?.WorkOrder?.Vehicle?.DisplayName ?? string.Empty;
+        return TaskDetail?.WorkOrder?.VehicleLabel ?? string.Empty;
     }
 
     private static string GetStatusCssClass(WorkOrderDetailStatus status)

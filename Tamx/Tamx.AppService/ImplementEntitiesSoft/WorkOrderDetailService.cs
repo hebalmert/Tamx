@@ -86,8 +86,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 .AsNoTracking()
                 .Include(item => item.ServiceClient)
                 .Include(item => item.Product)
-                .Include(item => item.Parts!)
-                    .ThenInclude(item => item.Product)
                 .Include(item => item.Technician)
                 .Where(item =>
                     item.WorkOrderId == workOrderId
@@ -133,8 +131,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 .AsNoTracking()
                 .Include(item => item.ServiceClient)
                 .Include(item => item.Product)
-                .Include(item => item.Parts!)
-                    .ThenInclude(item => item.Product)
                 .Include(item => item.Technician)
                 .Include(item => item.WorkOrder)
                     .ThenInclude(order => order!.Client)
@@ -153,6 +149,120 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             return await _errors.HandleErrorAsync<WorkOrderDetail>(exception);
         }
     }
+
+    //Todos los servicios de la orden con sus repuestos, listos para pintar
+    public async Task<ActionResponse<WorkOrderBillDTO>> GetBillAsync(Guid workOrderId, string username)
+    {
+        try
+        {
+            User? user = await GetCorporateUserAsync(username);
+            if (user == null) return Fail<WorkOrderBillDTO>(nameof(Resource.Generic_AuthIdFail));
+
+            var order = await _context.WorkOrders
+                .AsNoTracking()
+                .Where(item => item.WorkOrderId == workOrderId && item.CorporationId == user.CorporationId)
+                .Select(item => new { WorkshopName = item.Workshop!.Name })
+                .FirstOrDefaultAsync();
+            if (order == null) return Fail<WorkOrderBillDTO>(nameof(Resource.Generic_IdNotFound));
+
+            var details = await _context.WorkOrderDetails
+                .AsNoTracking()
+                .Where(item => item.WorkOrderId == workOrderId && item.CorporationId == user.CorporationId)
+                .OrderBy(item => item.ServiceClient!.ServiceName)
+                .Select(item => new
+                {
+                    item.WorkOrderDetailId,
+                    Name = item.ServiceClient!.ServiceName,
+                    Technician = item.Technician!.FirstName + " " + item.Technician.LastName,
+                    item.Status,
+                    item.Quantity,
+                    item.UnitPrice,
+                    item.TaxRate,
+                    item.ProductId,
+                    ProductName = item.Product!.Name,
+                    ProductStorageName = item.ProductStorage!.StorageName,
+                    item.ProductQuantity,
+                    item.ProductUnitPrice,
+                    item.ProductTaxRate
+                })
+                .ToListAsync();
+
+            var parts = await _context.WorkOrderDetailParts
+                .AsNoTracking()
+                .Where(part => part.WorkOrderId == workOrderId && part.CorporationId == user.CorporationId)
+                .OrderBy(part => part.Product!.Name)
+                .Select(part => new
+                {
+                    part.WorkOrderDetailPartId,
+                    Name = part.Product!.Name,
+                    part.ProductStorage!.StorageName,
+                    part.Quantity,
+                    part.UnitPrice,
+                    part.TaxRate
+                })
+                .ToListAsync();
+
+            WorkOrderBillDTO bill = new() { WorkshopName = order.WorkshopName };
+
+            foreach (var detail in details)
+            {
+                BillServiceDTO service = new()
+                {
+                    WorkOrderDetailId = detail.WorkOrderDetailId,
+                    Name = detail.Name,
+                    Technician = detail.Technician.Trim(),
+                    Status = detail.Status,
+                    Quantity = detail.Quantity,
+                    Price = detail.UnitPrice,
+                    Tax = TaxOf(detail.Quantity, detail.UnitPrice, detail.TaxRate),
+                };
+                service.Total = SubtotalOf(service.Quantity, service.Price) + service.Tax;
+
+                //Producto que venia dentro del servicio: se muestra como linea, se cambia editando el servicio
+                if (detail.ProductId.HasValue)
+                {
+                    bill.Parts.Add(BillPart(null, detail.ProductName, detail.ProductStorageName,
+                        detail.ProductQuantity, detail.ProductUnitPrice, detail.ProductTaxRate));
+                }
+
+                bill.Services.Add(service);
+            }
+
+            bill.Parts.AddRange(parts.Select(part => BillPart(part.WorkOrderDetailPartId, part.Name,
+                part.StorageName, part.Quantity, part.UnitPrice, part.TaxRate)));
+
+            bill.Subtotal = bill.Services.Sum(item => SubtotalOf(item.Quantity, item.Price))
+                + bill.Parts.Sum(item => SubtotalOf(item.Quantity, item.Price));
+            bill.Tax = bill.Services.Sum(item => item.Tax) + bill.Parts.Sum(item => item.Tax);
+            bill.Total = bill.Subtotal + bill.Tax;
+
+            return Success(bill);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<WorkOrderBillDTO>(exception);
+        }
+    }
+
+    private static BillPartDTO BillPart(Guid? id, string name, string? storage, decimal quantity, decimal price, decimal taxRate)
+    {
+        decimal tax = TaxOf(quantity, price, taxRate);
+
+        return new BillPartDTO
+        {
+            WorkOrderDetailPartId = id,
+            Name = name,
+            StorageName = storage ?? string.Empty,
+            Quantity = quantity,
+            Price = price,
+            Tax = tax,
+            Total = SubtotalOf(quantity, price) + tax
+        };
+    }
+
+    private static decimal SubtotalOf(decimal quantity, decimal price) => decimal.Round(quantity * price, 2);
+
+    private static decimal TaxOf(decimal quantity, decimal price, decimal rate) => decimal.Round(quantity * price * rate / 100, 2);
 
     public async Task<ActionResponse<WorkOrderDetailFormDataDTO>> GetFormDataAsync(
         string username,
@@ -477,9 +587,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                     item.TechnicianId == technician.TechnicianId
                     && item.CorporationId == user.CorporationId
                     && item.Status != WorkOrderDetailStatus.Done
-                    && item.WorkOrder!.Status != WorkOrderStatus.Draft
-                    && item.WorkOrder.Status != WorkOrderStatus.Received
-                    && item.WorkOrder.Status != WorkOrderStatus.Done
+                    && item.WorkOrder!.Status != WorkOrderStatus.Done
                     && item.WorkOrder.Status != WorkOrderStatus.Cancelled);
 
             if (!string.IsNullOrWhiteSpace(pagination.Filter))
@@ -728,34 +836,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             // Al quitar el ítem-Producto se restituye lo consumido al inventario.
             await RestoreStockForDetailAsync(model, user);
 
-            var parts = await _context.WorkOrderDetailParts
-                .Where(item => item.WorkOrderDetailId == model.WorkOrderDetailId)
-                .ToListAsync();
-
-            var partIds = parts
-                .Select(item => item.WorkOrderDetailPartId)
-                .ToList();
-
-            var partMovements = await _context.InventoryMovements
-                .Where(item =>
-                    item.CorporationId == user.CorporationId
-                    && item.WorkOrderDetailPartId.HasValue
-                    && partIds.Contains(item.WorkOrderDetailPartId.Value)
-                    && item.MovementType == InventoryMovementType.WorkOrderConsumption)
-                .ToListAsync();
-
-            foreach (var movement in partMovements)
-            {
-                var stock = await _context.ProductStocks.FirstOrDefaultAsync(item =>
-                    item.CorporationId == user.CorporationId
-                    && item.ProductId == movement.ProductId
-                    && item.ProductStorageId == movement.ProductStorageId);
-
-                stock?.AddStock(Math.Abs(movement.Quantity));
-            }
-
-            _context.InventoryMovements.RemoveRange(partMovements);
-            _context.WorkOrderDetailParts.RemoveRange(parts);
             _context.WorkOrderDetails.Remove(model);
             await _transaction.SaveChangesAsync();
             await RecalculateOrderTotalAsync(order);
@@ -804,9 +884,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 item.UserName == username
                 && item.CorporationId == user.CorporationId);
 
-        if (technician != null
-            && (detail.TechnicianId != technician.TechnicianId
-                || detail.WorkOrder.Status is WorkOrderStatus.Draft or WorkOrderStatus.Received))
+        if (technician != null && detail.TechnicianId != technician.TechnicianId)
         {
             return Fail<WorkOrderDetail>(nameof(Resource.HttpCode_UnauthorizedDeniedMsg));
         }
@@ -966,7 +1044,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                     : 0));
 
         decimal partsTotal = await _context.WorkOrderDetailParts
-            .Where(item => item.WorkOrderDetail!.WorkOrderId == order.WorkOrderId)
+            .Where(item => item.WorkOrderId == order.WorkOrderId)
             .SumAsync(item => item.Quantity * item.UnitPrice * (1 + item.TaxRate / 100));
 
         order.Total = decimal.Round(detailsTotal + partsTotal, 2);
@@ -1055,7 +1133,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
         User user)
     {
         if (order.Status is
-            WorkOrderStatus.Draft or
             WorkOrderStatus.Done or
             WorkOrderStatus.Cancelled)
         {
@@ -1067,32 +1144,12 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             .Select(item => item.Status)
             .ToListAsync();
 
-        WorkOrderStatus nextStatus;
-        string comment;
-
-        if (statuses.Count > 0
-            && statuses.All(status => status == WorkOrderDetailStatus.Done))
-        {
-            nextStatus = WorkOrderStatus.Done;
-            comment = _localizer["WorkOrder_AutoCompleted"];
-        }
-        else if (statuses.Any(status => status == WorkOrderDetailStatus.Testing))
-        {
-            nextStatus = WorkOrderStatus.Testing;
-            comment = _localizer[nameof(Resource.WorkOrder_AutoInProgress)];
-        }
-        else if (statuses.Any(status => status is
-            WorkOrderDetailStatus.InProgress or
-            WorkOrderDetailStatus.Done))
-        {
-            nextStatus = WorkOrderStatus.InProgress;
-            comment = _localizer[nameof(Resource.WorkOrder_AutoInProgress)];
-        }
-        else
-        {
-            nextStatus = WorkOrderStatus.Received;
-            comment = _localizer[nameof(Resource.WorkOrder_AutoValidation)];
-        }
+        //La orden queda abierta aunque todo este terminado; la cierra el usuario
+        bool started = statuses.Any(status => status != WorkOrderDetailStatus.Pending);
+        WorkOrderStatus nextStatus = started ? WorkOrderStatus.InProgress : WorkOrderStatus.Draft;
+        string comment = _localizer[started
+            ? nameof(Resource.WorkOrder_AutoInProgress)
+            : nameof(Resource.WorkOrder_AutoValidation)];
 
         if (order.Status == nextStatus)
         {
@@ -1100,25 +1157,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
         }
 
         order.Status = nextStatus;
-        order.CompletedDate = nextStatus == WorkOrderStatus.Done
-            ? DateTime.UtcNow
-            : null;
-
-        if (nextStatus == WorkOrderStatus.Done)
-        {
-            ActionResponse<Sell> billingResponse =
-                await _billingService.CreateFromWorkOrderAsync(order, user);
-
-            if (!billingResponse.WasSuccess)
-            {
-                return new ActionResponse<bool>
-                {
-                    WasSuccess = false,
-                    Message = billingResponse.Message
-                };
-            }
-        }
-
         _context.WorkOrderHistories.Add(new WorkOrderHistory
         {
             WorkOrderId = order.WorkOrderId,
@@ -1142,7 +1180,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
             WorkOrderDetailStatus.Pending => next is
                 WorkOrderDetailStatus.InProgress,
             WorkOrderDetailStatus.InProgress => next is
-                WorkOrderDetailStatus.Testing or
                 WorkOrderDetailStatus.Done,
             WorkOrderDetailStatus.Testing => next is
                 WorkOrderDetailStatus.Done or

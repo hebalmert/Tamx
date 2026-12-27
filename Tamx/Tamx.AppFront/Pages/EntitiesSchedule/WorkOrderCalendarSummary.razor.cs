@@ -77,7 +77,7 @@ public partial class WorkOrderCalendarSummary
 
     private string GetVehicleName()
     {
-        return WorkOrder?.Vehicle?.DisplayName ?? string.Empty;
+        return WorkOrder?.VehicleLabel ?? string.Empty;
     }
 
     private string GetDateCreated()

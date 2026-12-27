@@ -26,13 +26,67 @@ public class WorkOrderDetailPartsController : ControllerBase
         _localizer = localizer;
     }
 
-    [HttpGet("{workOrderDetailId:guid}")]
-    public async Task<IActionResult> GetAsync(Guid workOrderDetailId)
+    [HttpGet("products")]
+    public async Task<IActionResult> ProductsAsync([FromQuery] string? filter)
     {
         try
         {
             ClaimsDTOs claims = User.GetSecurityContextOrThrow(_localizer, HttpContext);
-            return ResponseHelper.Format(await _service.GetAsync(workOrderDetailId, claims.UserName));
+            return ResponseHelper.Format(await _service.ProductsAsync(filter, claims.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
+    [HttpGet("availability/{workOrderId:guid}/{productId:guid}")]
+    public async Task<IActionResult> AvailabilityAsync(Guid workOrderId, Guid productId)
+    {
+        try
+        {
+            ClaimsDTOs claims = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.GetAvailabilityAsync(workOrderId, productId, claims.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
+    [HttpPut("quantity/{id:guid}/{change:int}")]
+    public async Task<IActionResult> QuantityAsync(Guid id, int change)
+    {
+        try
+        {
+            ClaimsDTOs claims = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.ChangeQuantityAsync(id, change, claims.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> GetAsync(Guid id)
+    {
+        try
+        {
+            ClaimsDTOs claims = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.GetAsync(id, claims.UserName));
         }
         catch (ApplicationException exception) { return BadRequest(exception.Message); }
         catch (Exception exception) { return StatusCode(500, _localizer["Generic_UnexpectedError"].Value); }

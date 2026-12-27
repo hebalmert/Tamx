@@ -3,6 +3,7 @@ using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
 using Tamx.AppFront.Helper.EnumMultilLanguage;
 using Tamx.Domain.EntitiesSoft;
+using Tamx.Domain.EntitiesSoftDTO;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
@@ -37,23 +38,22 @@ public partial class DetailsWorkOrder
     [Parameter]
     public Guid Id { get; set; }
 
-    private const int PageSize = 15;
     private WorkOrder? WorkOrder;
-    private List<WorkOrderDetail>? Details;
-    private int CurrentPage = 1;
-    private int TotalPages;
-    private bool IsReceiving;
+    private WorkOrderBillDTO? Bill;
+    //Todas las lineas de la cuenta: servicios y productos
+    private List<object> Rows => Bill is null ? [] : [.. Bill.Services, .. Bill.Parts];
+    private bool IsClosing;
 
     private bool CanEditDetails => WorkOrder?.Status is not
         WorkOrderStatus.Done and not
         WorkOrderStatus.Cancelled;
 
-    private bool CanChangeStatus => WorkOrder?.Status is
-        WorkOrderStatus.Received or
-        WorkOrderStatus.Received or
-        WorkOrderStatus.InProgress or
-        WorkOrderStatus.Done or
-        WorkOrderStatus.InProgress;
+    //Se puede cerrar cuando no queda ningun servicio sin terminar
+    private bool CanClose => CanEditDetails && Rows.Count > 0
+        && Bill!.Services.All(item => item.Status == WorkOrderDetailStatus.Done);
+
+    private List<WorkOrderEntryPhotoDTO> Photos = [];
+    private bool ShowPhotos;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -63,14 +63,8 @@ public partial class DetailsWorkOrder
         }
     }
 
-    private Task SelectedPage(int page)
+    private async Task LoadAsync()
     {
-        return LoadAsync(page);
-    }
-
-    private async Task LoadAsync(int page = 1)
-    {
-        CurrentPage = page;
         var orderResponse = await Repository.GetAsync<WorkOrder>(
             $"/api/v1/workorders/{Id}");
 
@@ -80,22 +74,25 @@ public partial class DetailsWorkOrder
             return;
         }
 
-        var detailsResponse = await Repository.GetAsync<List<WorkOrderDetail>>(
-            $"/api/v1/workorderdetails?workOrderId={Id}"
-            + $"&page={page}&recordsnumber={PageSize}");
+        var billResponse = await Repository.GetAsync<WorkOrderBillDTO>(
+            $"/api/v1/workorderdetails/{Id}/bill");
 
-        if (await Responses.HandleErrorAsync(detailsResponse))
+        if (await Responses.HandleErrorAsync(billResponse))
         {
             Navigation.NavigateTo("/workorders");
             return;
         }
 
+        var photosResponse = await Repository.GetAsync<List<WorkOrderEntryPhotoDTO>>(
+            $"/api/v1/workorderentryphotos/{Id}");
+
+        if (!await Responses.HandleErrorAsync(photosResponse))
+        {
+            Photos = photosResponse.Response ?? [];
+        }
+
         WorkOrder = orderResponse.Response;
-        Details = detailsResponse.Response;
-        TotalPages = int.Parse(
-            detailsResponse.HttpResponseMessage.Headers
-                .GetValues("Totalpages")
-                .FirstOrDefault()!);
+        Bill = billResponse.Response;
         await InvokeAsync(StateHasChanged);
     }
 
@@ -129,7 +126,7 @@ public partial class DetailsWorkOrder
         {
             if (result.Succeeded)
             {
-                await LoadAsync(CurrentPage);
+                await LoadAsync();
                 await Alerts.FireAsync(
                     Localizer[isEdit
                         ? nameof(Resource.msg_UpdateSuccessTitle)
@@ -164,43 +161,19 @@ public partial class DetailsWorkOrder
 
         if (!await Responses.HandleErrorAsync(response))
         {
-            await LoadAsync(CurrentPage);
+            await LoadAsync();
         }
     }
 
-    private async Task ShowStatusModalAsync()
-    {
-        if (WorkOrder == null)
-        {
-            return;
-        }
-
-        var parameters = new Dictionary<string, object>
-        {
-            { "WorkOrderId", WorkOrder.WorkOrderId },
-            { "CurrentStatus", WorkOrder.Status },
-            { "Title", Localizer[nameof(Resource.WorkOrder_ChangeStatus)].Value }
-        };
-
-        await Modal.ShowAsync<ChangeWorkOrderStatus>(parameters, async result =>
-        {
-            if (result.Succeeded)
-            {
-                await LoadAsync(CurrentPage);
-                await Alerts.FireAsync(
-                    Localizer[nameof(Resource.msg_UpdateSuccessTitle)],
-                    Localizer[nameof(Resource.msg_UpdateSuccessMessage)],
-                    SweetAlertIcon.Success);
-            }
-        });
-    }
-
-    private async Task ShowDetailStatusModalAsync(WorkOrderDetail detail)
+    private async Task ShowDetailStatusModalAsync(BillServiceDTO detail)
     {
         var parameters = new Dictionary<string, object>
         {
             { "WorkOrderDetailId", detail.WorkOrderDetailId },
             { "CurrentStatus", detail.Status },
+            { "ServiceName", detail.Name },
+            { "OrderInfo", $"#{WorkOrder!.WorkOrderNumber} · {WorkOrder.VehiclePlate ?? WorkOrder.Vehicle?.Plate}" },
+            { "TechnicianName", detail.Technician },
             { "Title", Localizer[nameof(Resource.WorkOrder_ChangeStatus)].Value }
         };
 
@@ -208,7 +181,7 @@ public partial class DetailsWorkOrder
         {
             if (result.Succeeded)
             {
-                await LoadAsync(CurrentPage);
+                await LoadAsync();
                 await Alerts.FireAsync(
                     Localizer[nameof(Resource.msg_UpdateSuccessTitle)],
                     Localizer[nameof(Resource.msg_UpdateSuccessMessage)],
@@ -217,72 +190,105 @@ public partial class DetailsWorkOrder
         });
     }
 
-    private Task ShowWorkOrderHistoryAsync()
+    private Task ShowPartsModalAsync()
     {
         var parameters = new Dictionary<string, object>
         {
             { "WorkOrderId", Id },
-            { "Title", Localizer[nameof(Resource.WorkOrder_History)].Value }
+            { "Title", Localizer[nameof(Resource.Part_Add)].Value },
+            { "Subtitle", $"#{WorkOrder!.WorkOrderNumber} · {Bill!.WorkshopName}" }
         };
 
-        return Modal.ShowAsync<WorkOrderHistoryViewer>(parameters);
+        return Modal.ShowAsync<WorkOrderDetailParts>(parameters, ReloadAsync);
     }
 
-    private Task ShowDetailHistoryAsync(Guid id)
+    private Task ShowEditPartAsync(Guid? partId)
     {
+        if (!CanEditDetails || partId is null) return Task.CompletedTask;
+
         var parameters = new Dictionary<string, object>
         {
-            { "WorkOrderDetailId", id },
-            { "Title", Localizer[nameof(Resource.WorkOrderDetail_History)].Value }
+            { "Id", partId.Value },
+            { "Title", Localizer[nameof(Resource.Part_Edit)].Value }
         };
 
-        return Modal.ShowAsync<WorkOrderHistoryViewer>(parameters);
+        return Modal.ShowAsync<EditOrderPart>(parameters, ReloadAsync);
     }
 
-    private Task ShowPartsModalAsync(Guid id)
+    private async Task ReloadAsync(ModalResult result)
     {
-        var parameters = new Dictionary<string, object>
+        if (result.Succeeded)
         {
-            { "WorkOrderDetailId", id },
-            { "Title", "Repuestos" }
-        };
+            await LoadAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+    }
 
-        return Modal.ShowAsync<WorkOrderDetailParts>(parameters, async result =>
+    //La diferencia sale o vuelve al inventario
+    private async Task ChangeQuantityAsync(Guid partId, int change)
+    {
+        var response = await Repository.PutAsync($"/api/v1/workorderdetailparts/quantity/{partId}/{change}", new { });
+
+        if (!await Responses.HandleErrorAsync(response))
         {
-            if (result.Succeeded)
-            {
-                await LoadAsync(CurrentPage);
-            }
+            await LoadAsync();
+        }
+    }
+
+    private async Task DeletePartAsync(Guid partId)
+    {
+        var confirm = await Alerts.FireAsync(new SweetAlertOptions
+        {
+            Title = Localizer[nameof(Resource.Part_Remove)].Value,
+            Text = Localizer[nameof(Resource.Part_RemoveAsk)].Value,
+            Icon = SweetAlertIcon.Question,
+            ShowCancelButton = true,
+            ConfirmButtonText = Localizer[nameof(Resource.msg_DeleteConfirmButton)],
+            CancelButtonText = Localizer[nameof(Resource.ButtonCancel)]
         });
-    }
 
-    private async Task ReceiveAsync()
-    {
-        if (IsReceiving)
+        if (confirm.IsDismissed || confirm.Value != "true")
         {
             return;
         }
 
-        IsReceiving = true;
+        var response = await Repository.DeleteAsync($"/api/v1/workorderdetailparts/{partId}");
+
+        if (!await Responses.HandleErrorAsync(response))
+        {
+            await LoadAsync();
+        }
+    }
+
+    private async Task CloseOrderAsync()
+    {
+        if (IsClosing) return;
+
+        var confirm = await Alerts.FireAsync(new SweetAlertOptions
+        {
+            Title = Localizer[nameof(Resource.Work_Close)].Value,
+            Text = string.Format(Localizer[nameof(Resource.Work_CloseAsk)], Bill!.Total.ToString("N2")),
+            Icon = SweetAlertIcon.Question,
+            ShowCancelButton = true,
+            ConfirmButtonText = Localizer[nameof(Resource.Work_Close)].Value,
+            CancelButtonText = Localizer[nameof(Resource.ButtonCancel)]
+        });
+
+        if (confirm.IsDismissed || confirm.Value != "true") return;
+
+        IsClosing = true;
 
         try
         {
-            var response = await Repository.PostAsync(
-                $"/api/v1/workorders/{Id}/receive",
-                new { });
+            var response = await Repository.PostAsync($"/api/v1/workorders/{Id}/close", new { });
+            if (await Responses.HandleErrorAsync(response)) return;
 
-            if (!await Responses.HandleErrorAsync(response))
-            {
-                await LoadAsync(CurrentPage);
-                await Alerts.FireAsync(
-                    Localizer[nameof(Resource.msg_UpdateSuccessTitle)],
-                    Localizer[nameof(Resource.WorkOrder_ReceivedSuccess)],
-                    SweetAlertIcon.Success);
-            }
+            await LoadAsync();
+            await Alerts.FireAsync(string.Empty, Localizer[nameof(Resource.Work_Closed)], SweetAlertIcon.Success);
         }
         finally
         {
-            IsReceiving = false;
+            IsClosing = false;
         }
     }
 
@@ -306,30 +312,33 @@ public partial class DetailsWorkOrder
         return EnumMultilLanguage.GetLocalizedName(status);
     }
 
-    private static string GetWorkOrderStatusCssClass(WorkOrderStatus status)
-    {
-        return status switch
-        {
-            WorkOrderStatus.Draft => "badge bg-secondary fs-6 border-0",
-            WorkOrderStatus.Received => "badge bg-warning text-dark fs-6 border-0",
-            WorkOrderStatus.Testing => "badge bg-info text-dark fs-6 border-0",
-            WorkOrderStatus.InProgress => "badge bg-primary fs-6 border-0",
-            WorkOrderStatus.Done => "badge bg-success fs-6 border-0",
-            WorkOrderStatus.Cancelled => "badge bg-dark fs-6 border-0",
-            _ => "badge bg-secondary fs-6 border-0"
-        };
-    }
+    private string VehicleSummary => string.Join(" · ", new[] { WorkOrder?.Vehicle?.Year?.ToString(), WorkOrder?.Vehicle?.Color }
+        .Where(part => !string.IsNullOrWhiteSpace(part)));
 
-    private static string GetDetailStatusCssClass(WorkOrderDetailStatus status)
+    private string FuelText => WorkOrder?.FuelLevel switch
     {
-        return status switch
+        0 => "E",
+        1 => "1/4",
+        2 => "1/2",
+        3 => "3/4",
+        4 => "F",
+        _ => "-"
+    };
+
+    private string PhotoCaption(WorkOrderEntryPhotoDTO photo)
+    {
+        string name = Localizer[photo.View switch
         {
-            WorkOrderDetailStatus.Pending => "badge bg-warning text-dark border-0",
-            WorkOrderDetailStatus.InProgress => "badge bg-primary border-0",
-            WorkOrderDetailStatus.Testing => "badge bg-info text-dark border-0",
-            WorkOrderDetailStatus.Done => "badge bg-success border-0",
-            _ => "badge bg-secondary border-0"
-        };
+            EntryPhotoView.Front => nameof(Resource.Photo_Front),
+            EntryPhotoView.Rear => nameof(Resource.Photo_Rear),
+            EntryPhotoView.Left => nameof(Resource.Photo_Left),
+            EntryPhotoView.Right => nameof(Resource.Photo_Right),
+            EntryPhotoView.Dashboard => nameof(Resource.Photo_Dashboard),
+            EntryPhotoView.Interior => nameof(Resource.Photo_Interior),
+            _ => nameof(Resource.Photo_Damage)
+        }];
+
+        return $"{name} · {photo.DateCreated?.ToLocalTime():MM/dd/yyyy HH:mm}";
     }
 
     private string GetClientName()
@@ -339,32 +348,9 @@ public partial class DetailsWorkOrder
             : WorkOrder.Client.BusinessName;
     }
 
-    private string GetVehicleName()
-    {
-        return WorkOrder?.Vehicle?.DisplayName ?? string.Empty;
-    }
-
-    private static string GetTechnicianName(WorkOrderDetail detail)
-    {
-        return $"{detail.Technician?.FirstName} {detail.Technician?.LastName}".Trim();
-    }
-
     private string GetDateCreated()
     {
         return WorkOrder?.DateCreated?.ToLocalTime().ToString("MM/dd/yyyy HH:mm")
             ?? string.Empty;
-    }
-
-    private static decimal GetDetailTotal(WorkOrderDetail detail)
-    {
-        return decimal.Round(
-            detail.Quantity
-            * detail.UnitPrice
-            * (1 + detail.TaxRate / 100)
-            + (detail.Parts?.Sum(item => item.Quantity * item.UnitPrice * (1 + item.TaxRate / 100))
-                ?? (detail.ProductId.HasValue
-                    ? detail.ProductQuantity * detail.ProductUnitPrice * (1 + detail.ProductTaxRate / 100)
-                    : 0)),
-            2);
     }
 }

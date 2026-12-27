@@ -34,6 +34,7 @@ public partial class IndexTechnician
     private string Filter = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
+    private int TotalRecords;
     private int PageSize = 15;
 
     public List<Technician>? Technicians { get; set; }
@@ -73,6 +74,7 @@ public partial class IndexTechnician
 
         Technicians = response.Response;
         TotalPages = int.Parse(response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+        TotalRecords = int.TryParse(response.HttpResponseMessage.Headers.TryGetValues("Counting", out var counting) ? counting.FirstOrDefault() : null, out int records) ? records : 0;
 
         await InvokeAsync(StateHasChanged);
     }
@@ -88,7 +90,7 @@ public partial class IndexTechnician
             parameters = new Dictionary<string, object>
             {
                 { "Id", id! },
-                { "Title", "Editar técnico" }
+                { "Title", Localizer[nameof(Resource.Edit_Technician)].Value }
             };
         }
         else
@@ -96,7 +98,7 @@ public partial class IndexTechnician
             component = typeof(CreateTechnician);
             parameters = new Dictionary<string, object>
             {
-                { "Title", "Nuevo técnico" }
+                { "Title", Localizer[nameof(Resource.Create_Technician)].Value }
             };
         }
 
@@ -177,10 +179,7 @@ public partial class IndexTechnician
             return;
         }
 
-        await Alerts.FireAsync(
-            "Re-Email",
-            "Correo de activación enviado correctamente.",
-            SweetAlertIcon.Success);
+        await Alerts.FireAsync(Localizer[nameof(Resource.ButtonResendEmail)], Localizer[nameof(Resource.ResendEmail_Success)], SweetAlertIcon.Success);
     }
 
     //El administrador le apaga la verificacion a quien perdio el telefono

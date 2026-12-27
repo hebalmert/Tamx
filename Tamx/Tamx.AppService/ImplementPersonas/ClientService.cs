@@ -127,6 +127,9 @@ public class ClientService : IClientService
 
     public async Task<ActionResponse<Client>> AddAsync(Client model, string username, string frontUrl)
     {
+        if (!PhoneParts.IsComplete(model.CodeCountry, model.CodeNumber, model.PhoneNumber))
+            return new ActionResponse<Client> { WasSuccess = false, Message = _localizer[nameof(Resource.Validation_PhoneParts)] };
+
         var owner = await GetCorporateUserAsync(username);
         if (owner?.CorporationId is not int corporationId) return Fail<Client>(nameof(Resource.Generic_AuthIdFail));
         if (!await IsValidDocumentTypeAsync(model.DocumentTypeId, corporationId))
@@ -170,6 +173,9 @@ public class ClientService : IClientService
 
     public async Task<ActionResponse<Client>> UpdateAsync(Client model, string frontUrl, string username)
     {
+        if (!PhoneParts.IsComplete(model.CodeCountry, model.CodeNumber, model.PhoneNumber))
+            return new ActionResponse<Client> { WasSuccess = false, Message = _localizer[nameof(Resource.Validation_PhoneParts)] };
+
         var owner = await GetCorporateUserAsync(username);
         if (owner?.CorporationId is not int corporationId) return Fail<Client>(nameof(Resource.Generic_AuthIdFail));
         if (!await IsValidDocumentTypeAsync(model.DocumentTypeId, corporationId))
@@ -205,7 +211,7 @@ public class ClientService : IClientService
             else if (identity != null)
             {
                 identity.FirstName = updated.FirstName; identity.LastName = updated.LastName;
-                identity.Email = updated.Email; identity.PhoneNumber = updated.PhoneNumber;
+                identity.Email = updated.Email; identity.PhoneNumber = updated.FullPhone;
                 identity.PhotoUser = updated.Imagen; identity.JobPosition = "Client"; identity.Active = updated.Active;
                 var result = await _users.UpdateUserAsync(identity);
                 if (!result.Succeeded) throw new InvalidOperationException(_localizer[nameof(Resource.Generic_UserCreationFail)]);
@@ -308,7 +314,7 @@ public class ClientService : IClientService
     private async Task<bool> HasEmailProviderAsync(int corporationId) => await _context.EmailProviderSettings.AsNoTracking().AnyAsync(x => x.CorporationId == corporationId && x.Active && x.IsDefault);
     private async Task<Response> ActivateUserAsync(Client model, string frontUrl)
     {
-        var user = await _users.AddUserUsuarioAsync(model.FirstName, model.LastName, model.UserName, model.Email, model.PhoneNumber,
+        var user = await _users.AddUserUsuarioAsync(model.FirstName, model.LastName, model.UserName, model.Email, model.FullPhone,
             model.Address, "Client", model.CorporationId, model.Imagen ?? string.Empty, "Client", model.Active, UserType.Client);
         if (user == null) return new Response { IsSuccess = false, Message = _localizer[nameof(Resource.Generic_UserCreationFail)] };
         return await SendActivationEmailAsync(user, frontUrl);
@@ -318,7 +324,7 @@ public class ClientService : IClientService
         string token = await _users.GenerateEmailConfirmationTokenAsync(user);
         string link = $"{frontUrl}/api/accounts/ConfirmEmail?userid={user.Id}&token={token}";
         string subject = _localizer["AccountActivation_Subject"];
-        string body = LocalizedEmailTemplateFactory.BuildAccountActivation(_localizer, user.FirstName, user.LastName, user.Pass, link);
+        string body = LocalizedEmailTemplateFactory.BuildAccountActivation(_localizer, user.FirstName, user.LastName, user.UserName, user.Pass, link);
         var provider = await _context.EmailProviderSettings.AsNoTracking().FirstOrDefaultAsync(x => x.CorporationId == user.CorporationId && x.Active && x.IsDefault);
         if (provider == null) return new Response { IsSuccess = false, Message = _localizer[nameof(Resource.Generic_CorporationEmailProviderRequired)] };
         return await _emailDelivery.SendAsync(new EmailDeliveryDTO

@@ -2,6 +2,7 @@ using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
 using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.EntitiesSoftDTO;
+using Tamx.DomainLogic.EnumTypes;
 using Tamx.HttpService;
 using Microsoft.AspNetCore.Components;
 
@@ -23,23 +24,12 @@ public partial class CreateWorkOrder
 
     private WorkOrder Model = new()
     {
-        Priority = 0,
+        Priority = WorkOrderPriority.Normal,
         DueDate = DateTime.Today.AddDays(7)
     };
 
-    private WorkOrderFormDataDTO? FormData;
     private bool IsSaving;
-
-    protected override async Task OnInitializedAsync()
-    {
-        var response = await Repository.GetAsync<WorkOrderFormDataDTO>(
-            "/api/v1/workorders/form-data");
-
-        if (!await Responses.HandleErrorAsync(response))
-        {
-            FormData = response.Response;
-        }
-    }
+    private readonly List<WorkOrderEntryPhotoDTO> Photos = [];
 
     private async Task Create()
     {
@@ -58,6 +48,7 @@ public partial class CreateWorkOrder
 
             if (!await Responses.HandleErrorAsync(response))
             {
+                await EntryPhotoUpload.SendAsync(Repository, Responses, response.Response!.WorkOrderId, Photos);
                 await Modal.CloseAsync(ModalResult.Ok(response.Response!.WorkOrderId));
             }
         }

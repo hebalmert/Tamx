@@ -92,6 +92,8 @@ public partial class TechnicianJobs
             { "WorkOrderDetailId", detail.WorkOrderDetailId },
             { "CurrentStatus", detail.Status },
             { "ApiBaseUrl", "/api/v1/technicianjobs" },
+            { "ServiceName", detail.ServiceClient?.ServiceName ?? string.Empty },
+            { "OrderInfo", $"#{detail.WorkOrder?.WorkOrderNumber} · {detail.WorkOrder?.VehiclePlate ?? detail.WorkOrder?.Vehicle?.Plate}" },
             { "Title", Localizer[nameof(Resource.WorkOrder_ChangeStatus)].Value }
         };
 
@@ -146,6 +148,6 @@ public partial class TechnicianJobs
 
     private static string GetVehicleName(WorkOrderDetail detail)
     {
-        return detail.WorkOrder?.Vehicle?.DisplayName ?? string.Empty;
+        return detail.WorkOrder?.VehicleLabel ?? string.Empty;
     }
 }

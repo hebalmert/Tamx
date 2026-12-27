@@ -65,26 +65,47 @@ namespace Tamx.AppBack.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> RefreshTokenAsync()
         {
-            var response = await _unitOfWork.RefreshTokenAsync(Request.Cookies[RefreshCookie] ?? string.Empty);
-            if (!response.WasSuccess || response.Result is null)
+            try
             {
-                return ResponseHelper.Format(response);
+                var response = await _unitOfWork.RefreshTokenAsync(Request.Cookies[RefreshCookie] ?? string.Empty);
+                if (!response.WasSuccess || response.Result is null)
+                {
+                    return ResponseHelper.Format(response);
+                }
+
+                // Rotacion: la cookie queda con el token nuevo
+                Response.Cookies.Append(RefreshCookie, response.Result.RefreshToken, BuildRefreshCookieOptions());
+
+                return Ok(response.Result.AccessToken);
             }
-
-            // Rotacion: la cookie queda con el token nuevo
-            Response.Cookies.Append(RefreshCookie, response.Result.RefreshToken, BuildRefreshCookieOptions());
-
-            return Ok(response.Result.AccessToken);
+            catch (ApplicationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+            }
         }
 
         [HttpPost("Logout")]
         [AllowAnonymous]
         public async Task<IActionResult> LogoutAsync()
         {
-            await _unitOfWork.RevokeRefreshTokenAsync(Request.Cookies[RefreshCookie] ?? string.Empty);
+            //La cookie se borra primero: aunque falle la base, el navegador ya no tiene sesion
+            string refreshToken = Request.Cookies[RefreshCookie] ?? string.Empty;
             Response.Cookies.Delete(RefreshCookie, new CookieOptions { Path = "/api/v1/accounts" });
 
-            return NoContent();
+            try
+            {
+                await _unitOfWork.RevokeRefreshTokenAsync(refreshToken);
+
+                return NoContent();
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+            }
         }
 
         private CookieOptions BuildRefreshCookieOptions()

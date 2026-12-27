@@ -1,0 +1,46 @@
+<EditForm Model="Workshop" OnValidSubmit="OnSubmit" class="product-form">
+    <DataAnnotationsValidator />
+
+    <div class="product-grid product-grid--compact">
+        <div class="product-side">
+            <i class="fa fa-industry product-side__icon" aria-hidden="true"></i>
+        </div>
+
+        <div class="product-data">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="field-label">@Localizer[nameof(Resource.Workshop)]</label>
+                    <InputText class="form-control field" @bind-Value="Workshop.Name" />
+                    <ValidationMessage For="@(() => Workshop.Name)" />
+                </div>
+                <div class="col-12">
+                    <label class="field-label">@Localizer[nameof(Resource.Address)]</label>
+                    <InputTextArea class="form-control field" rows="2" @bind-Value="Workshop.Address" />
+                    <ValidationMessage For="@(() => Workshop.Address)" />
+                </div>
+                <div class="col-12">
+                    <label class="field-label">@Localizer[nameof(Resource.Phone)]</label>
+                    <div class="phone-row">
+                        <InputText class="form-control field" placeholder="+1" maxlength="6" @bind-Value="Workshop.CodeCountry" />
+                        <InputText class="form-control field" placeholder="305" maxlength="6" @bind-Value="Workshop.CodeNumber" />
+                        <InputText class="form-control field" placeholder="5550142" @bind-Value="Workshop.PhoneNumber" />
+                    </div>
+                    <ValidationMessage For="@(() => Workshop.PhoneNumber)" />
+                </div>
+                <div class="col-12">
+                    <div class="active-box active-box--plain">
+                        <label class="field-label mb-0" for="workshopActive">@Localizer[nameof(Resource.Active)]</label>
+                        <div class="form-check form-switch mb-0">
+                            <InputCheckbox id="workshopActive" class="form-check-input" role="switch" @bind-Value="Workshop.Active" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="product-footer">
+        <ButtonFormBack OnClick="ReturnAction" />
+        <ButtonFormSave IsSaving="IsSaving" />
+    </div>
+</EditForm>

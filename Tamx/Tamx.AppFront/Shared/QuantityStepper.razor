@@ -1,0 +1,9 @@
+﻿<div class="qty-pill">
+    <button type="button" title="@LessTooltip" disabled="@(Value <= Min)" @onclick="() => OnChange.InvokeAsync(-1)">
+        <i class="fa fa-minus" aria-hidden="true"></i>
+    </button>
+    <b>@Value.ToString("0.##")</b>
+    <button type="button" title="@MoreTooltip" @onclick="() => OnChange.InvokeAsync(1)">
+        <i class="fa fa-plus" aria-hidden="true"></i>
+    </button>
+</div>

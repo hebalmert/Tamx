@@ -74,6 +74,44 @@ public class WorkOrdersController : ControllerBase
         }
     }
 
+    [HttpGet("vehicle-combo")]
+    public async Task<IActionResult> VehicleComboAsync([FromQuery] string? filter)
+    {
+        try
+        {
+            ClaimsDTOs userClaimsInfo = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            var response = await _unitOfWork.VehicleComboAsync(filter, userClaimsInfo.UserName);
+            return ResponseHelper.Format(response);
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
+    [HttpGet("reception/{vehicleId:guid}")]
+    public async Task<IActionResult> GetReceptionAsync(Guid vehicleId, [FromQuery] Guid? orderId)
+    {
+        try
+        {
+            ClaimsDTOs userClaimsInfo = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            var response = await _unitOfWork.GetReceptionAsync(vehicleId, orderId, userClaimsInfo.UserName);
+            return ResponseHelper.Format(response);
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
     [HttpGet("form-data")]
     public async Task<IActionResult> GetFormDataAsync([FromQuery] Guid? id = null)
     {
@@ -282,15 +320,15 @@ public class WorkOrdersController : ControllerBase
         }
     }
 
-    [HttpPost("{id:guid}/receive")]
-    public async Task<IActionResult> ReceiveAsync(Guid id)
+    [HttpPost("{id:guid}/close")]
+    public async Task<IActionResult> CloseAsync(Guid id)
     {
         try
         {
             ClaimsDTOs userClaimsInfo = User.GetSecurityContextOrThrow(
                 _localizer,
                 HttpContext);
-            var response = await _unitOfWork.ReceiveAsync(
+            var response = await _unitOfWork.CloseAsync(
                 id,
                 userClaimsInfo.UserName);
             return ResponseHelper.Format(response);

@@ -1,0 +1,67 @@
+﻿@using Tamx.Domain.EntitiesInvenDTO
+
+<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-dialog-centered modal-lg tamx-modal-wide">
+        <div class="modal-content tamx-modal-content position-relative">
+            <StandardModalHeader Title="@Localizer[nameof(Resource.Inv_TransferDetail)]"
+                                 OnClose="Return" />
+
+            <div class="product-form">
+                <div class="product-grid">
+                    <div class="product-side">
+                        <i class="fa fa-right-left product-side__icon transfer-icon"></i>
+                        <div class="transfer-name">@Document.ProductName</div>
+                        <div class="transfer-category">@Document.CategoryName</div>
+
+                        <div class="side-box text-center">
+                            <label>@Localizer[nameof(Resource.Inv_Document)]</label>
+                            <div class="transfer-stock">@Document.Document</div>
+                        </div>
+
+                        <div class="side-box text-center">
+                            <label>@Localizer[nameof(Resource.Inv_Quantity)]</label>
+                            <div class="transfer-stock">@Document.Quantity.ToString("#,##0.##")</div>
+                        </div>
+                    </div>
+
+                    <div class="product-data">
+                        <div class="movement-info">
+                            <div>
+                                <span>@Localizer[nameof(Resource.Inv_From_Storage)]</span>
+                                <b>@Document.StorageName</b>
+                            </div>
+                            <div>
+                                <span>@Localizer[nameof(Resource.Inv_To_Storage)]</span>
+                                <b>@Document.ToStorageName</b>
+                            </div>
+                            <div>
+                                <span>@Localizer[nameof(Resource.Inv_Date)]</span>
+                                <b>@Document.DateCreated.ToLocalTime().ToString("g")</b>
+                            </div>
+                            <div>
+                                <span>@Localizer[nameof(Resource.Inv_Responsible)]</span>
+                                <b>@Document.ResponsibleName</b>
+                            </div>
+                            <div class="movement-info__wide">
+                                <span>@Localizer[nameof(Resource.Inv_VoucherRecordedBy)]</span>
+                                <b>@Document.UserByName</b>
+                            </div>
+                            <div class="movement-info__wide">
+                                <span>@Localizer[nameof(Resource.Inv_Reason)]</span>
+                                <b>@Document.Reason</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-footer">
+                    <ButtonFormBack OnClick="Return" />
+                    <ButtonFormSaveOnClick TooTip="@Localizer[nameof(Resource.Inv_ViewVoucher)]"
+                                           Icon="fa fa-print"
+                                           Style="width:220px"
+                                           OnClick="PrintAsync" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

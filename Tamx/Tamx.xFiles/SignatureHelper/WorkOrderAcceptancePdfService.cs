@@ -60,8 +60,54 @@ public class WorkOrderAcceptancePdfService : IWorkOrderAcceptancePdfService
         graphics.DrawLine(XPens.Black, 160, y, 400, y);
         graphics.DrawString("Firma de aceptación del cliente", text, XBrushes.Black, new XRect(160, y + 5, 240, 18), XStringFormats.TopCenter);
 
+        AddEntryPhotos(document, model);
+
         using var output = new MemoryStream();
         document.Save(output, false);
         return output.ToArray();
+    }
+
+    //Paginas finales con la forma en que entro el vehiculo: seis fotos por pagina
+    private static void AddEntryPhotos(PdfDocument document, WorkOrderAcceptancePdfDTO model)
+    {
+        if (model.Photos.Count == 0 && string.IsNullOrWhiteSpace(model.DamageNotes)) return;
+
+        var heading = new XFont("Arial", 11, XFontStyle.Bold);
+        var text = new XFont("Arial", 8, XFontStyle.Regular);
+        string[] fuel = ["E", "1/4", "1/2", "3/4", "F"];
+        const double cellWidth = 256;
+        const double cellHeight = 192;
+        int index = 0;
+
+        do
+        {
+            PdfPage page = document.AddPage();
+            page.Size = PdfSharpCore.PageSize.Letter;
+            using var graphics = XGraphics.FromPdfPage(page);
+
+            graphics.DrawString($"Estado de ingreso - Orden #{model.WorkOrderNumber}", heading, XBrushes.Black, 40, 45);
+
+            if (index == 0)
+            {
+                string level = model.FuelLevel is >= 0 and <= 4 ? fuel[model.FuelLevel.Value] : "-";
+                graphics.DrawString($"Kilometraje: {model.Mileage?.ToString("N0") ?? "-"}     Combustible: {level}", text, XBrushes.Black, 40, 62);
+                graphics.DrawString("Daños visibles:", text, XBrushes.Black, 40, 76);
+                var formatter = new PdfSharpCore.Drawing.Layout.XTextFormatter(graphics);
+                formatter.DrawString(model.DamageNotes ?? "-", text, XBrushes.Black, new XRect(40, 80, page.Width - 80, 45));
+            }
+
+            for (int cell = 0; cell < 6 && index < model.Photos.Count; cell++, index++)
+            {
+                WorkOrderAcceptancePhotoDTO photo = model.Photos[index];
+                double x = 40 + (cell % 2) * (cellWidth + 20);
+                double y = 135 + (cell / 2) * (cellHeight + 30);
+
+                using XImage image = XImage.FromStream(() => new MemoryStream(photo.Content));
+                double scale = Math.Min(cellWidth / image.PixelWidth, cellHeight / image.PixelHeight);
+                graphics.DrawImage(image, x, y, image.PixelWidth * scale, image.PixelHeight * scale);
+                graphics.DrawString($"{photo.Label} - {photo.DateCreated:dd/MM/yyyy HH:mm} UTC", text, XBrushes.Black, x, y + cellHeight + 11);
+            }
+        }
+        while (index < model.Photos.Count);
     }
 }

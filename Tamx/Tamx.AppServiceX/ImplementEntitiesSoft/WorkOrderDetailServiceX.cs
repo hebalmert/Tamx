@@ -86,6 +86,11 @@ public class WorkOrderDetailServiceX : IWorkOrderDetailServiceX
         return _service.GetJobHistoryAsync(pagination, username);
     }
 
+    public Task<ActionResponse<WorkOrderBillDTO>> GetBillAsync(Guid workOrderId, string username)
+    {
+        return _service.GetBillAsync(workOrderId, username);
+    }
+
     public Task<ActionResponse<bool>> DeleteAsync(Guid id, string username)
     {
         return _service.DeleteAsync(id, username);

@@ -143,47 +143,54 @@ public class ProductCategoryService : IProductCategoryService
 
     public async Task<ActionResponse<ProductCategory>> GetAsync(Guid id, string username)
     {
-        var user = await _users.GetUserByUserNameAsync(username);
-
-        if (user?.CorporationId == null)
+        try
         {
-            return Fail<ProductCategory>(nameof(Resource.Generic_AuthIdFail));
+            var user = await _users.GetUserByUserNameAsync(username);
+
+            if (user?.CorporationId == null)
+            {
+                return Fail<ProductCategory>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            var model = await _context.ProductCategories
+                .AsNoTracking()
+                .Include(x => x.Products)
+                .FirstOrDefaultAsync(x =>
+                    x.ProductCategoryId == id &&
+                    x.CorporationId == user.CorporationId);
+
+            if (model == null)
+            {
+                return Fail<ProductCategory>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            return Success(model);
         }
-
-        var model = await _context.ProductCategories
-            .AsNoTracking()
-            .Include(x => x.Products)
-            .FirstOrDefaultAsync(x =>
-                x.ProductCategoryId == id &&
-                x.CorporationId == user.CorporationId);
-
-        if (model == null)
+        catch (Exception exception)
         {
-            return Fail<ProductCategory>(nameof(Resource.Generic_IdNotFound));
+            return await _errors.HandleErrorAsync<ProductCategory>(exception);
         }
-
-        return Success(model);
     }
 
     public async Task<ActionResponse<ProductCategory>> AddAsync(ProductCategory model, string username)
     {
-        var user = await _users.GetUserByUserNameAsync(username);
-
-        if (user?.CorporationId == null)
-        {
-            return Fail<ProductCategory>(nameof(Resource.Generic_AuthIdFail));
-        }
-
-        if (string.IsNullOrWhiteSpace(model.Name))
-        {
-            return Fail<ProductCategory>(nameof(Resource.Generic_InvalidModel));
-        }
-
-        model.Name = model.Name.Trim();
-        model.CorporationId = user.CorporationId.Value;
-
         try
         {
+            var user = await _users.GetUserByUserNameAsync(username);
+
+            if (user?.CorporationId == null)
+            {
+                return Fail<ProductCategory>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            if (string.IsNullOrWhiteSpace(model.Name))
+            {
+                return Fail<ProductCategory>(nameof(Resource.Generic_InvalidModel));
+            }
+
+            model.Name = model.Name.Trim();
+            model.CorporationId = user.CorporationId.Value;
+
             await _transaction.BeginTransactionAsync();
             _context.ProductCategories.Add(model);
             await _transaction.SaveChangesAsync();
@@ -200,70 +207,76 @@ public class ProductCategoryService : IProductCategoryService
 
     public async Task<ActionResponse<ProductCategory>> UpdateAsync(ProductCategory model, string username)
     {
-        var user = await _users.GetUserByUserNameAsync(username);
-
-        if (user?.CorporationId == null)
-        {
-            return Fail<ProductCategory>(nameof(Resource.Generic_AuthIdFail));
-        }
-
-        var current = await _context.ProductCategories
-            .FirstOrDefaultAsync(x =>
-                x.ProductCategoryId == model.ProductCategoryId &&
-                x.CorporationId == user.CorporationId);
-
-        if (current == null)
-        {
-            return Fail<ProductCategory>(nameof(Resource.Generic_IdNotFound));
-        }
-
-        if (string.IsNullOrWhiteSpace(model.Name))
-        {
-            return Fail<ProductCategory>(nameof(Resource.Generic_InvalidModel));
-        }
-
-        current.Name = model.Name.Trim();
-        current.Active = model.Active;
-
         try
         {
+            var user = await _users.GetUserByUserNameAsync(username);
+
+            if (user?.CorporationId == null)
+            {
+                return Fail<ProductCategory>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            var current = await _context.ProductCategories
+                .FirstOrDefaultAsync(x =>
+                    x.ProductCategoryId == model.ProductCategoryId &&
+                    x.CorporationId == user.CorporationId);
+
+            if (current == null)
+            {
+                return Fail<ProductCategory>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            if (string.IsNullOrWhiteSpace(model.Name))
+            {
+                return Fail<ProductCategory>(nameof(Resource.Generic_InvalidModel));
+            }
+
+            await _transaction.BeginTransactionAsync();
+            current.Name = model.Name.Trim();
+            current.Active = model.Active;
+
             await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
             return Success(current);
         }
         catch (Exception exception)
         {
+            await _transaction.RollbackTransactionAsync();
             return await _errors.HandleErrorAsync<ProductCategory>(exception);
         }
     }
 
     public async Task<ActionResponse<bool>> DeleteAsync(Guid id, string username)
     {
-        var user = await _users.GetUserByUserNameAsync(username);
-
-        if (user?.CorporationId == null)
-        {
-            return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
-        }
-
-        var model = await _context.ProductCategories
-            .FirstOrDefaultAsync(x =>
-                x.ProductCategoryId == id &&
-                x.CorporationId == user.CorporationId);
-
-        if (model == null)
-        {
-            return Fail<bool>(nameof(Resource.Generic_IdNotFound));
-        }
-
-        _context.ProductCategories.Remove(model);
-
         try
         {
+            var user = await _users.GetUserByUserNameAsync(username);
+
+            if (user?.CorporationId == null)
+            {
+                return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            var model = await _context.ProductCategories
+                .FirstOrDefaultAsync(x =>
+                    x.ProductCategoryId == id &&
+                    x.CorporationId == user.CorporationId);
+
+            if (model == null)
+            {
+                return Fail<bool>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            await _transaction.BeginTransactionAsync();
+            _context.ProductCategories.Remove(model);
+
             await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
             return Success(true);
         }
         catch (Exception exception)
         {
+            await _transaction.RollbackTransactionAsync();
             return await _errors.HandleErrorAsync<bool>(exception);
         }
     }

@@ -41,6 +41,10 @@
 
     <main>
         <div class="top-row px-4">
+            <AuthorizeView Roles="Administrator,Auxiliar,Cachier,Collector,Technician">
+                <WorkshopPicker />
+            </AuthorizeView>
+
             <div class="setting-dropdown" @onmouseover="ShowMenu" @onmouseleave="HideMenu">
                 <button type="button" class="my-account-trigger" aria-expanded="@isMenuVisible" aria-haspopup="true">
                     <i class="fa fa-circle-user"></i>

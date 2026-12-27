@@ -15,6 +15,8 @@ public partial class IndexVehicleHistory
     [Inject] private NavigationManager Navigation { get; set; } = null!;
     [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
 
+    [SupplyParameterFromQuery(Name = "vehicleId")] public Guid? SelectedVehicle { get; set; }
+
     private List<GuidItemModel>? Vehicles;
     private Guid VehicleId;
     private List<WorkOrder>? Orders;
@@ -37,6 +39,12 @@ public partial class IndexVehicleHistory
         }
 
         Vehicles = response.Response;
+
+        if (SelectedVehicle is Guid selected)
+        {
+            VehicleId = selected;
+            await LoadAsync();
+        }
     }
 
     private async Task VehicleChanged(ChangeEventArgs eventArgs)

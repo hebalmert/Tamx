@@ -24,6 +24,12 @@ public class InventoryMovement
 
     public DateTime DateCreated { get; set; }
 
+    //Solo traslados y bajas: numero del comprobante y quien responde por la mercancia
+    public int? DocumentNumber { get; set; }
+
+    [MaxLength(100)]
+    public string? ResponsibleName { get; set; }
+
     [MaxLength(450)]
     public string? UserId { get; set; }
 

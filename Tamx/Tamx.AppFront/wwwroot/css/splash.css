@@ -1,0 +1,79 @@
+﻿/* Pantallas de carga: arranque (index.html), validacion de sesion y entrada del Login */
+@property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+.tx-overlay { z-index: 2000; }
+
+.tx-halo {
+    padding: 2px;
+    border-radius: 24px;
+    background: conic-gradient(from var(--a), rgba(99,160,255,.18), #39c6ff, rgba(99,160,255,.18) 30%, rgba(99,160,255,.18) 55%, #ffc345 66%, rgba(99,160,255,.18) 80%);
+    animation: tx-ring 3.5s linear infinite;
+    box-shadow: 0 28px 70px rgba(0,0,0,.55);
+}
+
+.tx-card {
+    position: relative;
+    overflow: hidden;
+    width: min(356px, 90vw);
+    padding: 18px 16px 26px;
+    text-align: center;
+    border-radius: 22px;
+    background: linear-gradient(160deg, #0a1c3d, #0e2a5e 55%, #14366f);
+}
+
+.tx-dots {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 110px;
+    height: 70px;
+    background: radial-gradient(circle, #6f8de1 1.6px, transparent 1.6px) 0 0 / 15px 15px;
+    -webkit-mask-image: linear-gradient(215deg, #000 20%, transparent 76%);
+    mask-image: linear-gradient(215deg, #000 20%, transparent 76%);
+}
+
+.tx-scene { display: block; position: relative; width: 100%; height: auto; margin-bottom: 10px; }
+.tx-brand { margin: 0; color: #fff; font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -.06em; }
+.tx-brand span { color: #ffc345; }
+.tx-title { margin: 8px 0 0; color: #fff; font-size: 14px; font-weight: 600; }
+.tx-msgs { position: relative; height: 20px; margin: 4px 0 16px; }
+.tx-msgs p { position: absolute; inset: 0; margin: 0; color: #8fb6f5; font-size: 13px; opacity: 0; animation: tx-msg 6s infinite; }
+.tx-track { height: 5px; overflow: hidden; border-radius: 9px; background: rgba(255,255,255,.12); }
+.tx-track b { display: block; width: 45%; height: 100%; border-radius: 9px; background: linear-gradient(90deg, transparent, #39c6ff, #ffc345); animation: tx-run 1.5s cubic-bezier(.5,0,.5,1) infinite; }
+
+/* Movimiento de las escenas */
+.tx-roll { animation: tx-spin .7s linear infinite; }
+.tx-roll.tx-slow { animation-duration: 4s; }
+.tx-bounce { animation: tx-bounce .4s ease-in-out infinite alternate; }
+.tx-far { animation: tx-scroll 10s linear infinite; }
+.tx-lines { animation: tx-lines .45s linear infinite; }
+.tx-wind { animation: tx-wind .6s ease-in-out infinite; }
+.tx-pulse { animation: tx-pulse 2s ease-in-out infinite; }
+.tx-dashrun { animation: tx-dashrun 1s linear infinite; }
+.tx-sweep { animation: tx-sweep 2.4s ease-in-out infinite alternate; }
+.tx-dot { opacity: 0; animation: tx-dot 2.4s infinite; }
+.tx-dot.tx-d2 { animation-delay: .5s; }
+.tx-dot.tx-d3 { animation-delay: 1s; }
+.tx-needle { animation: tx-needle 2.8s cubic-bezier(.45,0,.25,1) infinite; }
+.tx-fill { animation: tx-fill 2.8s cubic-bezier(.45,0,.25,1) infinite; }
+.tx-keyglow { animation: tx-pulse 1.4s ease-in-out infinite; filter: drop-shadow(0 0 6px #39f0c8); }
+
+@keyframes tx-ring { to { --a: 360deg; } }
+@keyframes tx-spin { to { transform: rotate(360deg); } }
+@keyframes tx-bounce { to { transform: translateY(-2.5px); } }
+@keyframes tx-scroll { to { transform: translateX(-400px); } }
+@keyframes tx-lines { to { transform: translateX(-64px); } }
+@keyframes tx-wind { 50% { opacity: .1; transform: translateX(-9px); } }
+@keyframes tx-pulse { 50% { opacity: .4; } }
+@keyframes tx-dashrun { to { stroke-dashoffset: -28; } }
+@keyframes tx-sweep { from { transform: translateX(18px); } to { transform: translateX(344px); } }
+@keyframes tx-dot { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } }
+@keyframes tx-needle { 0% { transform: rotate(-120deg); } 55% { transform: rotate(108deg); } 65% { transform: rotate(88deg); } 78% { transform: rotate(112deg); } 100% { transform: rotate(-120deg); } }
+@keyframes tx-fill { 0%, 100% { stroke-dashoffset: 100; } 55% { stroke-dashoffset: 5; } 65% { stroke-dashoffset: 13; } 78% { stroke-dashoffset: 3; } }
+@keyframes tx-msg { 0% { opacity: 0; transform: translateY(7px); } 5%, 29% { opacity: 1; transform: none; } 33%, 100% { opacity: 0; transform: translateY(-7px); } }
+@keyframes tx-run { from { transform: translateX(-110%); } to { transform: translateX(240%); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .tx-halo, .tx-card * { animation: none !important; }
+    .tx-msgs p:first-child { opacity: 1; }
+}

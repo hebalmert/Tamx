@@ -32,6 +32,17 @@ public class Client
     public DocumentType? DocumentType { get; set; }
 
 
+    //Telefono en tres partes (pais, operador y numero) para poder notificar por WhatsApp
+    [MaxLength(6, ErrorMessageResourceName = nameof(Resource.Validation_MaxLength), ErrorMessageResourceType = typeof(Resource))]
+    [Display(Name = nameof(Resource.PhoneCode), ResourceType = typeof(Resource))]
+    public string? CodeCountry { get; set; }
+
+    [MaxLength(6, ErrorMessageResourceName = nameof(Resource.Validation_MaxLength), ErrorMessageResourceType = typeof(Resource))]
+    [Display(Name = nameof(Resource.PhoneArea), ResourceType = typeof(Resource))]
+    public string? CodeNumber { get; set; }
+
+    public string FullPhone => string.Join(" ", new[] { CodeCountry, CodeNumber, PhoneNumber }.Where(part => !string.IsNullOrWhiteSpace(part)));
+
     [Required, MaxLength(25)]
     [Display(Name = nameof(Resource.Phone), ResourceType = typeof(Resource))]
     public string PhoneNumber { get; set; } = null!;

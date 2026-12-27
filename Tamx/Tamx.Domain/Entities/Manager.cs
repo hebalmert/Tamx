@@ -26,6 +26,17 @@ public class Manager
     [Display(Name = nameof(Resource.Document), ResourceType = typeof(Resource))]
     public string? NroDocument { get; set; }
 
+    //Telefono en tres partes (pais, operador y numero) para poder notificar por WhatsApp
+    [MaxLength(6, ErrorMessageResourceName = nameof(Resource.Validation_MaxLength), ErrorMessageResourceType = typeof(Resource))]
+    [Display(Name = nameof(Resource.PhoneCode), ResourceType = typeof(Resource))]
+    public string? CodeCountry { get; set; }
+
+    [MaxLength(6, ErrorMessageResourceName = nameof(Resource.Validation_MaxLength), ErrorMessageResourceType = typeof(Resource))]
+    [Display(Name = nameof(Resource.PhoneArea), ResourceType = typeof(Resource))]
+    public string? CodeNumber { get; set; }
+
+    public string FullPhone => string.Join(" ", new[] { CodeCountry, CodeNumber, PhoneNumber }.Where(part => !string.IsNullOrWhiteSpace(part)));
+
     [MaxLength(25, ErrorMessageResourceName = nameof(Resource.Validation_MaxLength), ErrorMessageResourceType = typeof(Resource))]
     [Required(ErrorMessageResourceName = nameof(Resource.Validation_Required), ErrorMessageResourceType = typeof(Resource))]
     [Display(Name = nameof(Resource.Phone), ResourceType = typeof(Resource))]

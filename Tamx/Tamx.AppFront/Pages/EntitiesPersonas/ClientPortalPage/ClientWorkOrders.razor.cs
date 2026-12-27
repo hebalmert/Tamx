@@ -82,7 +82,7 @@ public partial class ClientWorkOrders
 
     private static string GetVehicleName(WorkOrder order)
     {
-        return order.Vehicle?.DisplayName ?? string.Empty;
+        return order.VehicleLabel ?? string.Empty;
     }
 
     private Task ShowWorkOrderSummaryAsync(Guid workOrderId)

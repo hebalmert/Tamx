@@ -1,0 +1,8 @@
+<div class="shot shot--taken">
+    <img src="@Url" alt="@Caption" />
+    <small>@Caption</small>
+    @if (CanRemove)
+    {
+        <button type="button" class="shot-remove" title="@RemoveText" @onclick="OnRemove">&#10005;</button>
+    }
+</div>

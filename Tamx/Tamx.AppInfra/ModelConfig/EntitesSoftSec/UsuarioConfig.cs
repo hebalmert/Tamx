@@ -8,6 +8,7 @@ public class UsuarioConfig : IEntityTypeConfiguration<Usuario>
 {
     public void Configure(EntityTypeBuilder<Usuario> builder)
     {
+        builder.HasOne(x => x.Workshop).WithMany().HasForeignKey(x => x.WorkshopId).OnDelete(DeleteBehavior.Restrict);
         builder.HasKey(e => e.UsuarioId);
         builder.HasIndex(e => e.UserName).IsUnique();
         builder.HasIndex(x => new { x.FirstName, x.LastName, x.Nro_Document, x.CorporationId }).IsUnique();

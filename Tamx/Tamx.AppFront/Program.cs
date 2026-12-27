@@ -19,7 +19,7 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-builder.Services.AddSingleton(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
+builder.Services.AddSingleton(sp => new HttpClient(new ConnectionHandler()) { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 //builder.Services.AddSingleton(sp => new HttpClient { BaseAddress = new Uri("https://spixappbacken-dpfwefhghfd9fvdh.canadacentral-01.azurewebsites.net") });
 
 // Almacenamiento Local para persistir data
@@ -27,6 +27,7 @@ builder.Services.AddBlazoredLocalStorage();
 
 // Registrar HttpResponseHandler
 builder.Services.AddScoped<HttpResponseHandler>();
+builder.Services.AddScoped<InventoryVoucher>();
 
 // Registrar IRepository como Repository
 builder.Services.AddScoped<IRepository>(sp => sp.GetRequiredService<Repository>());

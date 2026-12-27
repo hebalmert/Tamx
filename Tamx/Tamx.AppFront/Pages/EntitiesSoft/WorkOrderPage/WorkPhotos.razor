@@ -1,0 +1,41 @@
+﻿<div class="d-flex justify-content-end mb-2">
+    <ButtonFormBack Icon="fa fa-camera" CssClass="btn-gradient-dark" Style="width:200px" TooTip="@Localizer[nameof(Resource.Photo_TakePhotos)]" OnClick="() => IsCameraOpen = true" />
+</div>
+
+@if (Shots.Count == 0)
+{
+    <Loading />
+}
+else
+{
+    <div class="work-shots">
+        <label class="field-label">@Localizer[nameof(Resource.Photo_Before)]</label>
+        <label class="field-label">@Localizer[nameof(Resource.Photo_After)]</label>
+
+        @foreach (var shot in Shots.OrderBy(item => item.Number).ThenBy(item => item.Type))
+        {
+            if (shot.Image == null)
+            {
+                <label class="shot" @key="@($"{shot.Type}-{shot.Number}-{Version}")">
+                    <i class="fa fa-camera"></i>
+                    <span>@shot.Name</span>
+                    <InputFile accept="image/*" capture="environment" OnChange="args => PickAsync(shot.Type, args)" hidden />
+                </label>
+            }
+            else
+            {
+                <EntryPhotoCard @key="shot.Image.WorkOrderDetailImageId"
+                                Url="@shot.Image.ImageFullPath"
+                                Caption="@shot.Name"
+                                CanRemove="true"
+                                RemoveText="@Localizer[nameof(Resource.ButtonDelete)]"
+                                OnRemove="() => RemoveAsync(shot.Image.WorkOrderDetailImageId)" />
+            }
+        }
+    </div>
+}
+
+@if (IsCameraOpen)
+{
+    <WorkCamera Shots="Shots" OnShot="UploadAsync" OnClose="() => IsCameraOpen = false" />
+}

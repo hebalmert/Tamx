@@ -63,6 +63,8 @@ namespace Tamx.AppBack.DependencyInjection
             services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<ITwoFactorServiceX, TwoFactorServiceX>();
             services.AddScoped<ITwoFactorService, TwoFactorService>();
+            services.AddScoped<IUserNameServiceX, UserNameServiceX>();
+            services.AddScoped<IUserNameService, UserNameService>();
             services.AddScoped<IUsuarioServiceX, UsuarioServiceX>();
             services.AddScoped<IUsuarioService, UsuarioService>();
             services.AddScoped<IUsuarioRoleServiceX, UsuarioRoleServiceX>();
@@ -109,14 +111,21 @@ namespace Tamx.AppBack.DependencyInjection
             services.AddScoped<IWorkOrderDetailImageService, WorkOrderDetailImageService>();
             services.AddScoped<IWorkOrderAcceptanceServiceX, WorkOrderAcceptanceServiceX>();
             services.AddScoped<IWorkOrderAcceptanceService, WorkOrderAcceptanceService>();
+            services.AddScoped<IWorkOrderEntryPhotoServiceX, WorkOrderEntryPhotoServiceX>();
+            services.AddScoped<IWorkOrderEntryPhotoService, WorkOrderEntryPhotoService>();
             services.AddScoped<IPurchaseServiceX, PurchaseServiceX>();
             services.AddScoped<IPurchaseService, PurchaseService>();
+            services.AddScoped<ISupplierServiceX, SupplierServiceX>();
+            services.AddScoped<ISupplierService, SupplierService>();
             services.AddScoped<IInventoryQueryServiceX, InventoryQueryServiceX>();
             services.AddScoped<IInventoryQueryService, InventoryQueryService>();
             services.AddScoped<IInventoryCommandServiceX, InventoryCommandServiceX>();
             services.AddScoped<IInventoryCommandService, InventoryCommandService>();
             services.AddScoped<IProductStorageServiceX, ProductStorageServiceX>();
             services.AddScoped<IProductStorageService, ProductStorageService>();
+            services.AddScoped<IWorkshopServiceX, WorkshopServiceX>();
+            services.AddScoped<IWorkshopService, WorkshopService>();
+            services.AddScoped<IWorkshopContext, WorkshopContext>();
 
             // EntitiesSchedule
             services.AddScoped<IScheduleServiceX, ScheduleServiceX>();

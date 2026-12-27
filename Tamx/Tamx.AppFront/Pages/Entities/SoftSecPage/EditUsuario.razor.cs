@@ -71,7 +71,7 @@ public partial class EditUsuario
             if (await _responseHandler.HandleErrorAsync(responseHttp))
                 return;
 
-            await _sweetAlert.FireAsync("Re-Email", "Correo de activacion enviado correctamente.", SweetAlertIcon.Success);
+            await _sweetAlert.FireAsync(Localizer[nameof(Resource.ButtonResendEmail)], Localizer[nameof(Resource.ResendEmail_Success)], SweetAlertIcon.Success);
         }
         finally
         {

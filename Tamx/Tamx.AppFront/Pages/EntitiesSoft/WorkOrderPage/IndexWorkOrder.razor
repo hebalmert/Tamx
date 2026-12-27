@@ -3,104 +3,104 @@
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
 <div class="container pt-4">
-    <div class="card p-4 mb-5 tamx-index-card">
-        <StandardIndexHeader Icon="fa fa-clipboard-list"
-                             Title="@Localizer["WorkOrder_Title"]"
-                             Description="@Localizer["Idx_WorkOrder_Subtitle"]" />
+    <IndexBanner Icon="fa fa-clipboard-list"
+                 Title="@Localizer["WorkOrder_Title"]"
+                 Description="@Localizer["Idx_WorkOrder_Subtitle"]"
+                 Count="TotalRecords" />
 
+    <div class="card p-4 mb-5 tamx-index-card">
         <div class="row align-items-center mb-3">
             <div class="col-md-3 d-flex justify-content-start">
-                <ButtonFormNew OnClick="() => ShowModalAsync()" />
+                <ButtonFormNew Style="width:130px" OnClick="() => ShowModalAsync()" />
             </div>
             <div class="col-md-9 d-flex justify-content-end">
                 <FilterComponent ApplyFilter="SetFilterValue" />
             </div>
         </div>
 
-        <hr />
-
-        <GenericList MyList="WorkOrders">
-            <Body>
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>@Localizer["WorkOrder_Number"]</th>
-                                <th>@Localizer[nameof(Resource.WorkOrder_DateCreated)]</th>
-                                <th>@Localizer["WorkOrder_Client"]</th>
-                                <th>@Localizer["WorkOrder_DueDate"]</th>
-                                <th>@Localizer["WorkOrder_Status"]</th>
-                                <th>@Localizer["WorkOrder_Priority"]</th>
-                                <th></th>
-                                <th></th>
-                                <th></th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in WorkOrders ?? [])
-                            {
-                                <tr class="row-dbl" @ondblclick="() => CanModify(item) ? ShowModalAsync(item.WorkOrderId, true) : Task.CompletedTask">
-                                    <td>@item.WorkOrderNumber</td>
-                                    <td>@item.DateCreated?.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</td>
-                                    <td>@GetClientName(item)</td>
-                                    <td>@item.DueDate.ToString("MM/dd/yyyy")</td>
-                                    <td>
-                                        <span class="@GetWorkOrderStatusCssClass(item.Status)">
-                                            @GetStatusName(item.Status)
-                                        </span>
-                                    </td>
-                                    <td>@GetPriorityName(item.Priority)</td>
-                                    <td @ondblclick:stopPropagation style="width:1px;">
-                                        <ButtonGeneric Icon="fa fa-list"
-                                                       TooTip="@Localizer[nameof(Resource.ButtonDetails)]"
-                                                       OnClick="() => NavigateToDetails(item.WorkOrderId)" />
-                                    </td>
-                                    <td @ondblclick:stopPropagation style="width:1px;">
-                                        @if (CanModify(item))
-                                        {
-                                            <ButtonEdit OnClick="() => ShowModalAsync(item.WorkOrderId, true)" />
-                                            <ButtonGeneric Icon="fa fa-money-bill-wave"
-                                                           TooTip="Abonos"
-                                                           OnClick="() => ShowPaymentsAsync(item.WorkOrderId, item.Total)" />
-                                        }
-                                    </td>
-                                    <td @ondblclick:stopPropagation style="width:1px;">
-                                        @if (item.Status == WorkOrderStatus.Done)
-                                        {
-                                            <ButtonGeneric Icon="fa fa-file-signature"
-                                                           TooTip="Generar aceptación"
-                                                           OnClick="() => GenerateAcceptanceAsync(item.WorkOrderId)" />
-                                            <ButtonGeneric Icon="fa fa-eye"
-                                                           TooTip="Ver aceptación"
-                                                           OnClick="() => PreviewAcceptanceAsync(item.WorkOrderId)" />
-                                            <ButtonGeneric Icon="fa fa-pen"
-                                                           TooTip="Firmar aceptación"
-                                                           OnClick="() => StartSigningAsync(item.WorkOrderId)" />
-                                        }
-                                    </td>
-                                    <td @ondblclick:stopPropagation style="width:1px;">
-                                        @if (CanModify(item))
-                                        {
-                                            <ButtonDelete OnClick="() => DeleteAsync(item.WorkOrderId)" />
-                                        }
-                                    </td>
+        <div class="tamx-grid">
+            <GenericList MyList="WorkOrders">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>@Localizer["WorkOrder_Number"]</th>
+                                    <th>@Localizer[nameof(Resource.Vehicle_Plate)]</th>
+                                    <th>@Localizer[nameof(Resource.WorkOrder_VehicleClient)]</th>
+                                    <th>@Localizer["WorkOrder_DueDate"]</th>
+                                    <th>@Localizer["WorkOrder_Status"]</th>
+                                    <th>@Localizer["WorkOrder_Priority"]</th>
+                                    <th></th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </Body>
-        </GenericList>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in WorkOrders ?? [])
+                                {
+                                    <tr class="row-dbl" @ondblclick="() => CanModify(item) ? ShowModalAsync(item.WorkOrderId, true) : Task.CompletedTask">
+                                        <td>
+                                            <span class="tamx-grid__name">#@item.WorkOrderNumber</span>
+                                            <small class="d-block text-muted">@item.DateCreated?.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</small>
+                                        </td>
+                                        <td><span class="plate-tag">@item.Plate</span></td>
+                                        <td>
+                                            <span class="tamx-grid__name">@item.Brand @item.Model</span>
+                                            <small class="d-block text-muted">@item.ClientName</small>
+                                        </td>
+                                        <td>@item.DueDate.ToString("MM/dd/yyyy")</td>
+                                        <td><span class="wo-pill st-@item.Status.ToString().ToLower()">@GetStatusName(item.Status)</span></td>
+                                        <td>
+                                            @if (item.Priority == WorkOrderPriority.Urgent)
+                                            {
+                                                <span class="wo-pill is-urgent">@GetPriorityName(item.Priority)</span>
+                                            }
+                                            else
+                                            {
+                                                @GetPriorityName(item.Priority)
+                                            }
+                                        </td>
+                                        <td @ondblclick:stopPropagation style="width:1px">
+                                            <div class="row-actions">
+                                                <ButtonGeneric Icon="fa fa-list"
+                                                               TooTip="@Localizer[nameof(Resource.ButtonDetails)]"
+                                                               OnClick="() => NavigateToDetails(item.WorkOrderId)" />
+                                                @if (CanModify(item))
+                                                {
+                                                    <ButtonEdit OnClick="() => ShowModalAsync(item.WorkOrderId, true)" />
+                                                    <ButtonGeneric Icon="fa fa-money-bill-wave"
+                                                                   TooTip="@Localizer[nameof(Resource.WorkOrder_Payments)]"
+                                                                   OnClick="() => ShowPaymentsAsync(item.WorkOrderId, item.Total)" />
+                                                    <span class="row-actions__gap"></span>
+                                                    <ButtonDelete OnClick="() => DeleteAsync(item.WorkOrderId)" />
+                                                }
+                                                else if (item.Status == WorkOrderStatus.Done)
+                                                {
+                                                    <ButtonGeneric Icon="fa fa-file-signature"
+                                                                   TooTip="@Localizer[nameof(Resource.Acceptance_Generate)]"
+                                                                   OnClick="() => GenerateAcceptanceAsync(item.WorkOrderId)" />
+                                                    <ButtonGeneric Icon="fa fa-eye"
+                                                                   TooTip="@Localizer[nameof(Resource.Acceptance_View)]"
+                                                                   OnClick="() => PreviewAcceptanceAsync(item.WorkOrderId)" />
+                                                    <ButtonGeneric Icon="fa fa-pen"
+                                                                   TooTip="@Localizer[nameof(Resource.Acceptance_Sign)]"
+                                                                   OnClick="() => StartSigningAsync(item.WorkOrderId)" />
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
 
-        <hr />
-
-        @if (WorkOrders is not null)
-        {
-            <Pagination CurrentPage="CurrentPage"
-                        SelectedPage="SelectedPage"
-                        TotalPages="TotalPages" />
-        }
+            <div class="tamx-grid__foot">
+                <Pagination CurrentPage="CurrentPage"
+                            SelectedPage="SelectedPage"
+                            TotalPages="TotalPages" />
+            </div>
+        </div>
     </div>
 </div>
 
@@ -108,15 +108,15 @@
 {
     <div class="modal fade show d-block" style="background-color:rgba(0,0,0,.5)">
         <div class="modal-dialog modal-dialog-centered"><div class="modal-content tamx-modal-content position-relative">
-            <StandardModalHeader Title="Firma de aceptación"
+            <StandardModalHeader Title="@Localizer[nameof(Resource.Acceptance_Signature)]"
                                  OnClose="CancelSigning" />
             <div>
-            <p class="text-muted">El cliente debe firmar dentro del recuadro.</p>
+            <p class="text-muted">@Localizer[nameof(Resource.Acceptance_SignHint)]</p>
             <canvas id="tamx-acceptance-signature" width="500" height="180" class="border w-100"></canvas>
             <div class="d-flex justify-content-end gap-2 mt-3">
-                <ButtonFormDark Icon="fa fa-eraser" TooTip="Limpiar" OnClick="ClearSignatureAsync" />
-                <ButtonFormDark Icon="fa fa-xmark" TooTip="Cancelar" OnClick="CancelSigning" />
-                <ButtonFormGreen Icon="fa fa-floppy-disk" TooTip="Guardar firma" OnClick="SaveSignatureAsync" />
+                <ButtonFormDark Icon="fa fa-eraser" TooTip="@Localizer[nameof(Resource.ButtonClear)]" OnClick="ClearSignatureAsync" />
+                <ButtonFormDark Icon="fa fa-xmark" TooTip="@Localizer[nameof(Resource.ButtonCancel)]" OnClick="CancelSigning" />
+                <ButtonFormGreen Icon="fa fa-floppy-disk" TooTip="@Localizer[nameof(Resource.Acceptance_Save)]" OnClick="SaveSignatureAsync" />
             </div>
         </div>
         </div></div>

@@ -1,0 +1,20 @@
+@if (Session is not null && Session.Workshops.Count > 0)
+{
+    <div class="workshop-picker">
+        <i class="fa fa-industry" aria-hidden="true"></i>
+        <span>@Localizer[nameof(Resource.Workshop)]:</span>
+        @if (Session.CanChange)
+        {
+            <select value="@Session.CurrentId" @onchange="Changed">
+                @foreach (var item in Session.Workshops)
+                {
+                    <option value="@item.Value">@item.Name</option>
+                }
+            </select>
+        }
+        else
+        {
+            <b>@Session.Workshops[0].Name</b>
+        }
+    </div>
+}

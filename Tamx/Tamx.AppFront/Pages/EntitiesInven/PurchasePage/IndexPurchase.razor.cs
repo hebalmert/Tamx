@@ -1,206 +1,104 @@
-using Tamx.xLanguage.Resources;
+﻿using CurrieTechnologies.Razor.SweetAlert2;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
-using CurrieTechnologies.Razor.SweetAlert2;
+using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
-using Tamx.Domain.EntitiesSoft;
-using Tamx.Domain.EntitiesInven;
+using Tamx.AppFront.Helper.EnumMultilLanguage;
+using Tamx.Domain.EntitiesInvenDTO;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.HttpService;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
+using Tamx.xLanguage.Resources;
 
 namespace Tamx.AppFront.Pages.EntitiesInven.PurchasePage;
 
 public partial class IndexPurchase
 {
-    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
     [Inject] private IRepository Repository { get; set; } = null!;
     [Inject] private HttpResponseHandler Responses { get; set; } = null!;
+    [Inject] private ModalService Modal { get; set; } = null!;
     [Inject] private SweetAlertService Alerts { get; set; } = null!;
-    private Purchase PurchaseModel { get; set; } = new() { PurchaseDate = DateTime.Today };
-    private PurchaseDetail DetailModel { get; set; } = new() { Quantity = 1 };
-    private Purchase? CurrentPurchase { get; set; }
-    private List<ProductStorage>? Storages { get; set; }
-    private List<ProductCategory>? Categories { get; set; }
-    private List<Product>? Products { get; set; }
-    private List<Purchase>? Purchases { get; set; }
-    private Guid SelectedCategoryId { get; set; }
+    [Inject] private NavigationManager Navigation { get; set; } = null!;
+    [Inject] private IEnumMultilLanguageService Enums { get; set; } = null!;
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
+
+    private const string BaseUrl = "api/v1/purchases";
+
+    private List<PurchaseListDTO>? Purchases { get; set; }
     private string Filter { get; set; } = string.Empty;
     private int CurrentPage { get; set; } = 1;
     private int TotalPages { get; set; }
-    private bool IsSaving { get; set; }
-    private bool IsAddingDetail { get; set; }
+    private int TotalRecords { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        var storageResponse = await Repository.GetAsync<List<ProductStorage>>("api/v1/productstorages/loadCombo");
-        Storages = storageResponse.Response ?? [];
-        var categoryResponse = await Repository.GetAsync<List<ProductCategory>>("api/v1/productcategories/loadCombo");
-        Categories = categoryResponse.Response ?? [];
-        await LoadPurchasesAsync();
+        await LoadAsync();
     }
 
-    private async Task CreatePurchaseAsync()
+    private async Task LoadAsync(int page = 1)
     {
-        if (IsSaving) return;
-        IsSaving = true;
-        try
-        {
-            var response = await Repository.PostAsync<Purchase, Purchase>("api/v1/purchases", PurchaseModel);
-            if (!await Responses.HandleErrorAsync(response))
-            {
-                CurrentPurchase = response.Response;
-                await ReloadPurchaseAsync();
-                await LoadPurchasesAsync(CurrentPage);
-            }
-        }
-        finally { IsSaving = false; }
+        CurrentPage = page;
+
+        var response = await Repository.GetAsync<List<PurchaseListDTO>>($"{BaseUrl}?page={page}&recordsnumber=15&filter={Uri.EscapeDataString(Filter)}");
+        if (await Responses.HandleErrorAsync(response)) return;
+
+        Purchases = response.Response ?? [];
+        TotalPages = GetHeader(response.HttpResponseMessage, "Totalpages");
+        TotalRecords = GetHeader(response.HttpResponseMessage, "Counting");
     }
 
-    private async Task CategoryChangedAsync(ChangeEventArgs args)
+    private static int GetHeader(HttpResponseMessage response, string name)
     {
-        SelectedCategoryId = Guid.TryParse(args.Value?.ToString(), out var id) ? id : Guid.Empty;
-        Products = null;
-        DetailModel.ProductId = Guid.Empty;
-        if (SelectedCategoryId == Guid.Empty)
-        {
-            Products = [];
-            return;
-        }
-
-        var response = await Repository.GetAsync<List<Product>>($"api/v1/products/loadCombo/{SelectedCategoryId}");
-        Products = response.Response ?? [];
-    }
-
-    private void ProductChanged(ChangeEventArgs args)
-    {
-        DetailModel.ProductId = Guid.TryParse(args.Value?.ToString(), out var id) ? id : Guid.Empty;
-        var product = Products?.FirstOrDefault(item => item.ProductId == DetailModel.ProductId);
-        if (product != null) DetailModel.UnitCost = product.Cost;
-    }
-
-    private async Task AddDetailAsync()
-    {
-        if (CurrentPurchase == null || IsAddingDetail) return;
-        IsAddingDetail = true;
-        try { DetailModel.PurchaseId = CurrentPurchase.PurchaseId; var response = await Repository.PostAsync("api/v1/purchases/details", DetailModel); if (!await Responses.HandleErrorAsync(response)) { await ReloadPurchaseAsync(); DetailModel = new PurchaseDetail { Quantity = 1 }; } }
-        finally { IsAddingDetail = false; }
-    }
-
-    private async Task CompleteAsync()
-    {
-        if (CurrentPurchase == null || CurrentPurchase.Status != PurchaseStatus.Draft || IsSaving) return;
-        var confirmation = await Alerts.FireAsync(new SweetAlertOptions { Title = "Cerrar compra", Text = "Esta acción ingresará el inventario y no se puede revertir desde esta pantalla.", Icon = SweetAlertIcon.Question, ShowCancelButton = true });
-        if (confirmation.IsDismissed || confirmation.Value != "true") return;
-
-        var prices = await Alerts.FireAsync(new SweetAlertOptions
-        {
-            Title = "¿Actualizar precios de venta?",
-            Text = "Los precios unitarios se recalculan con el nuevo costo y el porcentaje de ganancia de cada producto.",
-            Icon = SweetAlertIcon.Question,
-            ShowCancelButton = true,
-            ConfirmButtonText = "Sí, actualizar",
-            CancelButtonText = "No, dejar precios"
-        });
-
-        //Cerrar el aviso con Esc o tocando fuera no cierra la compra
-        bool updatePrices = prices.Value == "true";
-        if (!updatePrices && prices.Dismiss != DismissReason.Cancel) return;
-
-        IsSaving = true;
-        try
-        {
-            var response = await Repository.PostAsync($"api/v1/purchases/{CurrentPurchase.PurchaseId}/complete?updatePrices={updatePrices}", new { });
-            if (!await Responses.HandleErrorAsync(response))
-            {
-                StartNewPurchase();
-                await LoadPurchasesAsync(CurrentPage);
-            }
-        }
-        finally
-        {
-            IsSaving = false;
-        }
-    }
-
-    private async Task CancelAsync()
-    {
-        if (CurrentPurchase == null || CurrentPurchase.Status != PurchaseStatus.Draft || IsSaving) return;
-        var confirmation = await Alerts.FireAsync(new SweetAlertOptions { Title = "Cancelar compra", Text = "La compra quedará cancelada y no ingresará inventario.", Icon = SweetAlertIcon.Question, ShowCancelButton = true });
-        if (confirmation.IsDismissed || confirmation.Value != "true") return;
-        IsSaving = true;
-        try
-        {
-        var response = await Repository.PostAsync($"api/v1/purchases/{CurrentPurchase.PurchaseId}/cancel", new { });
-            if (!await Responses.HandleErrorAsync(response))
-            {
-                StartNewPurchase();
-                await LoadPurchasesAsync(CurrentPage);
-            }
-        }
-        finally
-        {
-            IsSaving = false;
-        }
-    }
-
-    private async Task ReloadPurchaseAsync()
-    {
-        if (CurrentPurchase == null) return;
-        var response = await Repository.GetAsync<Purchase>($"api/v1/purchases/{CurrentPurchase.PurchaseId}");
-        if (!await Responses.HandleErrorAsync(response)) CurrentPurchase = response.Response;
+        return response.Headers.TryGetValues(name, out var values) && int.TryParse(values.FirstOrDefault(), out int number) ? number : 0;
     }
 
     private async Task SetFilterValue(string value)
     {
         Filter = value;
-        await LoadPurchasesAsync();
+        await LoadAsync();
     }
 
-    private Task SelectedPageAsync(int page)
+    private static string StatusCss(PurchaseStatus status) => status switch
     {
-        return LoadPurchasesAsync(page);
+        PurchaseStatus.Draft => "is-draft",
+        PurchaseStatus.Completed => "is-on",
+        _ => "is-out"
+    };
+
+    private void Open(Guid purchaseId)
+    {
+        Navigation.NavigateTo($"/purchases/{purchaseId}");
     }
 
-    private async Task LoadPurchasesAsync(int page = 1)
+    //Al crear el encabezado se pasa a cargar los productos
+    private async Task ShowCreateAsync()
     {
-        CurrentPage = page;
-        string url = $"api/v1/purchases?page={page}&recordsnumber=15";
-        if (!string.IsNullOrWhiteSpace(Filter))
+        Dictionary<string, object> parameters = new() { { "Title", Localizer[nameof(Resource.Inv_NewPurchase)].Value } };
+
+        await Modal.ShowAsync(typeof(CreatePurchase), parameters, result =>
         {
-            url += $"&filter={Uri.EscapeDataString(Filter)}";
-        }
+            if (result.Succeeded && result.EntityId is { } purchaseId) Open(purchaseId);
 
-        var response = await Repository.GetAsync<List<Purchase>>(url);
-        if (await Responses.HandleErrorAsync(response))
-        {
-            Purchases = [];
-            return;
-        }
-
-        Purchases = response.Response ?? [];
-        string? totalPages = response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault();
-        TotalPages = int.TryParse(totalPages, out int parsedTotalPages) ? parsedTotalPages : 0;
+            return Task.CompletedTask;
+        });
     }
 
-    private async Task OpenPurchaseAsync(Guid purchaseId)
+    private async Task DeleteAsync(Guid id)
     {
-        var response = await Repository.GetAsync<Purchase>($"api/v1/purchases/{purchaseId}");
-        if (!await Responses.HandleErrorAsync(response))
+        var confirm = await Alerts.FireAsync(new SweetAlertOptions
         {
-            CurrentPurchase = response.Response;
-            DetailModel = new PurchaseDetail { Quantity = 1 };
-            SelectedCategoryId = Guid.Empty;
-            Products = [];
-        }
-    }
+            Title = Localizer[nameof(Resource.Inv_DeletePurchase)].Value,
+            Text = Localizer[nameof(Resource.Inv_DeletePurchaseAsk)].Value,
+            Icon = SweetAlertIcon.Question,
+            ShowCancelButton = true,
+            ConfirmButtonText = Localizer[nameof(Resource.Inv_Delete)].Value,
+            CancelButtonText = Localizer[nameof(Resource.Inv_Cancel)].Value
+        });
+        if (confirm.IsDismissed || confirm.Value != "true") return;
 
-    private void StartNewPurchase()
-    {
-        CurrentPurchase = null;
-        PurchaseModel = new Purchase { PurchaseDate = DateTime.Today };
-        DetailModel = new PurchaseDetail { Quantity = 1 };
-        SelectedCategoryId = Guid.Empty;
-        Products = [];
+        var response = await Repository.DeleteAsync($"{BaseUrl}/{id}");
+        if (await Responses.HandleErrorAsync(response)) return;
+
+        await LoadAsync(CurrentPage);
+        await Alerts.FireAsync(Localizer[nameof(Resource.Inv_PurchaseDeleted)].Value, Localizer[nameof(Resource.Inv_DraftDeleted)].Value, SweetAlertIcon.Success);
     }
 }

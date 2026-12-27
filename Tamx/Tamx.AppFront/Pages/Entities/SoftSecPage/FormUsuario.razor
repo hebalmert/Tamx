@@ -1,109 +1,115 @@
-﻿<EditForm Model="Usuario" OnValidSubmit="OnSubmit">
+﻿@using Tamx.DomainLogic.EnumTypes
+
+<EditForm Model="Usuario" OnValidSubmit="OnSubmit" OnInvalidSubmit="() => SelectTab(1)" class="product-form">
     <DataAnnotationsValidator />
 
-    <div class="container">
-        <div class="row mb-2">
-            <div class="col-md-6">
-                <InputImageGeneral ImageSelected="ImageSelected" ImageUrl="@ImageUrl" />
+    <div class="product-grid">
+        <div class="product-side user-side">
+            <InputImageGeneral ImageSelected="ImageSelected" ImageUrl="@ImageUrl" />
+
+            <div class="side-box side-box--switch">
+                <label for="userActive">@Localizer[nameof(Resource.Active)]</label>
+                <div class="form-check form-switch mb-0">
+                    <InputCheckbox id="userActive" class="form-check-input" role="switch" @bind-Value="Usuario.Active" />
+                </div>
             </div>
-            <div class="col-md-6">
-                <div class="mb-2">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width: 150px">
-                            @Localizer[nameof(Resource.FirstName)]
-                        </span>
-                        <InputText class="form-control" placeholder="" @bind-Value="Usuario.FirstName" />
-                    </div>
+        </div>
+
+        <div class="product-data">
+            <ul class="nav nav-tabs mb-3">
+                <TabItem Text="@Localizer[nameof(Resource.Usuario_Data)]" Icon="fa fa-user"
+                         IsActive="@(SelectedTab == 1)" OnClick="() => SelectTab(1)" />
+                <TabItem Text="@($"{Localizer[nameof(Resource.Usuario_Roles)]} ({Usuario.Roles.Count})")" Icon="fa fa-shield-halved"
+                         IsActive="@(SelectedTab == 2)" OnClick="() => SelectTab(2)" />
+            </ul>
+
+            <div class="row g-2 @(SelectedTab == 1 ? "" : "d-none")">
+                <div class="col-sm-6">
+                    <label class="field-label">@Localizer[nameof(Resource.FirstName)]</label>
+                    <InputText class="form-control field" @bind-Value="Usuario.FirstName" />
                     <ValidationMessage For="@(() => Usuario.FirstName)" />
                 </div>
-                <div class="mb-2">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width: 150px">
-                            @Localizer[nameof(Resource.LastName)]
-                        </span>
-                        <InputText class="form-control" placeholder="" @bind-Value="Usuario.LastName" />
-                    </div>
+                <div class="col-sm-6">
+                    <label class="field-label">@Localizer[nameof(Resource.LastName)]</label>
+                    <InputText class="form-control field" @bind-Value="Usuario.LastName" />
                     <ValidationMessage For="@(() => Usuario.LastName)" />
                 </div>
-                <div class="mb-2">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width: 150px">
-                            @Localizer[nameof(Resource.NroDocuement)]
-                        </span>
-                        <InputText class="form-control" placeholder="" @bind-Value="Usuario.Nro_Document" />
-                    </div>
+                <div class="col-sm-5">
+                    <label class="field-label">@Localizer[nameof(Resource.NroDocuement)]</label>
+                    <InputText class="form-control field" @bind-Value="Usuario.Nro_Document" />
                     <ValidationMessage For="@(() => Usuario.Nro_Document)" />
                 </div>
-                <div class="mb-2">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width: 150px">
-                            @Localizer[nameof(Resource.Phone)]
-                        </span>
-                        <InputText class="form-control" placeholder="" @bind-Value="Usuario.PhoneNumber" />
+                <div class="col-sm-7">
+                    <label class="field-label">@Localizer[nameof(Resource.Job)]</label>
+                    <InputText class="form-control field" @bind-Value="Usuario.Job" />
+                    <ValidationMessage For="@(() => Usuario.Job)" />
+                </div>
+                <div class="col-12">
+                    <label class="field-label">@Localizer[nameof(Resource.Phone)]</label>
+                    <div class="phone-row">
+                        <InputText class="form-control field" placeholder="+57" maxlength="6" @bind-Value="Usuario.CodeCountry" />
+                        <InputText class="form-control field" placeholder="300" maxlength="6" @bind-Value="Usuario.CodeNumber" />
+                        <InputText class="form-control field" placeholder="3675815" @bind-Value="Usuario.PhoneNumber" />
                     </div>
                     <ValidationMessage For="@(() => Usuario.PhoneNumber)" />
                 </div>
+                <div class="col-12">
+                    <label class="field-label">@Localizer[nameof(Resource.Workshop)]</label>
+                    <WorkshopSelect @bind-Value="Usuario.WorkshopId" />
+                </div>
+                <div class="col-12">
+                    <label class="field-label">@Localizer[nameof(Resource.Address)]</label>
+                    <InputTextArea class="form-control field" rows="2" @bind-Value="Usuario.Address" />
+                    <ValidationMessage For="@(() => Usuario.Address)" />
+                </div>
+                <InputUserName @bind-Value="Usuario.UserName"
+                               FirstName="@Usuario.FirstName"
+                               LastName="@Usuario.LastName"
+                               ReadOnly="@IsEditControl"
+                               FieldCss="col-sm-6">
+                    <Label>
+                        <label class="field-label">@Localizer[nameof(Resource.UserName)]</label>
+                    </Label>
+                    <ChildContent>
+                    <div class="col-sm-6">
+                        <label class="field-label">@Localizer[nameof(Resource.Email)]</label>
+                        <InputText class="form-control field" @bind-Value="Usuario.Email" @bind-Value:after="CheckEmailAsync" />
+                        <ValidationMessage For="@(() => Usuario.Email)" />
+                        @if (EmailTaken is not null)
+                        {
+                            <div class="small mt-1 @(EmailTaken.Value ? "text-danger" : "text-success")">
+                                <i class="fa @(EmailTaken.Value ? "fa-circle-xmark" : "fa-circle-check") me-1"></i>
+                                @Localizer[EmailTaken.Value ? nameof(Resource.Account_InUse) : nameof(Resource.Account_Available)]
+                            </div>
+                        }
+                    </div>
+                    </ChildContent>
+                </InputUserName>
             </div>
-        </div>
-        <div class="row mb-2">
-            <div class="input-group">
-                <span class="input-group-text" style="width: 150px">
-                    @Localizer[nameof(Resource.Address)]
-                </span>
-                <InputTextArea class="form-control" placeholder="" @bind-Value="Usuario.Address" />
-            </div>
-            <ValidationMessage For="@(() => Usuario.Address)" />
-        </div>
 
-        <div class="row mb-2">
-            <div class="col-md-6">
-                <div class="input-group">
-                    <span class="input-group-text" style="width: 150px">
-                        @Localizer[nameof(Resource.UserName)]
-                    </span>
-                    <InputText class="form-control" placeholder="" @bind-Value="Usuario.UserName" />
-                </div>
-                <ValidationMessage For="@(() => Usuario.UserName)" />
-            </div>
-            <div class="col-md-6">
-                <div class="input-group">
-                    <span class="input-group-text" style="width: 150px">
-                        @Localizer[nameof(Resource.Email)]
-                    </span>
-                    <InputText class="form-control" placeholder="" @bind-Value="Usuario.Email" />
-                </div>
-                <ValidationMessage For="@(() => Usuario.Email)" />
-            </div>
-        </div>
-        <div class="row mb-2">
-            <div class="col-md-6">
-                    <div class="input-group">
-                        <span class="input-group-text" style="width: 150px">
-                            @Localizer[nameof(Resource.Job)]
-                        </span>
-                        <InputText class="form-control" placeholder="" @bind-Value="Usuario.Job" />
+            <div class="row g-2 @(SelectedTab == 2 ? "" : "d-none")">
+                @foreach (RoleOptionDTO role in RoleOptions ?? [])
+                {
+                    bool marked = Usuario.Roles.Contains((UserType)role.Value);
+
+                    <div class="col-sm-6">
+                        <label class="role-card @(marked ? "is-on" : "")">
+                            <input type="checkbox" class="form-check-input" checked="@marked"
+                                   @onchange="args => RoleChanged(role.Value, args)" />
+                            <span>
+                                <b>@role.Name</b>
+                                <small>@role.Description</small>
+                            </span>
+                        </label>
                     </div>
-                    <ValidationMessage For="@(() => Usuario.Job)" />
-            </div>
-            <div class="col-md-6">
-                <div class="input-group">
-                    <span class="input-group-text" style="width: 150px">
-                        @Localizer[nameof(Resource.Active)]
-                    </span>
-                    <div class="d-flex align-items-center ps-3">
-                        <InputCheckbox @bind-Value="Usuario.Active" class="form-check-input me-2" />
-                    </div>
-                </div>
+                }
             </div>
         </div>
     </div>
 
-
-
-    <!-- Botones -->
-    <div class="d-flex justify-content-center gap-3 mt-5">
-        <ButtonFormSave IsSaving ="IsSaving"/>
+    <div class="product-footer">
+        <div class="me-auto">@FooterStart</div>
         <ButtonFormBack OnClick="ReturnAction" />
+        <ButtonFormSave IsSaving="IsSaving" />
     </div>
-
 </EditForm>

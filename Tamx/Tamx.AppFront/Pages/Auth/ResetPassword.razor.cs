@@ -18,6 +18,18 @@ public partial class ResetPassword
 
     private ResetPasswordDTO resetPasswordDTO = new();
     private bool IsSaving;
+    private bool showNewPassword;
+    private bool showConfirmPassword;
+
+    private void ToggleNewPassword()
+    {
+        showNewPassword = !showNewPassword;
+    }
+
+    private void ToggleConfirmPassword()
+    {
+        showConfirmPassword = !showConfirmPassword;
+    }
 
     [Parameter, SupplyParameterFromQuery] public string token { get; set; } = string.Empty;
 

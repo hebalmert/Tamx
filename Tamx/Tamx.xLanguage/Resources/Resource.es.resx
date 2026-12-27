@@ -639,7 +639,7 @@
     <value>Nuevo Role</value>
   </data>
   <data name="Role" xml:space="preserve">
-    <value>Role</value>
+    <value>Rol</value>
   </data>
   <data name="Job" xml:space="preserve">
     <value>Puesto</value>
@@ -672,7 +672,7 @@
     <value>Crear Usuario</value>
   </data>
   <data name="UserSetting" xml:space="preserve">
-    <value>Configuracin Usuarios</value>
+    <value>Configuracion de Usuarios</value>
   </data>
   <data name="Manager" xml:space="preserve">
     <value>Manager</value>
@@ -1496,7 +1496,7 @@
   <data name="AccountActivation_Subject" xml:space="preserve"><value>Activa tu cuenta</value></data>
   <data name="AccountActivation_Title" xml:space="preserve"><value>¡Bienvenido! Activa tu cuenta</value></data>
   <data name="AccountActivation_Hello" xml:space="preserve"><value>Hola</value></data>
-  <data name="AccountActivation_Welcome" xml:space="preserve"><value>Tu cuenta fue creada correctamente. Completa la activación para acceder al sistema.</value></data>
+  <data name="AccountActivation_Welcome" xml:space="preserve"><value>Su cuenta ha sido creada. Estas son sus credenciales de ingreso:</value></data>
   <data name="AccountActivation_TemporaryPassword" xml:space="preserve"><value>Contraseña temporal</value></data>
   <data name="AccountActivation_Instruction" xml:space="preserve"><value>Utiliza el siguiente botón para confirmar tu correo y activar tu cuenta.</value></data>
   <data name="AccountActivation_Button" xml:space="preserve"><value>Confirmar correo</value></data>
@@ -1555,7 +1555,7 @@
   <data name="Select_Product" xml:space="preserve"><value>[Seleccione Product]</value></data>
   <data name="WorkOrder_DateCreated" xml:space="preserve"><value>Fecha de creación</value></data>
   <data name="WorkOrder_AssignedByBackend" xml:space="preserve"><value>Asignada al guardar</value></data>
-  <data name="WorkOrderStatus_Draft" xml:space="preserve"><value>Borrador</value></data>
+  <data name="WorkOrderStatus_Draft" xml:space="preserve"><value>Abierta</value></data>
   <data name="WorkOrder_DetailsTitle" xml:space="preserve"><value>Detalle de la orden de trabajo</value></data>
   <data name="WorkOrder_EditService" xml:space="preserve"><value>Editar servicio</value></data>
   <data name="WorkOrder_Receive" xml:space="preserve"><value>Recibir orden</value></data>
@@ -1854,4 +1854,800 @@
   <data name="Split_Products" xml:space="preserve">
     <value>Productos</value>
   </data>
+  <data name="NoRecordsFound" xml:space="preserve">
+    <value>No hay registros</value>
+  </data>
+  <data name="Select_AllStorages" xml:space="preserve">
+    <value>Todas las bodegas</value>
+  </data>
+  <data name="Select_AllTypes" xml:space="preserve">
+    <value>Todos los tipos</value>
+  </data>
+  <data name="InventoryMovementType_Purchase" xml:space="preserve">
+    <value>Compra</value>
+  </data>
+  <data name="InventoryMovementType_WorkOrderConsumption" xml:space="preserve">
+    <value>Orden de trabajo</value>
+  </data>
+  <data name="InventoryMovementType_ManualAdjustment" xml:space="preserve">
+    <value>Baja</value>
+  </data>
+  <data name="InventoryMovementType_WorkOrderReturn" xml:space="preserve">
+    <value>Devolucion de orden</value>
+  </data>
+  <data name="InventoryMovementType_TransferOut" xml:space="preserve">
+    <value>Traslado salida</value>
+  </data>
+  <data name="InventoryMovementType_TransferIn" xml:space="preserve">
+    <value>Traslado entrada</value>
+  </data>
+  <data name="Select_Supplier" xml:space="preserve">
+    <value>[Seleccione el proveedor]</value>
+  </data>
+  <data name="Select_Storage" xml:space="preserve">
+    <value>[Seleccione la bodega]</value>
+  </data>
+  <data name="PurchaseStatus_Draft" xml:space="preserve">
+    <value>Borrador</value>
+  </data>
+  <data name="PurchaseStatus_Completed" xml:space="preserve">
+    <value>Cerrada</value>
+  </data>
+  <data name="PurchaseStatus_Cancelled" xml:space="preserve">
+    <value>Cancelada</value>
+  </data>
+  <data name="Inv_SupplierNameExists" xml:space="preserve">
+    <value>Ya existe un proveedor con ese nombre.</value>
+  </data>
+  <data name="Inv_SupplierInUse" xml:space="preserve">
+    <value>El proveedor tiene compras registradas. Puede dejarlo inactivo.</value>
+  </data>
+  <data name="Inv_PurchaseNotDraft" xml:space="preserve">
+    <value>La compra ya no esta en borrador.</value>
+  </data>
+  <data name="Inv_LineRequired" xml:space="preserve">
+    <value>El producto, la cantidad y el costo son obligatorios.</value>
+  </data>
+  <data name="Inv_InvalidProduct" xml:space="preserve">
+    <value>El producto o la bodega no son validos.</value>
+  </data>
+  <data name="Inv_PurchaseNoItems" xml:space="preserve">
+    <value>Agregue al menos un producto antes de cerrar la compra.</value>
+  </data>
+  <data name="Inv_SelectSupplierError" xml:space="preserve">
+    <value>Seleccione el proveedor.</value>
+  </data>
+  <data name="Inv_SelectStorageError" xml:space="preserve">
+    <value>Seleccione una bodega valida.</value>
+  </data>
+  <data name="Inv_InvoiceRepeated" xml:space="preserve">
+    <value>La factura {0} de ese proveedor ya fue registrada.</value>
+  </data>
+  <data name="Inv_PurchaseReason" xml:space="preserve">
+    <value>Entrada por compra #{0}</value>
+  </data>
+  <data name="Inv_QuantityRequired" xml:space="preserve">
+    <value>La cantidad debe ser mayor que cero.</value>
+  </data>
+  <data name="Inv_SameStorage" xml:space="preserve">
+    <value>La bodega de origen y la de destino deben ser diferentes.</value>
+  </data>
+  <data name="Inv_NoStock" xml:space="preserve">
+    <value>El producto no tiene inventario en esa bodega.</value>
+  </data>
+  <data name="Inv_ReasonRequired" xml:space="preserve">
+    <value>Debe indicar el motivo de la baja.</value>
+  </data>
+  <data name="Inv_TransferReason" xml:space="preserve">
+    <value>Traslado entre bodegas.</value>
+  </data>
+  <data name="Inv_NotEnoughStock" xml:space="preserve">
+    <value>Inventario insuficiente. Disponible: {0:N2}; requerido: {1:N2}.</value>
+  </data>
+  <data name="Inv_StorageNameRequired" xml:space="preserve">
+    <value>El nombre de la bodega es obligatorio.</value>
+  </data>
+  <data name="Inv_StorageInUse" xml:space="preserve">
+    <value>La bodega tiene inventario o movimientos. Puede dejarla inactiva.</value>
+  </data>
+  <data name="Inv_Subtitle_Suppliers" xml:space="preserve">
+    <value>A quien se le compra</value>
+  </data>
+  <data name="Inv_Subtitle_Movements" xml:space="preserve">
+    <value>Auditoria de entradas y salidas</value>
+  </data>
+  <data name="Inv_PurchaseNumber" xml:space="preserve">
+    <value>Compra #{0}</value>
+  </data>
+  <data name="Inv_ProductsCount" xml:space="preserve">
+    <value>{0} productos</value>
+  </data>
+  <data name="Inv_SubtitleInvoice" xml:space="preserve">
+    <value>{0} · Factura {1}</value>
+  </data>
+  <data name="Inv_Suppliers" xml:space="preserve">
+    <value>Proveedores</value>
+  </data>
+  <data name="Inv_Supplier" xml:space="preserve">
+    <value>Proveedor</value>
+  </data>
+  <data name="Inv_Document" xml:space="preserve">
+    <value>Documento</value>
+  </data>
+  <data name="Inv_DocumentType" xml:space="preserve">
+    <value>Tipo de documento</value>
+  </data>
+  <data name="Inv_Phone" xml:space="preserve">
+    <value>Telefono</value>
+  </data>
+  <data name="Inv_Email" xml:space="preserve">
+    <value>Correo</value>
+  </data>
+  <data name="Inv_Address" xml:space="preserve">
+    <value>Direccion</value>
+  </data>
+  <data name="Inv_Contact" xml:space="preserve">
+    <value>Contacto</value>
+  </data>
+  <data name="Inv_Status" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="Inv_ActiveMale" xml:space="preserve">
+    <value>Activo</value>
+  </data>
+  <data name="Inv_ActiveFemale" xml:space="preserve">
+    <value>Activa</value>
+  </data>
+  <data name="Inv_NewSupplier" xml:space="preserve">
+    <value>Nuevo proveedor</value>
+  </data>
+  <data name="Inv_EditSupplier" xml:space="preserve">
+    <value>Editar proveedor</value>
+  </data>
+  <data name="Inv_SupplierSaved" xml:space="preserve">
+    <value>Proveedor guardado</value>
+  </data>
+  <data name="Inv_Saved" xml:space="preserve">
+    <value>Los datos se guardaron correctamente.</value>
+  </data>
+  <data name="Inv_DeleteSupplier" xml:space="preserve">
+    <value>Eliminar proveedor</value>
+  </data>
+  <data name="Inv_DeleteSupplierAsk" xml:space="preserve">
+    <value>Desea eliminar este proveedor?</value>
+  </data>
+  <data name="Inv_SupplierDeleted" xml:space="preserve">
+    <value>Proveedor eliminado</value>
+  </data>
+  <data name="Inv_SupplierDeletedText" xml:space="preserve">
+    <value>El proveedor fue eliminado.</value>
+  </data>
+  <data name="Inv_Delete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="Inv_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="Inv_Purchases" xml:space="preserve">
+    <value>Compras</value>
+  </data>
+  <data name="Inv_NewPurchase" xml:space="preserve">
+    <value>Nueva compra</value>
+  </data>
+  <data name="Inv_EditPurchase" xml:space="preserve">
+    <value>Editar compra</value>
+  </data>
+  <data name="Inv_Date" xml:space="preserve">
+    <value>Fecha</value>
+  </data>
+  <data name="Inv_Invoice" xml:space="preserve">
+    <value>Factura</value>
+  </data>
+  <data name="Inv_Storage" xml:space="preserve">
+    <value>Bodega</value>
+  </data>
+  <data name="Inv_Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Inv_ViewPurchase" xml:space="preserve">
+    <value>Ver compra</value>
+  </data>
+  <data name="Inv_DeletePurchase" xml:space="preserve">
+    <value>Eliminar compra</value>
+  </data>
+  <data name="Inv_DeletePurchaseAsk" xml:space="preserve">
+    <value>Se borrara el borrador con sus productos.</value>
+  </data>
+  <data name="Inv_PurchaseDeleted" xml:space="preserve">
+    <value>Compra eliminada</value>
+  </data>
+  <data name="Inv_DraftDeleted" xml:space="preserve">
+    <value>El borrador fue eliminado.</value>
+  </data>
+  <data name="Inv_Product" xml:space="preserve">
+    <value>Producto</value>
+  </data>
+  <data name="Inv_SearchProduct" xml:space="preserve">
+    <value>Buscar producto...</value>
+  </data>
+  <data name="Inv_Quantity" xml:space="preserve">
+    <value>Cantidad</value>
+  </data>
+  <data name="Inv_CostNoTax" xml:space="preserve">
+    <value>Costo sin impuesto</value>
+  </data>
+  <data name="Inv_Tax" xml:space="preserve">
+    <value>Impuesto</value>
+  </data>
+  <data name="Inv_LineTotal" xml:space="preserve">
+    <value>Total linea</value>
+  </data>
+  <data name="Inv_Cost" xml:space="preserve">
+    <value>Costo</value>
+  </data>
+  <data name="Inv_Subtotal" xml:space="preserve">
+    <value>Subtotal</value>
+  </data>
+  <data name="Inv_Add" xml:space="preserve">
+    <value>Agregar</value>
+  </data>
+  <data name="Inv_Update" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="Inv_ClosePurchase" xml:space="preserve">
+    <value>Cerrar compra</value>
+  </data>
+  <data name="Inv_Closing" xml:space="preserve">
+    <value>Cerrando compra</value>
+  </data>
+  <data name="Inv_MissingData" xml:space="preserve">
+    <value>Faltan datos</value>
+  </data>
+  <data name="Inv_SelectProductQuantity" xml:space="preserve">
+    <value>Seleccione el producto y la cantidad.</value>
+  </data>
+  <data name="Inv_RemoveProduct" xml:space="preserve">
+    <value>Quitar producto</value>
+  </data>
+  <data name="Inv_RemoveProductAsk" xml:space="preserve">
+    <value>Desea quitar este producto de la compra?</value>
+  </data>
+  <data name="Inv_Remove" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="Inv_CloseAsk" xml:space="preserve">
+    <value>Esta accion ingresara el inventario y no se puede revertir desde esta pantalla.</value>
+  </data>
+  <data name="Inv_UpdatePrices" xml:space="preserve">
+    <value>Actualizar precios de venta?</value>
+  </data>
+  <data name="Inv_UpdatePricesText" xml:space="preserve">
+    <value>Los precios unitarios se recalculan con el nuevo costo y el porcentaje de ganancia de cada producto.</value>
+  </data>
+  <data name="Inv_YesUpdate" xml:space="preserve">
+    <value>Si, actualizar</value>
+  </data>
+  <data name="Inv_NoKeep" xml:space="preserve">
+    <value>No, dejar precios</value>
+  </data>
+  <data name="Inv_PurchaseClosed" xml:space="preserve">
+    <value>Compra cerrada</value>
+  </data>
+  <data name="Inv_PurchaseClosedText" xml:space="preserve">
+    <value>La mercancia ya esta en la bodega.</value>
+  </data>
+  <data name="Inv_Inventory" xml:space="preserve">
+    <value>Inventario</value>
+  </data>
+  <data name="Inv_Stock" xml:space="preserve">
+    <value>Existencia</value>
+  </data>
+  <data name="Inv_ViewMovements" xml:space="preserve">
+    <value>Ver movimientos</value>
+  </data>
+  <data name="Inv_Transfer" xml:space="preserve">
+    <value>Trasladar</value>
+  </data>
+  <data name="Inv_WriteOff" xml:space="preserve">
+    <value>Dar de baja</value>
+  </data>
+  <data name="Inv_TransferDone" xml:space="preserve">
+    <value>Traslado realizado</value>
+  </data>
+  <data name="Inv_TransferDoneText" xml:space="preserve">
+    <value>El inventario se traslado entre las bodegas.</value>
+  </data>
+  <data name="Inv_WriteOffDone" xml:space="preserve">
+    <value>Baja registrada</value>
+  </data>
+  <data name="Inv_WriteOffDoneText" xml:space="preserve">
+    <value>El inventario se actualizo correctamente.</value>
+  </data>
+  <data name="Inv_Movements" xml:space="preserve">
+    <value>Movimientos</value>
+  </data>
+  <data name="Inv_CurrentStock" xml:space="preserve">
+    <value>Existencia actual</value>
+  </data>
+  <data name="Inv_Entries" xml:space="preserve">
+    <value>Entradas del periodo</value>
+  </data>
+  <data name="Inv_Exits" xml:space="preserve">
+    <value>Salidas del periodo</value>
+  </data>
+  <data name="Inv_From" xml:space="preserve">
+    <value>Desde</value>
+  </data>
+  <data name="Inv_To" xml:space="preserve">
+    <value>Hasta</value>
+  </data>
+  <data name="Inv_Type" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Inv_Change" xml:space="preserve">
+    <value>Cambio</value>
+  </data>
+  <data name="Inv_Balance" xml:space="preserve">
+    <value>Saldo</value>
+  </data>
+  <data name="Inv_User" xml:space="preserve">
+    <value>Usuario</value>
+  </data>
+  <data name="Inv_Reference" xml:space="preserve">
+    <value>Referencia</value>
+  </data>
+  <data name="Inv_TransferTitle" xml:space="preserve">
+    <value>Traslado entre bodegas</value>
+  </data>
+  <data name="Inv_WriteOffTitle" xml:space="preserve">
+    <value>Dar de baja inventario</value>
+  </data>
+  <data name="Inv_Category" xml:space="preserve">
+    <value>Categoria</value>
+  </data>
+  <data name="Inv_SelectCategory" xml:space="preserve">
+    <value>Seleccione una categoria...</value>
+  </data>
+  <data name="Inv_SelectProduct" xml:space="preserve">
+    <value>Seleccione un producto...</value>
+  </data>
+  <data name="Inv_SourceStorage" xml:space="preserve">
+    <value>Bodega origen</value>
+  </data>
+  <data name="Inv_TargetStorage" xml:space="preserve">
+    <value>Bodega destino</value>
+  </data>
+  <data name="Inv_SelectSource" xml:space="preserve">
+    <value>Seleccione la bodega origen...</value>
+  </data>
+  <data name="Inv_SelectTarget" xml:space="preserve">
+    <value>Seleccione la bodega destino...</value>
+  </data>
+  <data name="Inv_SelectTheStorage" xml:space="preserve">
+    <value>Seleccione la bodega...</value>
+  </data>
+  <data name="Inv_ReasonOptional" xml:space="preserve">
+    <value>Motivo (opcional)</value>
+  </data>
+  <data name="Inv_Reason" xml:space="preserve">
+    <value>Motivo de la baja</value>
+  </data>
+  <data name="Inv_Warehouses" xml:space="preserve">
+    <value>Bodegas</value>
+  </data>
+  <data name="Inv_NewStorage" xml:space="preserve">
+    <value>Nueva bodega</value>
+  </data>
+  <data name="Inv_EditStorage" xml:space="preserve">
+    <value>Editar bodega</value>
+  </data>
+  <data name="Inv_StorageUpdated" xml:space="preserve">
+    <value>Bodega actualizada</value>
+  </data>
+  <data name="Inv_StorageCreated" xml:space="preserve">
+    <value>Bodega creada</value>
+  </data>
+  <data name="Inv_StorageUpdatedText" xml:space="preserve">
+    <value>La bodega fue actualizada correctamente.</value>
+  </data>
+  <data name="Inv_StorageCreatedText" xml:space="preserve">
+    <value>La bodega fue creada correctamente.</value>
+  </data>
+  <data name="Inv_DeleteStorage" xml:space="preserve">
+    <value>Eliminar bodega</value>
+  </data>
+  <data name="Inv_DeleteStorageAsk" xml:space="preserve">
+    <value>Desea eliminar esta bodega?</value>
+  </data>
+  <data name="Inv_StorageDeleted" xml:space="preserve">
+    <value>Bodega eliminada</value>
+  </data>
+  <data name="Inv_StorageDeletedText" xml:space="preserve">
+    <value>La bodega fue eliminada correctamente.</value>
+  </data>
+  <data name="Http_NoConnectionTitle" xml:space="preserve">
+    <value>Sin conexion con el servidor</value>
+  </data>
+  <data name="Http_NoConnectionMsg" xml:space="preserve">
+    <value>Revise su conexion e intente de nuevo.</value>
+  </data>
+  <data name="Inv_QuickHistory" xml:space="preserve">
+    <value>Historial rapido</value>
+  </data>
+  <data name="Inv_LastMovements" xml:space="preserve">
+    <value>Ultimos 5 movimientos de este producto en esta bodega</value>
+  </data>
+  <data name="Inv_ViewAllMovements" xml:space="preserve">
+    <value>Ver todos los movimientos</value>
+  </data>
+  <data name="Inv_From_Storage" xml:space="preserve">
+    <value>Sale de</value>
+  </data>
+  <data name="Inv_To_Storage" xml:space="preserve">
+    <value>Entra a</value>
+  </data>
+  <data name="Inv_Available" xml:space="preserve">
+    <value>Existencia disponible</value>
+  </data>
+  <data name="Inv_RemainsIn" xml:space="preserve">
+    <value>Queda en {0}</value>
+  </data>
+  <data name="Inv_Removed" xml:space="preserve">
+    <value>Se descarga</value>
+  </data>
+  <data name="Inv_Responsible" xml:space="preserve">
+    <value>Responsable</value>
+  </data>
+  <data name="Inv_ResponsiblePlaceholder" xml:space="preserve">
+    <value>Quien responde por la mercancia</value>
+  </data>
+  <data name="Inv_ResponsibleRequired" xml:space="preserve">
+    <value>Escribe el responsable.</value>
+  </data>
+  <data name="Register_Transfers" xml:space="preserve">
+    <value>Traslados</value>
+  </data>
+  <data name="Register_StockRemovals" xml:space="preserve">
+    <value>Bajas de inventario</value>
+  </data>
+  <data name="Inv_ViewVoucher" xml:space="preserve">
+    <value>Ver comprobante</value>
+  </data>
+  <data name="Inv_ViewVoucherAsk" xml:space="preserve">
+    <value>Deseas ver el comprobante?</value>
+  </data>
+  <data name="Inv_NotNow" xml:space="preserve">
+    <value>Ahora no</value>
+  </data>
+  <data name="Inv_VoucherTransfer" xml:space="preserve">
+    <value>Comprobante de traslado entre bodegas</value>
+  </data>
+  <data name="Inv_VoucherRemoval" xml:space="preserve">
+    <value>Comprobante de baja de inventario</value>
+  </data>
+  <data name="Inv_VoucherRecordedBy" xml:space="preserve">
+    <value>Registrado por</value>
+  </data>
+  <data name="Inv_MovementDetail" xml:space="preserve">
+    <value>Detalle del movimiento</value>
+  </data>
+  <data name="Inv_StockBefore" xml:space="preserve">
+    <value>Saldo antes</value>
+  </data>
+  <data name="Inv_StockAfter" xml:space="preserve">
+    <value>Saldo despues</value>
+  </data>
+  <data name="Inv_Transfers" xml:space="preserve">
+    <value>Traslados</value>
+  </data>
+  <data name="Inv_Removals" xml:space="preserve">
+    <value>Descargues</value>
+  </data>
+  <data name="Inv_NewTransfer" xml:space="preserve">
+    <value>Nuevo traslado</value>
+  </data>
+  <data name="Inv_NewRemoval" xml:space="preserve">
+    <value>Nuevo descargue</value>
+  </data>
+  <data name="Inv_Subtitle_Transfers" xml:space="preserve">
+    <value>Mercancia movida entre bodegas</value>
+  </data>
+  <data name="Inv_Subtitle_Removals" xml:space="preserve">
+    <value>Mercancia descargada de una bodega</value>
+  </data>
+  <data name="Inv_SearchDocument" xml:space="preserve">
+    <value>Numero, producto o responsable...</value>
+  </data>
+  <data name="Inv_SelectStorageFirst" xml:space="preserve">
+    <value>Escoja primero la bodega</value>
+  </data>
+  <data name="Inv_Number" xml:space="preserve">
+    <value>Numero</value>
+  </data>
+  <data name="Inv_TransferDetail" xml:space="preserve">
+    <value>Detalle del traslado</value>
+  </data>
+  <data name="Inv_RemovalDetail" xml:space="preserve">
+    <value>Detalle del descargue</value>
+  </data>
+  <data name="Menu_Suppliers" xml:space="preserve">
+    <value>Proveedores</value>
+  </data>
+  <data name="Menu_Warehouses" xml:space="preserve">
+    <value>Bodegas</value>
+  </data>
+  <data name="Menu_Purchases" xml:space="preserve">
+    <value>Compras</value>
+  </data>
+  <data name="Create_Technician" xml:space="preserve">
+    <value>Nuevo tecnico</value>
+  </data>
+  <data name="Edit_Technician" xml:space="preserve">
+    <value>Editar tecnico</value>
+  </data>
+  <data name="ButtonResendEmail" xml:space="preserve">
+    <value>Reenviar correo</value>
+  </data>
+  <data name="ResendEmail_Success" xml:space="preserve">
+    <value>Correo de activacion enviado</value>
+  </data>
+  <data name="Btn_PaymentConfig" xml:space="preserve">
+    <value>Forma de pago</value>
+  </data>
+  <data name="PhoneCode" xml:space="preserve">
+    <value>Indicativo del pais</value>
+  </data>
+  <data name="PhoneArea" xml:space="preserve">
+    <value>Indicativo del operador</value>
+  </data>
+  <data name="Validation_PhoneParts" xml:space="preserve">
+    <value>Complete el telefono: pais, operador y numero</value>
+  </data>
+  <data name="Usuario_Data" xml:space="preserve">
+    <value>Datos</value>
+  </data>
+  <data name="Usuario_Roles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="Account_Available" xml:space="preserve">
+    <value>Disponible</value>
+  </data>
+  <data name="Account_InUse" xml:space="preserve">
+    <value>Ya esta en uso</value>
+  </data>
+  <data name="Usuario_KeepAdmin" xml:space="preserve">
+    <value>No puede quitarse su propio rol de administrador</value>
+  </data>
+  <data name="RoleDesc_Administrator" xml:space="preserve">
+    <value>Acceso total al taller</value>
+  </data>
+  <data name="RoleDesc_Auxiliar" xml:space="preserve">
+    <value>Operacion e inventario</value>
+  </data>
+  <data name="RoleDesc_Cachier" xml:space="preserve">
+    <value>Caja y pagos</value>
+  </data>
+  <data name="RoleDesc_Collector" xml:space="preserve">
+    <value>Cobranza</value>
+  </data>
+  <data name="UserName_Suggest" xml:space="preserve">
+    <value>Proponer usuarios</value>
+  </data>
+  <data name="UserName_Others" xml:space="preserve">
+    <value>Otras opciones:</value>
+  </data>
+  <data name="UserName_Free" xml:space="preserve">
+    <value>Disponibles:</value>
+  </data>
+  <data name="Client_DocumentType" xml:space="preserve">
+    <value>Tipo de documento</value>
+  </data>
+  <data name="Client_Business" xml:space="preserve">
+    <value>Empresa</value>
+  </data>
+  <data name="AccountActivation_CaseNotice" xml:space="preserve">
+    <value>Escribalos tal como aparecen: se distinguen mayusculas y minusculas.</value>
+  </data>
+  <data name="Splash_Scan" xml:space="preserve">
+    <value>Pasando el escaner...</value>
+  </data>
+  <data name="Splash_System" xml:space="preserve">
+    <value>Revisando el sistema...</value>
+  </data>
+  <data name="Splash_Ready" xml:space="preserve">
+    <value>Todo en orden...</value>
+  </data>
+  <data name="Splash_Authorizing" xml:space="preserve">
+    <value>Autorizando</value>
+  </data>
+  <data name="Splash_Key" xml:space="preserve">
+    <value>Girando la llave...</value>
+  </data>
+  <data name="Splash_Ignition" xml:space="preserve">
+    <value>Encendiendo...</value>
+  </data>
+  <data name="Splash_Go" xml:space="preserve">
+    <value>A rodar!</value>
+  </data>
+  <data name="Password_Match" xml:space="preserve">
+    <value>Las claves coinciden</value>
+  </data>
+  <data name="Password_NoMatch" xml:space="preserve">
+    <value>Las claves no coinciden</value>
+  </data>
+  <data name="PasswordRecovery_Help" xml:space="preserve">
+    <value>Escriba su correo y su usuario. Le enviaremos un enlace para crear una clave nueva.</value>
+  </data>
+  <data name="Vehicle_Title" xml:space="preserve">
+    <value>Vehiculos</value>
+  </data>
+  <data name="Vehicle_One" xml:space="preserve">
+    <value>Vehiculo</value>
+  </data>
+  <data name="Vehicle_New" xml:space="preserve">
+    <value>Nuevo vehiculo</value>
+  </data>
+  <data name="Vehicle_Edit" xml:space="preserve">
+    <value>Editar vehiculo</value>
+  </data>
+  <data name="Vehicle_Plate" xml:space="preserve">
+    <value>Placa</value>
+  </data>
+  <data name="Vehicle_Year" xml:space="preserve">
+    <value>Ano</value>
+  </data>
+  <data name="Vehicle_Brand" xml:space="preserve">
+    <value>Marca</value>
+  </data>
+  <data name="Vehicle_Type" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Vehicle_Color" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="Vehicle_Mileage" xml:space="preserve">
+    <value>Kilometraje</value>
+  </data>
+  <data name="Vehicle_Notes" xml:space="preserve">
+    <value>Observaciones</value>
+  </data>
+  <data name="Vehicle_Vin" xml:space="preserve">
+    <value>VIN</value>
+  </data>
+  <data name="Vehicle_Select" xml:space="preserve">
+    <value>[Seleccione]</value>
+  </data>
+  <data name="Vehicle_BrandHint" xml:space="preserve">
+    <value>Escriba la marca...</value>
+  </data>
+  <data name="Vehicle_ClientHint" xml:space="preserve">
+    <value>Escriba para buscar...</value>
+  </data>
+  <data name="Vehicle_VinHint" xml:space="preserve">
+    <value>17 caracteres</value>
+  </data>
+  <data name="Vehicle_VinSearch" xml:space="preserve">
+    <value>Consultar VIN</value>
+  </data>
+  <data name="Vehicle_VinInvalid" xml:space="preserve">
+    <value>El VIN debe contener 17 caracteres validos.</value>
+  </data>
+  <data name="Vehicle_VinExists" xml:space="preserve">
+    <value>Ya existe un vehiculo registrado con este VIN.</value>
+  </data>
+  <data name="Vehicle_VinFail" xml:space="preserve">
+    <value>No fue posible consultar el VIN.</value>
+  </data>
+  <data name="Vehicle_VinNotFound" xml:space="preserve">
+    <value>No se encontro informacion para este VIN.</value>
+  </data>
+  <data name="Vehicle_VinLoaded" xml:space="preserve">
+    <value>Informacion del vehiculo cargada desde el VIN.</value>
+  </data>
+  <data name="Vehicle_SelectClient" xml:space="preserve">
+    <value>Seleccione el cliente dueno del vehiculo.</value>
+  </data>
+  <data name="Vehicle_Scan" xml:space="preserve"><value>Escanear el VIN</value></data>
+  <data name="Vehicle_ScanHint" xml:space="preserve"><value>Apunta la camara al codigo de barras del marco de la puerta del conductor</value></data>
+  <data name="Vehicle_ScanError" xml:space="preserve"><value>No se pudo abrir la camara. Revisa el permiso y usa HTTPS</value></data>
+  <data name="Vehicle_Searching" xml:space="preserve"><value>Buscando...</value></data>
+  <data name="Vehicle_PlateInUse" xml:space="preserve"><value>Esta placa tambien la tiene: {0}</value></data>
+  <data name="Vehicle_Field" xml:space="preserve"><value>Vehiculo</value></data>
+  <data name="WorkOrder_VehicleHint" xml:space="preserve"><value>Placa, VIN o cliente</value></data>
+  <data name="WorkOrder_SelectVehicle" xml:space="preserve"><value>Selecciona el vehiculo</value></data>
+  <data name="WorkOrder_OpenOrder" xml:space="preserve"><value>El vehiculo ya tiene una orden de trabajo abierta. Cierrela o cancelela antes</value></data>
+  <data name="WorkOrder_OpenOrderNumber" xml:space="preserve"><value>Este vehiculo tiene abierta la orden #{0}</value></data>
+  <data name="WorkOrder_LastVisit" xml:space="preserve"><value>Ultima visita</value></data>
+  <data name="WorkOrder_FirstVisit" xml:space="preserve"><value>Sin visitas anteriores</value></data>
+  <data name="WorkOrder_Report" xml:space="preserve"><value>Que reporta el cliente?</value></data>
+  <data name="WorkOrder_Mileage" xml:space="preserve"><value>Kilometraje de entrada</value></data>
+  <data name="WorkOrder_MileageLower" xml:space="preserve"><value>Es menor al ultimo registrado ({0} km)</value></data>
+  <data name="WorkOrder_Fuel" xml:space="preserve"><value>Nivel de combustible</value></data>
+  <data name="WorkOrder_TabReception" xml:space="preserve"><value>Recepcion</value></data>
+  <data name="WorkOrder_TabPhotos" xml:space="preserve"><value>Fotos</value></data>
+  <data name="Photo_Front" xml:space="preserve"><value>Frente</value></data>
+  <data name="Photo_Rear" xml:space="preserve"><value>Atras</value></data>
+  <data name="Photo_Left" xml:space="preserve"><value>Lado izquierdo</value></data>
+  <data name="Photo_Right" xml:space="preserve"><value>Lado derecho</value></data>
+  <data name="Photo_Dashboard" xml:space="preserve"><value>Tablero</value></data>
+  <data name="Photo_Interior" xml:space="preserve"><value>Interior</value></data>
+  <data name="Photo_Damage" xml:space="preserve"><value>Golpe</value></data>
+  <data name="Photo_Add" xml:space="preserve"><value>Agregar golpe</value></data>
+  <data name="WorkOrder_Damage" xml:space="preserve"><value>Golpes visibles</value></data>
+  <data name="WorkOrder_PhotosHint" xml:space="preserve"><value>Las fotos se guardan con la orden. Cuando se marca como recibida ya no se pueden borrar</value></data>
+  <data name="WorkOrder_PhotoPending" xml:space="preserve"><value>sin guardar</value></data>
+  <data name="WorkOrder_PhotoTaken" xml:space="preserve"><value>Esa foto ya existe en esta orden</value></data>
+  <data name="WorkOrder_PhotoLocked" xml:space="preserve"><value>La orden ya fue recibida; sus fotos no se pueden borrar</value></data>
+  <data name="WorkOrder_PhotoFail" xml:space="preserve"><value>No se pudo leer la imagen</value></data>
+  <data name="Photo_TakePhotos" xml:space="preserve"><value>Tomar fotos</value></data>
+  <data name="Photo_Shoot" xml:space="preserve"><value>Tomar la foto</value></data>
+  <data name="Photo_Skip" xml:space="preserve"><value>Saltar</value></data>
+  <data name="Photo_Done" xml:space="preserve"><value>Listo</value></data>
+  <data name="Photo_Count" xml:space="preserve"><value>Foto {0} de {1}</value></data>
+  <data name="Photo_HintSide" xml:space="preserve"><value>Encuadra todo el costado dentro de la silueta</value></data>
+  <data name="Photo_HintFrame" xml:space="preserve"><value>Encuadra esta parte del carro dentro del marco</value></data>
+  <data name="Photo_HintDamage" xml:space="preserve"><value>Acercate al golpe</value></data>
+  <data name="WorkOrder_CameraError" xml:space="preserve"><value>No se pudo abrir la camara. Revisa el permiso y usa HTTPS</value></data>
+  <data name="WorkOrder_VehicleClient" xml:space="preserve"><value>Vehiculo / Cliente</value></data>
+  <data name="WorkOrder_Payments" xml:space="preserve"><value>Abonos</value></data>
+  <data name="WorkOrder_EntryPhotos" xml:space="preserve"><value>Fotos de entrada</value></data>
+  <data name="WorkOrder_ReceivedBy" xml:space="preserve"><value>Recibido por</value></data>
+  <data name="WorkOrder_ServicesDone" xml:space="preserve"><value>{0} · {1} listos</value></data>
+  <data name="WorkOrder_Parts" xml:space="preserve"><value>Repuestos</value></data>
+  <data name="Acceptance_Signature" xml:space="preserve"><value>Firma de aceptacion</value></data>
+  <data name="Acceptance_SignHint" xml:space="preserve"><value>El cliente debe firmar dentro del recuadro</value></data>
+  <data name="Acceptance_Save" xml:space="preserve"><value>Guardar firma</value></data>
+  <data name="Acceptance_Generate" xml:space="preserve"><value>Generar aceptacion</value></data>
+  <data name="Acceptance_GenerateText" xml:space="preserve"><value>Se generara el PDF de aceptacion de esta orden terminada</value></data>
+  <data name="Acceptance_Generated" xml:space="preserve"><value>El PDF fue guardado y esta listo para firma</value></data>
+  <data name="Acceptance_View" xml:space="preserve"><value>Ver aceptacion</value></data>
+  <data name="Acceptance_Sign" xml:space="preserve"><value>Firmar aceptacion</value></data>
+  <data name="Acceptance_Signed" xml:space="preserve"><value>La firma se agrego al PDF definitivo</value></data>
+  <data name="ButtonClear" xml:space="preserve"><value>Limpiar</value></data>
+  <data name="Workshop" xml:space="preserve"><value>Taller</value></data>
+  <data name="Workshops" xml:space="preserve"><value>Talleres</value></data>
+  <data name="Select_Workshop" xml:space="preserve"><value>[Seleccione el taller]</value></data>
+  <data name="Idx_Workshop_Subtitle" xml:space="preserve"><value>Sus sedes y sus bodegas</value></data>
+  <data name="Workshop_People" xml:space="preserve"><value>Personas</value></data>
+  <data name="Workshop_New" xml:space="preserve"><value>Nuevo taller</value></data>
+  <data name="Workshop_Edit" xml:space="preserve"><value>Editar taller</value></data>
+  <data name="Workshop_Saved" xml:space="preserve"><value>El taller fue guardado</value></data>
+  <data name="Workshop_Delete" xml:space="preserve"><value>Borrar taller</value></data>
+  <data name="Workshop_DeleteAsk" xml:space="preserve"><value>Desea borrar este taller?</value></data>
+  <data name="Workshop_Required" xml:space="preserve"><value>Seleccione un taller</value></data>
+  <data name="Workshop_InUse" xml:space="preserve"><value>El taller tiene bodegas, personas u ordenes. Desactivelo</value></data>
+  <data name="Workshop_Last" xml:space="preserve"><value>Debe quedar al menos un taller activo</value></data>
+  <data name="WorkOrderStatus_Testing" xml:space="preserve"><value>En pruebas</value></data>
+  <data name="WorkOrderStatus_Done" xml:space="preserve"><value>Terminada</value></data>
+  <data name="WorkOrder_ServicesParts" xml:space="preserve"><value>Servicios y productos</value></data>
+  <data name="Part" xml:space="preserve"><value>Producto</value></data>
+  <data name="Part_WindowTitle" xml:space="preserve"><value>Repuestos del servicio</value></data>
+  <data name="Part_Search" xml:space="preserve"><value>Escriba para buscar...</value></data>
+  <data name="Part_Add" xml:space="preserve"><value>Agregar producto</value></data>
+  <data name="Part_Added" xml:space="preserve"><value>Se agrego {0}</value></data>
+  <data name="Part_Available" xml:space="preserve"><value>{0} disponibles en este taller</value></data>
+  <data name="Part_NoStockHere" xml:space="preserve"><value>No hay existencias en este taller. Hay en: {0}. Solicite un traslado</value></data>
+  <data name="Part_NoStockAnywhere" xml:space="preserve"><value>No hay existencias de este producto</value></data>
+  <data name="Part_AlreadyAdded" xml:space="preserve"><value>El producto ya esta en la orden. Use + para agregar mas</value></data>
+  <data name="Part_OtherWorkshop" xml:space="preserve"><value>Esa bodega es de otro taller</value></data>
+  <data name="Part_Less" xml:space="preserve"><value>Uno menos</value></data>
+  <data name="Part_More" xml:space="preserve"><value>Uno mas</value></data>
+  <data name="Part_Remove" xml:space="preserve"><value>Quitar producto</value></data>
+  <data name="Part_RemoveAsk" xml:space="preserve"><value>El producto vuelve al inventario</value></data>
+  <data name="Part_Edit" xml:space="preserve"><value>Editar producto</value></data>
+  <data name="Part_CurrentPrice" xml:space="preserve"><value>Actual</value></data>
+  <data name="Work_Close" xml:space="preserve"><value>Cerrar orden</value></data>
+  <data name="Work_CloseAsk" xml:space="preserve"><value>Se generara la factura por {0} y la orden ya no se podra modificar</value></data>
+  <data name="Work_Closed" xml:space="preserve"><value>La orden quedo cerrada y facturada</value></data>
+  <data name="WorkOrder_HistoryClosed" xml:space="preserve"><value>Orden cerrada y facturada</value></data>
+  <data name="Status_Tab" xml:space="preserve"><value>Estado</value></data>
+  <data name="Photos_Tab" xml:space="preserve"><value>Fotos</value></data>
+  <data name="Status_Current" xml:space="preserve"><value>Actual</value></data>
+  <data name="Status_ChangeTo" xml:space="preserve"><value>Pasar a</value></data>
+  <data name="Status_CommentHint" xml:space="preserve"><value>Escriba que se hizo o por que cambia el estado...</value></data>
+  <data name="Photo_Before" xml:space="preserve"><value>Antes</value></data>
+  <data name="Photo_After" xml:space="preserve"><value>Despues</value></data>
+  <data name="Work_CloseHint" xml:space="preserve"><value>Termine todos los servicios para cerrar la orden</value></data>
+  <data name="Status_MoveTo" xml:space="preserve"><value>Pasar el servicio a</value></data>
+  <data name="Status_Selected" xml:space="preserve"><value>Elegido</value></data>
 </root>

@@ -230,9 +230,7 @@ public class ScheduleService : IScheduleService
             if (loggedTechnicianId.HasValue)
             {
                 query = query.Where(item =>
-                    item.WorkOrderDetail!.WorkOrder!.Status != WorkOrderStatus.Draft
-                    && item.WorkOrderDetail.WorkOrder.Status != WorkOrderStatus.Received
-                    && item.WorkOrderDetail.WorkOrder.Status != WorkOrderStatus.Cancelled);
+                    item.WorkOrderDetail!.WorkOrder!.Status != WorkOrderStatus.Cancelled);
             }
 
             var events = await query

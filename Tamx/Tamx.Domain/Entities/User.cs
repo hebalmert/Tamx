@@ -36,6 +36,9 @@ public class User : IdentityUser
 
     public int? CorporationId { get; set; }
 
+    //Taller que el administrador tiene seleccionado
+    public Guid? WorkshopId { get; set; }
+
     //Relaciones
     public Corporation? Corporation { get; set; }
 

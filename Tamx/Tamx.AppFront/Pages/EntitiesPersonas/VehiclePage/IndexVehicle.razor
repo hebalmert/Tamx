@@ -3,11 +3,12 @@
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
 <div class="container pt-4">
-    <div class="card p-4 mb-5 tamx-index-card">
-        <StandardIndexHeader Icon="fa fa-car"
-                             Title="Vehículos"
-                             Description="@Localizer["Idx_Vehicle_Subtitle"]" />
+    <IndexBanner Icon="fa fa-car"
+                 Title="@Localizer[nameof(Resource.Vehicle_Title)]"
+                 Description="@Localizer["Idx_Vehicle_Subtitle"]"
+                 Count="TotalRecords" />
 
+    <div class="card p-4 mb-5 tamx-index-card">
         <div class="row align-items-center mb-3">
             <div class="col-md-3 d-flex justify-content-start">
                 <ButtonFormNew Style="width:130px" OnClick="() => ShowModalAsync()" />
@@ -17,50 +18,63 @@
             </div>
         </div>
 
-        <hr />
-
-        <GenericList MyList="Vehicles">
-            <Body>
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Placa</th>
-                                <th>Vehículo</th>
-                                <th>Cliente</th>
-                                <th>Kilometraje</th>
-                                <th>Activo</th>
-                                <th></th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Vehicles!)
-                            {
-                                <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.VehicleId, true)">
-                                    <td>@item.Plate</td>
-                                    <td>@item.Brand @item.Model</td>
-                                    <td>@GetClientName(item)</td>
-                                    <td>@item.Mileage</td>
-                                    <td>
-                                        <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
-                                    </td>
-                                    <td @ondblclick:stopPropagation style="width:1px">
-                                        <ButtonEdit OnClick="() => ShowModalAsync(item.VehicleId, true)" />
-                                    </td>
-                                    <td @ondblclick:stopPropagation style="width:1px">
-                                        <ButtonDelete OnClick="() => DeleteAsync(item.VehicleId)" />
-                                    </td>
+        <div class="tamx-grid">
+            <GenericList MyList="Vehicles">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>@Localizer[nameof(Resource.Vehicle_Plate)]</th>
+                                    <th>@Localizer[nameof(Resource.Vehicle_One)]</th>
+                                    <th>@Localizer[nameof(Resource.Client)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Vehicle_Mileage)]</th>
+                                    <th>@Localizer[nameof(Resource.Status)]</th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </Body>
-        </GenericList>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Vehicles!)
+                                {
+                                    <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.VehicleId, true)">
+                                        <td><span class="plate-tag">@item.Plate</span></td>
+                                        <td>
+                                            <span class="tamx-grid__name">@item.Brand @item.Model</span>
+                                            <small class="d-block text-muted">@Summary(item)</small>
+                                        </td>
+                                        <td>@item.ClientName</td>
+                                        <td class="text-end">@item.Mileage?.ToString("N0")</td>
+                                        <td>
+                                            <span class="acc-pill @(item.Active ? "is-on" : "is-off")">
+                                                @Localizer[item.Active ? nameof(Resource.Active) : nameof(Resource.Inactive)]
+                                            </span>
+                                        </td>
+                                        <td @ondblclick:stopPropagation style="width:1px">
+                                            <ButtonGeneric Icon="fa fa-clock-rotate-left"
+                                                           TooTip="@Localizer[nameof(Resource.History)]"
+                                                           OnClick="() => ShowHistory(item.VehicleId)" />
+                                        </td>
+                                        <td @ondblclick:stopPropagation style="width:1px">
+                                            <ButtonEdit OnClick="() => ShowModalAsync(item.VehicleId, true)" />
+                                        </td>
+                                        <td @ondblclick:stopPropagation style="width:1px">
+                                            <ButtonDelete OnClick="() => DeleteAsync(item.VehicleId)" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
 
-        <hr />
-
-        <Pagination CurrentPage="CurrentPage" SelectedPage="SelectedPage" TotalPages="TotalPages" />
+            <div class="tamx-grid__foot">
+                <Pagination CurrentPage="CurrentPage"
+                            SelectedPage="SelectedPage"
+                            TotalPages="TotalPages" />
+            </div>
+        </div>
     </div>
 </div>

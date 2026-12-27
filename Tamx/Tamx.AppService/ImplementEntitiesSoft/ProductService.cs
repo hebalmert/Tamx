@@ -202,46 +202,57 @@ public class ProductService : IProductService
 
     public async Task<ActionResponse<Product>> AddAsync(Product model, string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user == null)
-        {
-            return Fail<Product>(nameof(Resource.Generic_AuthIdFail));
-        }
-
-        if (string.IsNullOrWhiteSpace(model.Name) ||
-            model.ProductCategoryId == Guid.Empty)
-        {
-            return Fail<Product>(nameof(Resource.Generic_InvalidModel));
-        }
-
-        if (!await CategoryExistsAsync(model.ProductCategoryId, user.CorporationId!.Value))
-        {
-            return Fail<Product>(nameof(Resource.Generic_IdNotFound));
-        }
-
-        if (model.TaxId.HasValue && !await TaxExistsAsync(model.TaxId.Value, user.CorporationId.Value))
-        {
-            return Fail<Product>(nameof(Resource.Generic_IdNotFound));
-        }
-
-        model.Name = model.Name.Trim();
-        model.Description = string.IsNullOrWhiteSpace(model.Description)
-            ? null
-            : model.Description.Trim();
-        model.CorporationId = user.CorporationId.Value;
-        SetGains(model);
+        //Solo las fotos subidas en esta llamada: si algo falla se borran
+        List<string> uploaded = [];
 
         try
         {
-            await _transaction.BeginTransactionAsync();
+            var user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+            {
+                return Fail<Product>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            if (string.IsNullOrWhiteSpace(model.Name) ||
+                model.ProductCategoryId == Guid.Empty)
+            {
+                return Fail<Product>(nameof(Resource.Generic_InvalidModel));
+            }
+
+            if (!await CategoryExistsAsync(model.ProductCategoryId, user.CorporationId!.Value))
+            {
+                return Fail<Product>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            if (model.TaxId.HasValue && !await TaxExistsAsync(model.TaxId.Value, user.CorporationId.Value))
+            {
+                return Fail<Product>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            model.Name = model.Name.Trim();
+            model.Description = string.IsNullOrWhiteSpace(model.Description)
+                ? null
+                : model.Description.Trim();
+            model.CorporationId = user.CorporationId.Value;
+            SetGains(model);
+
+            model.Imagen1 = null;
+            model.Imagen2 = null;
 
             if (!string.IsNullOrWhiteSpace(model.ImgBase64_1))
+            {
                 model.Imagen1 = await SaveImageAsync(model.ImgBase64_1, null);
+                uploaded.Add(model.Imagen1);
+            }
 
             if (!string.IsNullOrWhiteSpace(model.ImgBase64_2))
+            {
                 model.Imagen2 = await SaveImageAsync(model.ImgBase64_2, null);
+                uploaded.Add(model.Imagen2);
+            }
 
+            await _transaction.BeginTransactionAsync();
             _context.Products.Add(model);
             await _transaction.SaveChangesAsync();
             await _transaction.CommitTransactionAsync();
@@ -251,108 +262,140 @@ public class ProductService : IProductService
         catch (Exception exception)
         {
             await _transaction.RollbackTransactionAsync();
-            await RemoveImageAsync(model.Imagen1);
-            await RemoveImageAsync(model.Imagen2);
+            await RemoveImagesAsync(uploaded);
             return await _errors.HandleErrorAsync<Product>(exception);
         }
     }
 
     public async Task<ActionResponse<Product>> UpdateAsync(Product model, string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user == null)
-        {
-            return Fail<Product>(nameof(Resource.Generic_AuthIdFail));
-        }
-
-        var current = await _context.Products
-            .FirstOrDefaultAsync(x =>
-                x.ProductId == model.ProductId &&
-                x.CorporationId == user.CorporationId);
-
-        if (current == null)
-        {
-            return Fail<Product>(nameof(Resource.Generic_IdNotFound));
-        }
-
-        if (string.IsNullOrWhiteSpace(model.Name) ||
-            model.ProductCategoryId == Guid.Empty)
-        {
-            return Fail<Product>(nameof(Resource.Generic_InvalidModel));
-        }
-
-        if (!await CategoryExistsAsync(model.ProductCategoryId, user.CorporationId!.Value))
-        {
-            return Fail<Product>(nameof(Resource.Generic_IdNotFound));
-        }
-
-        if (model.TaxId.HasValue && !await TaxExistsAsync(model.TaxId.Value, user.CorporationId.Value))
-        {
-            return Fail<Product>(nameof(Resource.Generic_IdNotFound));
-        }
-
-        current.ProductCategoryId = model.ProductCategoryId;
-        current.Name = model.Name.Trim();
-        current.Description = string.IsNullOrWhiteSpace(model.Description)
-            ? null
-            : model.Description.Trim();
-        current.Cost = model.Cost;
-        current.Price = model.Price;
-        current.Price2 = model.Price2;
-        current.Price3 = model.Price3;
-        SetGains(current);
-        current.TaxId = model.TaxId;
-        current.Active = model.Active;
-
-        if (!string.IsNullOrWhiteSpace(model.ImgBase64_1))
-            current.Imagen1 = await SaveImageAsync(model.ImgBase64_1, current.Imagen1);
-
-        if (!string.IsNullOrWhiteSpace(model.ImgBase64_2))
-            current.Imagen2 = await SaveImageAsync(model.ImgBase64_2, current.Imagen2);
+        //Fotos nuevas (no las que se reemplazan): si algo falla se borran
+        List<string> uploaded = [];
 
         try
         {
+            var user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+            {
+                return Fail<Product>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            var current = await _context.Products
+                .FirstOrDefaultAsync(x =>
+                    x.ProductId == model.ProductId &&
+                    x.CorporationId == user.CorporationId);
+
+            if (current == null)
+            {
+                return Fail<Product>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            if (string.IsNullOrWhiteSpace(model.Name) ||
+                model.ProductCategoryId == Guid.Empty)
+            {
+                return Fail<Product>(nameof(Resource.Generic_InvalidModel));
+            }
+
+            if (!await CategoryExistsAsync(model.ProductCategoryId, user.CorporationId!.Value))
+            {
+                return Fail<Product>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            if (model.TaxId.HasValue && !await TaxExistsAsync(model.TaxId.Value, user.CorporationId.Value))
+            {
+                return Fail<Product>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            await _transaction.BeginTransactionAsync();
+            current.ProductCategoryId = model.ProductCategoryId;
+            current.Name = model.Name.Trim();
+            current.Description = string.IsNullOrWhiteSpace(model.Description)
+                ? null
+                : model.Description.Trim();
+            current.Cost = model.Cost;
+            current.Price = model.Price;
+            current.Price2 = model.Price2;
+            current.Price3 = model.Price3;
+            SetGains(current);
+            current.TaxId = model.TaxId;
+            current.Active = model.Active;
+
+            if (!string.IsNullOrWhiteSpace(model.ImgBase64_1))
+            {
+                bool isNew = current.Imagen1 == null;
+                current.Imagen1 = await SaveImageAsync(model.ImgBase64_1, current.Imagen1);
+                if (isNew) uploaded.Add(current.Imagen1);
+            }
+
+            if (!string.IsNullOrWhiteSpace(model.ImgBase64_2))
+            {
+                bool isNew = current.Imagen2 == null;
+                current.Imagen2 = await SaveImageAsync(model.ImgBase64_2, current.Imagen2);
+                if (isNew) uploaded.Add(current.Imagen2);
+            }
+
             await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
             return Success(current);
         }
         catch (Exception exception)
         {
+            await _transaction.RollbackTransactionAsync();
+            await RemoveImagesAsync(uploaded);
             return await _errors.HandleErrorAsync<Product>(exception);
         }
     }
 
     public async Task<ActionResponse<bool>> DeleteAsync(Guid id, string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user == null)
-        {
-            return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
-        }
-
-        var model = await _context.Products
-            .FirstOrDefaultAsync(x =>
-                x.ProductId == id &&
-                x.CorporationId == user.CorporationId);
-
-        if (model == null)
-        {
-            return Fail<bool>(nameof(Resource.Generic_IdNotFound));
-        }
-
         try
         {
+            var user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+            {
+                return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            var model = await _context.Products
+                .FirstOrDefaultAsync(x =>
+                    x.ProductId == id &&
+                    x.CorporationId == user.CorporationId);
+
+            if (model == null)
+            {
+                return Fail<bool>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            await _transaction.BeginTransactionAsync();
             _context.Products.Remove(model);
             await _transaction.SaveChangesAsync();
-            await RemoveImageAsync(model.Imagen1);
-            await RemoveImageAsync(model.Imagen2);
+            await _transaction.CommitTransactionAsync();
+            await RemoveImagesAsync([model.Imagen1, model.Imagen2]);
 
             return Success(true);
         }
         catch (Exception exception)
         {
+            await _transaction.RollbackTransactionAsync();
             return await _errors.HandleErrorAsync<bool>(exception);
+        }
+    }
+
+    //Limpieza de fotos: un fallo aqui deja un archivo suelto, nunca datos a medias
+    private async Task RemoveImagesAsync(IEnumerable<string?> names)
+    {
+        foreach (string? name in names)
+        {
+            try
+            {
+                await RemoveImageAsync(name);
+            }
+            catch (Exception exception)
+            {
+                await _errors.HandleErrorAsync<bool>(exception);
+            }
         }
     }
 

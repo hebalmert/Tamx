@@ -176,14 +176,29 @@
                         <NavLink class="nav-link text-white nav-subitem" href="/productcategories">
                             <span class="fa fa-cubes nav-subicon me-2"></span> Categorías/Productos
                         </NavLink>
-                        <NavLink class="nav-link text-white nav-subitem" href="/productstorages">
-                            <span class="fa fa-building nav-subicon me-2"></span> Bodegas
+                        <NavLink class="nav-link text-white nav-subitem" href="/suppliers">
+                            <span class="fa fa-truck nav-subicon me-2"></span> @Localizer[nameof(Resource.Menu_Suppliers)]
                         </NavLink>
-                        <NavLink class="nav-link text-white nav-subitem" href="/inventory">
-                            <span class="fa fa-warehouse nav-subicon me-2"></span> Inventario y auditoría
+                        <NavLink class="nav-link text-white nav-subitem" href="/productstorages">
+                            <span class="fa fa-building nav-subicon me-2"></span> @Localizer[nameof(Resource.Menu_Warehouses)]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/purchases">
-                            <span class="fa fa-shopping-cart nav-subicon me-2"></span> Compras
+                            <span class="fa fa-shopping-cart nav-subicon me-2"></span> @Localizer[nameof(Resource.Menu_Purchases)]
+                        </NavLink>
+
+                        <hr class="border-top border-light opacity-50 my-2" />
+
+                        <NavLink class="nav-link text-white nav-subitem" href="/inventory" Match="NavLinkMatch.All">
+                            <span class="fa fa-warehouse nav-subicon me-2"></span> @Localizer[nameof(Resource.Inv_Inventory)]
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/inventory/transfers">
+                            <span class="fa fa-right-left nav-subicon me-2"></span> @Localizer[nameof(Resource.Inv_Transfers)]
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/inventory/removals">
+                            <span class="fa fa-box-open nav-subicon me-2"></span> @Localizer[nameof(Resource.Inv_Removals)]
+                        </NavLink>
+                        <NavLink class="nav-link text-white nav-subitem" href="/inventory/movements">
+                            <span class="fa fa-clock-rotate-left nav-subicon me-2"></span> @Localizer[nameof(Resource.Inv_Movements)]
                         </NavLink>
                     }
                 </div>
@@ -287,6 +302,12 @@
 
                     @if (expandSubMenu2)
                     {
+                        <NavLink class="nav-link text-white nav-subitem" href="/workshops">
+                            <span class="fa fa-industry nav-subicon me-2"></span> @Localizer[nameof(Resource.Workshops)]
+                        </NavLink>
+
+                        <hr class="border-top border-light opacity-50 my-2" />
+
                         <NavLink class="nav-link text-white nav-subitem" href="/usuarios">
                             <span class="fa fa-user nav-subicon me-2"></span> User
                         </NavLink>

@@ -1,0 +1,15 @@
+<div class="vin-scanner">
+    <div class="vin-scanner__box">
+        <strong>@Localizer[nameof(Resource.Vehicle_Scan)]</strong>
+        <div id="vin-reader"></div>
+        @if (HasError)
+        {
+            <p class="text-danger">@Localizer[nameof(Resource.Vehicle_ScanError)]</p>
+        }
+        else
+        {
+            <p>@Localizer[nameof(Resource.Vehicle_ScanHint)]</p>
+        }
+        <ButtonFormBack OnClick="OnClose" />
+    </div>
+</div>

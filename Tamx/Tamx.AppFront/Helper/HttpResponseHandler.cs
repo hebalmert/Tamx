@@ -105,8 +105,9 @@ public class HttpResponseHandler
                 break;
 
             case HttpStatusCode.ServiceUnavailable:
-                title = Localizer[nameof(Resource.httpCode_ServiceTitle)];
-                message = Localizer[nameof(Resource.httpCode_ServiceMsg)];
+                bool noConnection = responseHttp.HttpResponseMessage.ReasonPhrase == ConnectionHandler.NoConnection;
+                title = Localizer[noConnection ? nameof(Resource.Http_NoConnectionTitle) : nameof(Resource.httpCode_ServiceTitle)];
+                message = Localizer[noConnection ? nameof(Resource.Http_NoConnectionMsg) : nameof(Resource.httpCode_ServiceMsg)];
                 icon = SweetAlertIcon.Warning;
                 break;
 

@@ -12,7 +12,7 @@
             <div class="col-md-6">
                 <div class="input-group">
                     <span class="input-group-text" style="width:150px">Vehículo</span>
-                    <select class="form-select" @onchange="VehicleChanged">
+                    <select class="form-select" value="@VehicleId" @onchange="VehicleChanged">
                         @foreach (var item in Vehicles ?? [])
                         {
                             <option value="@item.Value">@item.Name</option>

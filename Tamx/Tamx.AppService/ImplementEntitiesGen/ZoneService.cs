@@ -79,113 +79,157 @@ public class ZoneService : IZoneService
 
     public async Task<ActionResponse<IEnumerable<Zone>>> ComboAsync(int cityId, string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user == null)
-            return Fail<IEnumerable<Zone>>(nameof(Resource.Generic_AuthIdFail));
-
-        var zones = await _context.Zones
-            .AsNoTracking()
-            .Where(zone => zone.CorporationId == user.CorporationId
-                        && zone.CityId == cityId
-                        && zone.Active)
-            .OrderBy(zone => zone.ZoneName)
-            .ToListAsync();
-
-        zones.Insert(0, new Zone
+        try
         {
-            ZoneId = Guid.Empty,
-            ZoneName = _localizer[nameof(Resource.Select_Zone)].Value
-        });
+            var user = await GetCorporateUserAsync(username);
 
-        return Success<IEnumerable<Zone>>(zones);
+            if (user == null)
+                return Fail<IEnumerable<Zone>>(nameof(Resource.Generic_AuthIdFail));
+
+            var zones = await _context.Zones
+                .AsNoTracking()
+                .Where(zone => zone.CorporationId == user.CorporationId
+                            && zone.CityId == cityId
+                            && zone.Active)
+                .OrderBy(zone => zone.ZoneName)
+                .ToListAsync();
+
+            zones.Insert(0, new Zone
+            {
+                ZoneId = Guid.Empty,
+                ZoneName = _localizer[nameof(Resource.Select_Zone)].Value
+            });
+
+            return Success<IEnumerable<Zone>>(zones);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<IEnumerable<Zone>>(exception);
+        }
     }
 
     public async Task<ActionResponse<Zone>> GetAsync(Guid id, string username)
     {
-        var user = await GetCorporateUserAsync(username);
+        try
+        {
+            var user = await GetCorporateUserAsync(username);
 
-        if (user == null)
-            return Fail<Zone>(nameof(Resource.Generic_AuthIdFail));
+            if (user == null)
+                return Fail<Zone>(nameof(Resource.Generic_AuthIdFail));
 
-        var zone = await _context.Zones
-            .AsNoTracking()
-            .Include(item => item.State)
-            .Include(item => item.City)
-            .FirstOrDefaultAsync(item => item.ZoneId == id
-                                      && item.CorporationId == user.CorporationId);
+            var zone = await _context.Zones
+                .AsNoTracking()
+                .Include(item => item.State)
+                .Include(item => item.City)
+                .FirstOrDefaultAsync(item => item.ZoneId == id
+                                          && item.CorporationId == user.CorporationId);
 
-        return zone == null
-            ? Fail<Zone>(nameof(Resource.Generic_IdNotFound))
-            : Success(zone);
+            return zone == null
+                ? Fail<Zone>(nameof(Resource.Generic_IdNotFound))
+                : Success(zone);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<Zone>(exception);
+        }
     }
 
     public async Task<ActionResponse<Zone>> AddAsync(Zone model, string username)
     {
-        var user = await GetCorporateUserAsync(username);
-
-        if (user == null)
-            return Fail<Zone>(nameof(Resource.Generic_AuthIdFail));
-
-        if (string.IsNullOrWhiteSpace(model.ZoneName)
-            || model.StateId <= 0
-            || model.CityId <= 0)
+        try
         {
-            return Fail<Zone>(nameof(Resource.Generic_InvalidModel));
+            var user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+                return Fail<Zone>(nameof(Resource.Generic_AuthIdFail));
+
+            if (string.IsNullOrWhiteSpace(model.ZoneName)
+                || model.StateId <= 0
+                || model.CityId <= 0)
+            {
+                return Fail<Zone>(nameof(Resource.Generic_InvalidModel));
+            }
+
+            model.ZoneId = Guid.Empty;
+            model.ZoneName = model.ZoneName.Trim();
+            model.CorporationId = user.CorporationId!.Value;
+
+            await _transaction.BeginTransactionAsync();
+            _context.Zones.Add(model);
+            await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
+
+            return Success(model);
         }
-
-        model.ZoneId = Guid.Empty;
-        model.ZoneName = model.ZoneName.Trim();
-        model.CorporationId = user.CorporationId!.Value;
-
-        _context.Zones.Add(model);
-        await _transaction.SaveChangesAsync();
-
-        return Success(model);
+        catch (Exception exception)
+        {
+            await _transaction.RollbackTransactionAsync();
+            return await _errors.HandleErrorAsync<Zone>(exception);
+        }
     }
 
     public async Task<ActionResponse<Zone>> UpdateAsync(Zone model, string username)
     {
-        var user = await GetCorporateUserAsync(username);
+        try
+        {
+            var user = await GetCorporateUserAsync(username);
 
-        if (user == null)
-            return Fail<Zone>(nameof(Resource.Generic_AuthIdFail));
+            if (user == null)
+                return Fail<Zone>(nameof(Resource.Generic_AuthIdFail));
 
-        var zone = await _context.Zones
-            .FirstOrDefaultAsync(item => item.ZoneId == model.ZoneId
-                                      && item.CorporationId == user.CorporationId);
+            var zone = await _context.Zones
+                .FirstOrDefaultAsync(item => item.ZoneId == model.ZoneId
+                                          && item.CorporationId == user.CorporationId);
 
-        if (zone == null)
-            return Fail<Zone>(nameof(Resource.Generic_IdNotFound));
+            if (zone == null)
+                return Fail<Zone>(nameof(Resource.Generic_IdNotFound));
 
-        zone.StateId = model.StateId;
-        zone.CityId = model.CityId;
-        zone.ZoneName = model.ZoneName.Trim();
-        zone.Active = model.Active;
+            await _transaction.BeginTransactionAsync();
+            zone.StateId = model.StateId;
+            zone.CityId = model.CityId;
+            zone.ZoneName = model.ZoneName.Trim();
+            zone.Active = model.Active;
 
-        await _transaction.SaveChangesAsync();
+            await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
 
-        return Success(zone);
+            return Success(zone);
+        }
+        catch (Exception exception)
+        {
+            await _transaction.RollbackTransactionAsync();
+            return await _errors.HandleErrorAsync<Zone>(exception);
+        }
     }
 
     public async Task<ActionResponse<bool>> DeleteAsync(Guid id, string username)
     {
-        var user = await GetCorporateUserAsync(username);
+        try
+        {
+            var user = await GetCorporateUserAsync(username);
 
-        if (user == null)
-            return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
+            if (user == null)
+                return Fail<bool>(nameof(Resource.Generic_AuthIdFail));
 
-        var zone = await _context.Zones
-            .FirstOrDefaultAsync(item => item.ZoneId == id
-                                      && item.CorporationId == user.CorporationId);
+            var zone = await _context.Zones
+                .FirstOrDefaultAsync(item => item.ZoneId == id
+                                          && item.CorporationId == user.CorporationId);
 
-        if (zone == null)
-            return Fail<bool>(nameof(Resource.Generic_IdNotFound));
+            if (zone == null)
+                return Fail<bool>(nameof(Resource.Generic_IdNotFound));
 
-        _context.Zones.Remove(zone);
-        await _transaction.SaveChangesAsync();
+            await _transaction.BeginTransactionAsync();
+            _context.Zones.Remove(zone);
+            await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
 
-        return Success(true);
+            return Success(true);
+        }
+        catch (Exception exception)
+        {
+            await _transaction.RollbackTransactionAsync();
+            return await _errors.HandleErrorAsync<bool>(exception);
+        }
     }
 
     private async Task<User?> GetCorporateUserAsync(string username)

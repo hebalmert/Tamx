@@ -1,0 +1,65 @@
+﻿@using Tamx.Domain.EntitiesInvenDTO
+
+<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-dialog-centered tamx-modal-compact">
+        <div class="modal-content tamx-modal-content position-relative">
+            <StandardModalHeader Title="@Localizer[nameof(Resource.Inv_QuickHistory)]"
+                                 OnClose="CloseAsync" />
+
+            <div class="p-4">
+                <div class="quick-head">
+                    <div>
+                        <b>@ProductName</b>
+                        <small><i class="fa fa-warehouse me-1"></i>@StorageName</small>
+                    </div>
+                    <div class="quick-head__stock">
+                        <small>@Localizer[nameof(Resource.Inv_Stock)]</small>
+                        <b class="@(Stock <= 0 ? "text-danger" : "")">@Stock.ToString("#,##0.##")</b>
+                    </div>
+                </div>
+
+                <div class="tamx-grid">
+                    <GenericList MyList="Movements">
+                        <Body>
+                            <div class="table-responsive">
+                                <table class="table table-hover table-striped align-middle mb-0">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>@Localizer[nameof(Resource.Inv_Date)]</th>
+                                            <th>@Localizer[nameof(Resource.Inv_Type)]</th>
+                                            <th class="text-end">@Localizer[nameof(Resource.Inv_Change)]</th>
+                                            <th class="text-end">@Localizer[nameof(Resource.Inv_Balance)]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (InventoryMovementDTO item in Movements!)
+                                        {
+                                            decimal change = item.StockAfter - item.StockBefore;
+
+                                            <tr>
+                                                <td>@item.DateCreated.ToLocalTime().ToString("g")</td>
+                                                <td><span class="acc-pill @(change < 0 ? "is-out" : "is-on")">@Enums.GetLocalizedName(item.MovementType)</span></td>
+                                                <td class="text-end tamx-grid__qty @(change < 0 ? "text-danger" : "")">@change.ToString("+#,##0.##;-#,##0.##;0")</td>
+                                                <td class="text-end">@item.StockAfter.ToString("#,##0.##")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </Body>
+                    </GenericList>
+                </div>
+
+                <div class="text-muted small mt-2">@Localizer[nameof(Resource.Inv_LastMovements)]</div>
+
+                <div class="d-flex flex-wrap justify-content-between gap-2 mt-3">
+                    <ButtonFormBack OnClick="CloseAsync" />
+                    <ButtonFormSaveOnClick TooTip="@Localizer[nameof(Resource.Inv_ViewAllMovements)]"
+                                           Icon="fa fa-clock-rotate-left"
+                                           Style="width:auto"
+                                           OnClick="ViewAllAsync" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

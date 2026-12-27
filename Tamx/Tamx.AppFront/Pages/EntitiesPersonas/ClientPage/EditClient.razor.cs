@@ -96,8 +96,8 @@ public partial class EditClient
             }
 
             await Alerts.FireAsync(
-                "Re-Email",
-                "Correo de activación enviado correctamente.",
+                Localizer[nameof(Resource.ButtonResendEmail)],
+                Localizer[nameof(Resource.ResendEmail_Success)],
                 SweetAlertIcon.Success);
         }
         finally

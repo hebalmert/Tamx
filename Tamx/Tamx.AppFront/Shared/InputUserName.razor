@@ -1,0 +1,35 @@
+﻿@* Casilla del usuario de login con la varita. ChildContent queda al lado (el correo) y las opciones salen debajo, a lo ancho *@
+<div class="@FieldCss">
+    @Label
+    <div class="input-group user-group @StatusCss">
+        @Prefix
+        <InputText class="form-control" Value="@Value" ValueChanged="TypedAsync" ValueExpression="ValueExpression!" disabled="@ReadOnly" />
+        @if (!ReadOnly)
+        {
+            <button type="button" class="user-wand" title="@Localizer[nameof(Resource.UserName_Suggest)]" @onclick="SuggestAsync">
+                <i class="fa fa-wand-magic-sparkles"></i>
+            </button>
+        }
+    </div>
+    <ValidationMessage For="ValueExpression" />
+    @if (IsFree is not null)
+    {
+        <div class="small mt-1 @(IsFree.Value ? "text-success" : "text-danger")">
+            <i class="fa @(IsFree.Value ? "fa-circle-check" : "fa-circle-xmark") me-1"></i>
+            @Localizer[IsFree.Value ? nameof(Resource.Account_Available) : nameof(Resource.Account_InUse)]
+        </div>
+    }
+</div>
+
+@ChildContent
+
+@if (Options.Count > 0)
+{
+    <div class="user-options">
+        <span>@Localizer[IsFree == false ? nameof(Resource.UserName_Free) : nameof(Resource.UserName_Others)]</span>
+        @foreach (string option in Options)
+        {
+            <button type="button" class="user-chip" @onclick="() => UseAsync(option)">@option</button>
+        }
+    </div>
+}

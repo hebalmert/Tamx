@@ -1,0 +1,10 @@
+<GenericSelectWrapper Tmodel="GuidItemModel" Items="Workshops">
+    <Body>
+        <select class="form-select field" value="@Value" @onchange="Changed">
+            @foreach (var item in Workshops!)
+            {
+                <option value="@item.Value">@item.Name</option>
+            }
+        </select>
+    </Body>
+</GenericSelectWrapper>

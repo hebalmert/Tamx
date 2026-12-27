@@ -1,3 +1,5 @@
+using Tamx.Domain.EntitiesSoftDTO;
+using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.AppService.InterfacesEntitiesSoft;
 using Tamx.AppServiceX.InterfaceEntitiesSoft;
 using Tamx.Domain.EntitiesSoft;
@@ -14,9 +16,9 @@ public class WorkOrderDetailPartServiceX : IWorkOrderDetailPartServiceX
         _service = service;
     }
 
-    public Task<ActionResponse<IEnumerable<WorkOrderDetailPart>>> GetAsync(Guid workOrderDetailId, string username)
+    public Task<ActionResponse<PartEditDTO>> GetAsync(Guid id, string username)
     {
-        return _service.GetAsync(workOrderDetailId, username);
+        return _service.GetAsync(id, username);
     }
 
     public Task<ActionResponse<WorkOrderDetailPart>> AddAsync(WorkOrderDetailPart model, string username)
@@ -33,4 +35,20 @@ public class WorkOrderDetailPartServiceX : IWorkOrderDetailPartServiceX
     {
         return _service.DeleteAsync(id, username);
     }
+
+    public Task<ActionResponse<IEnumerable<GuidItemModel>>> ProductsAsync(string? filter, string username)
+    {
+        return _service.ProductsAsync(filter, username);
+    }
+
+    public Task<ActionResponse<PartAvailabilityDTO>> GetAvailabilityAsync(Guid workOrderId, Guid productId, string username)
+    {
+        return _service.GetAvailabilityAsync(workOrderId, productId, username);
+    }
+
+    public Task<ActionResponse<bool>> ChangeQuantityAsync(Guid id, int change, string username)
+    {
+        return _service.ChangeQuantityAsync(id, change, username);
+    }
+
 }

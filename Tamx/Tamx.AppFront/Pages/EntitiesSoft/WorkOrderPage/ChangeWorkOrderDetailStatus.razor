@@ -1,80 +1,92 @@
-@inherits ComponentBase
-
-<div class="modal fade show d-block"
-     tabindex="-1"
-     style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
-    <div class="modal-dialog modal-dialog-centered">
+﻿<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-dialog-centered modal-lg tamx-modal-wide">
         <div class="modal-content tamx-modal-content position-relative">
             <StandardModalHeader Title="@Title"
                                  OnClose="Return" />
 
-            <GenericSelectWrapper Tmodel="IntItemModel" Items="StatusOptions">
-                <Body>
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:110px">
-                            @Localizer[nameof(Resource.WorkOrder_Status)]
-                        </span>
-                        <select class="form-select"
-                                value="@((int)Model.Status)"
-                                @onchange="StatusChanged">
-                            @foreach (var item in StatusOptions ?? [])
+            <form class="product-form" @onsubmit:preventDefault>
+                <div class="product-grid status-grid">
+                    <div class="product-side">
+                        <i class="fa fa-screwdriver-wrench product-side__icon transfer-icon" aria-hidden="true"></i>
+                        <div class="transfer-name">@ServiceName</div>
+                        <div class="transfer-category">@OrderInfo</div>
+
+                        @if (!string.IsNullOrWhiteSpace(TechnicianName))
+                        {
+                            <div class="side-box">
+                                <label>@Localizer[nameof(Resource.WorkOrder_Technician)]</label>
+                                <div class="transfer-from"><i class="fa fa-user-gear me-2" aria-hidden="true"></i>@TechnicianName</div>
+                            </div>
+                        }
+
+                        <div class="side-box text-center">
+                            <label>@Localizer[nameof(Resource.Status_Current)]</label>
+                            <div class="status-current">@StatusName(CurrentStatus)</div>
+                        </div>
+                    </div>
+
+                    <div class="product-data">
+                        <div class="price-tabs">
+                            <ul class="nav nav-tabs mb-3">
+                                <TabItem Text="@Localizer[nameof(Resource.Status_Tab)]" Icon="fa fa-list-check"
+                                         IsActive="@(SelectedTab == 1)" OnClick="() => SelectedTab = 1" />
+                                <TabItem Text="@($"{Localizer[nameof(Resource.Photos_Tab)]} ({PhotoCount}/4)")" Icon="fa fa-camera"
+                                         IsActive="@(SelectedTab == 2)" OnClick="() => SelectedTab = 2" />
+                            </ul>
+                        </div>
+
+                        <div class="@(SelectedTab == 1 ? "" : "d-none")">
+                            @if (StatusOptions is null)
                             {
-                                <option value="@item.Value">@item.Name</option>
+                                <Loading />
                             }
-                        </select>
-                    </div>
-                </Body>
-            </GenericSelectWrapper>
+                            else
+                            {
+                                <label class="field-label">@Localizer[nameof(Resource.Status_MoveTo)]</label>
+                                <div class="status-track">
+                                    @foreach (var step in Steps)
+                                    {
+                                        @if (step != Steps[0])
+                                        {
+                                            <i class="fa fa-chevron-right" aria-hidden="true"></i>
+                                        }
 
-            <div class="input-group mt-3">
-                <span class="input-group-text" style="width:110px">
-                    @Localizer[nameof(Resource.Comment)]
-                </span>
-                <InputTextArea class="form-control"
-                               rows="3"
-                               @bind-Value="Model.Comment" />
-            </div>
+                                        <StatusStep Text="@StatusName(step)"
+                                                    Icon="@StepIcon(step)"
+                                                    Label="@StepLabel(step)"
+                                                    CssClass="@StepCss(step)"
+                                                    Disabled="@(!CanSelect(step))"
+                                                    OnClick="() => Model.Status = step" />
+                                    }
+                                </div>
 
-            <div class="mt-3">
-                <div class="d-flex gap-3 align-items-center">
-                    <span class="input-group-text" style="width:110px">Fotos</span>
-                    <div class="d-flex align-items-center gap-1">
-                        <ButtonGeneric Icon="fa fa-clock-rotate-left"
-                                       TooTip="Antes"
-                                       OnClick="() => ToggleGallery(WorkOrderImageType.Before)" />
-                        <span>Antes</span>
-                    </div>
-                    <div class="d-flex align-items-center gap-1">
-                        <ButtonGeneric Icon="fa fa-circle-check"
-                                       TooTip="Despues"
-                                       OnClick="() => ToggleGallery(WorkOrderImageType.After)" />
-                        <span>Despues</span>
+                                <label class="field-label">@Localizer[nameof(Resource.Comment)]</label>
+                                <InputTextArea class="form-control status-comment" rows="7"
+                                               placeholder="@Localizer[nameof(Resource.Status_CommentHint)]"
+                                               @bind-Value="Model.Comment" />
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(ValidationMessage))
+                            {
+                                <div class="alert alert-danger mt-3 mb-0" role="alert">
+                                    @ValidationMessage
+                                </div>
+                            }
+                        </div>
+
+                        <div class="@(SelectedTab == 2 ? "" : "d-none")">
+                            <WorkPhotos WorkOrderDetailId="WorkOrderDetailId"
+                                        OnCountChanged="count => PhotoCount = count" />
+                        </div>
                     </div>
                 </div>
 
-                @if (GalleryType is not null)
-                {
-                    <div class="mt-3">
-                        <ImageGallery WorkOrderDetailId="WorkOrderDetailId"
-                                      ImageType="GalleryType.Value"
-                                      MaxImages="2"
-                                      Title="@(GalleryType == WorkOrderImageType.Before ? "Antes" : "Despues")" />
-                    </div>
-                }
-            </div>
-
-            @if (!string.IsNullOrWhiteSpace(ValidationMessage))
-            {
-                <div class="alert alert-danger mt-3 mb-0" role="alert">
-                    @ValidationMessage
+                <div class="product-footer">
+                    <ButtonFormBack OnClick="Return" />
+                    <ButtonFormSaveOnClick IsSaving="IsSaving"
+                                           OnClick="SaveAsync" />
                 </div>
-            }
-
-            <div class="d-flex justify-content-center gap-3 mt-4">
-                <ButtonFormSaveOnClick IsSaving="IsSaving"
-                                       OnClick="SaveAsync" />
-                <ButtonFormBack OnClick="Return" />
-            </div>
+            </form>
         </div>
     </div>
 </div>

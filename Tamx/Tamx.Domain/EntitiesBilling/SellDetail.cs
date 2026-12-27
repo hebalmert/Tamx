@@ -9,7 +9,8 @@ public class SellDetail
 {
     public Guid SellDetailId { get; set; }
     public Guid SellId { get; set; }
-    public Guid WorkOrderDetailId { get; set; }
+    //Vacio en las lineas de producto
+    public Guid? WorkOrderDetailId { get; set; }
     public Guid? WorkOrderDetailPartId { get; set; }
     public SellDetailType DetailType { get; set; }
 

@@ -1,0 +1,55 @@
+<EditForm Model="Purchase" OnValidSubmit="OnSubmit" class="product-form">
+    <DataAnnotationsValidator />
+
+    <div class="product-grid product-grid--compact">
+        <div class="product-side">
+            <i class="fa fa-cart-shopping product-side__icon" aria-hidden="true"></i>
+        </div>
+
+        <div class="product-data">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="field-label">@Localizer[nameof(Resource.Inv_Supplier)]</label>
+                    <GenericSelectWrapper Tmodel="GuidItemModel" Items="Suppliers">
+                        <Body>
+                            <select class="form-select field" value="@(Purchase.SupplierId ?? Guid.Empty)" @onchange="SupplierChanged">
+                                @foreach (GuidItemModel item in Suppliers!)
+                                {
+                                    <option value="@item.Value">@item.Name</option>
+                                }
+                            </select>
+                        </Body>
+                    </GenericSelectWrapper>
+                </div>
+                <div class="col-md-6">
+                    <label class="field-label">@Localizer[nameof(Resource.Inv_Storage)]</label>
+                    <GenericSelectWrapper Tmodel="GuidItemModel" Items="Storages">
+                        <Body>
+                            <select class="form-select field" value="@Purchase.ProductStorageId" @onchange="StorageChanged">
+                                @foreach (GuidItemModel item in Storages!)
+                                {
+                                    <option value="@item.Value">@item.Name</option>
+                                }
+                            </select>
+                        </Body>
+                    </GenericSelectWrapper>
+                </div>
+                <div class="col-md-6">
+                    <label class="field-label">@Localizer[nameof(Resource.Inv_Invoice)]</label>
+                    <InputText class="form-control field" @bind-Value="Purchase.InvoiceNumber" />
+                    <ValidationMessage For="@(() => Purchase.InvoiceNumber)" />
+                </div>
+                <div class="col-md-6">
+                    <label class="field-label">@Localizer[nameof(Resource.Inv_Date)]</label>
+                    <InputDate class="form-control field" @bind-Value="Purchase.PurchaseDate" />
+                    <ValidationMessage For="@(() => Purchase.PurchaseDate)" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="product-footer">
+        <ButtonFormBack OnClick="ReturnAction" />
+        <ButtonFormSave IsSaving="IsSaving" />
+    </div>
+</EditForm>

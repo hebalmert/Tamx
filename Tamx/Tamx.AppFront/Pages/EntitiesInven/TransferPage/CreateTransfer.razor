@@ -1,0 +1,17 @@
+﻿<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-dialog-centered modal-lg tamx-modal-wide">
+        <div class="modal-content tamx-modal-content position-relative">
+            <StandardModalHeader Title="@Localizer[nameof(Resource.Inv_TransferTitle)]"
+                                 OnClose="Return" />
+
+            <FormTransfer Model="Model"
+                  CategoryId="CategoryId"
+                  ProductName="@ProductName"
+                  StorageName="@StorageName"
+                  Stock="Stock"
+                  IsSaving="IsSaving"
+                  OnSubmit="SaveAsync"
+                  ReturnAction="Return" />
+        </div>
+    </div>
+</div>
