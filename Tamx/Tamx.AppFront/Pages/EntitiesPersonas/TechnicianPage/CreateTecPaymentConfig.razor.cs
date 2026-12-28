@@ -31,8 +31,7 @@ public partial class CreateTecPaymentConfig
         PaymentConfig = new TecPaymentConfig
         {
             TechnicianId = TechnicianId,
-            Active = true,
-            PaymentMethod = TecPaymentMethod.PercentagePerWork
+            Active = true
         };
     }
 

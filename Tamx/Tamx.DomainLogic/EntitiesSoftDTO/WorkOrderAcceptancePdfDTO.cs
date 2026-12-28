@@ -18,6 +18,15 @@ public class WorkOrderAcceptancePdfDTO
     public int? FuelLevel { get; set; }
     public string? DamageNotes { get; set; }
     public List<WorkOrderAcceptancePhotoDTO> Photos { get; set; } = [];
+    public List<WorkOrderAcceptanceWorkDTO> Work { get; set; } = [];
+}
+
+//Una fila del trabajo realizado: la foto de antes junto a la de despues
+public class WorkOrderAcceptanceWorkDTO
+{
+    public string Service { get; set; } = string.Empty;
+    public byte[]? Before { get; set; }
+    public byte[]? After { get; set; }
 }
 
 public class WorkOrderAcceptancePhotoDTO

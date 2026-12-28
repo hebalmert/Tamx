@@ -1,6 +1,7 @@
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
 using Tamx.AppFront.Helper.EnumMultilLanguage;
+using Tamx.AppFront.Shared;
 using Tamx.Domain.EntitiesPayment;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ItemsGeneric;
@@ -37,9 +38,28 @@ public partial class CreateCxCBillPayment
     [Parameter]
     public string? Title { get; set; }
 
+    [Parameter]
+    public string? DocumentNumber { get; set; }
+
+    [Parameter]
+    public string? ClientName { get; set; }
+
     private CxCBillPaymentDTO Model = new();
     private List<IntItemModel> PaymentMethods = [];
     private bool IsSaving;
+
+    //Las mismas reglas del servidor, explicadas antes de enviar
+    private string? Problem
+    {
+        get
+        {
+            if (!Enum.IsDefined(Model.PaymentMethod)) return Localizer[nameof(Resource.Pay_NeedMethod)];
+            if (Model.PaymentAmount < 0 || Model.DiscountAmount < 0 || Model.PaymentAmount + Model.DiscountAmount <= 0) return Localizer[nameof(Resource.Pay_NeedAmount)];
+            if (Model.PaymentAmount + Model.DiscountAmount > CurrentBalance) return Localizer[nameof(Resource.Pay_OverBalance)];
+            if (Model.DiscountAmount > 0 && string.IsNullOrWhiteSpace(Model.Comment)) return Localizer[nameof(Resource.Pay_NeedComment)];
+            return null;
+        }
+    }
 
     private decimal RemainingBalance => decimal.Max(
         0,
@@ -48,14 +68,18 @@ public partial class CreateCxCBillPayment
     protected override void OnInitialized()
     {
         Model.CxCBillId = CxCBillId;
+
+        //Ningun metodo marcado hasta que lo escojan
+        Model.PaymentMethod = 0;
         PaymentMethods = EnumMultilLanguage
             .GetEnumSelectList<PaymentMethod>()
+            .Where(item => Enum.IsDefined((PaymentMethod)item.Value))
             .ToList();
     }
 
     private async Task SaveAsync()
     {
-        if (IsSaving)
+        if (IsSaving || Problem != null)
         {
             return;
         }
@@ -64,6 +88,8 @@ public partial class CreateCxCBillPayment
 
         try
         {
+            Model.OffsetMinutes = (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
+
             var response = await Repository.PostAsync(
                 "/api/v1/cxcbills/payments",
                 Model);
@@ -79,14 +105,16 @@ public partial class CreateCxCBillPayment
         }
     }
 
-    private void PaymentMethodChanged(ChangeEventArgs eventArgs)
+    private bool IsSelected(int value) => (int)Model.PaymentMethod == value;
+
+    private static string MethodIcon(PaymentMethod method) => method switch
     {
-        if (int.TryParse(eventArgs.Value?.ToString(), out int value)
-            && Enum.IsDefined(typeof(PaymentMethod), value))
-        {
-            Model.PaymentMethod = (PaymentMethod)value;
-        }
-    }
+        PaymentMethod.Cash => "fa fa-money-bill",
+        PaymentMethod.Card => "fa fa-credit-card",
+        PaymentMethod.Transfer => "fa fa-building-columns",
+        PaymentMethod.Check => "fa fa-money-check",
+        _ => "fa fa-ellipsis"
+    };
 
     private void PayInFull()
     {

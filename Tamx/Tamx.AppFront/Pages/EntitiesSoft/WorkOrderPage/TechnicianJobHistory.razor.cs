@@ -1,12 +1,11 @@
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
-using Tamx.AppFront.Helper.EnumMultilLanguage;
-using Tamx.Domain.EntitiesSoft;
-using Tamx.DomainLogic.EnumTypes;
+using Tamx.Domain.EntitiesSoftDTO;
 using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
 
 namespace Tamx.AppFront.Pages.EntitiesSoft.WorkOrderPage;
@@ -25,11 +24,8 @@ public partial class TechnicianJobHistory
     [Inject]
     private IStringLocalizer<Resource> Localizer { get; set; } = null!;
 
-    [Inject]
-    private IEnumMultilLanguageService EnumMultilLanguage { get; set; } = null!;
-
     private const int PageSize = 15;
-    private List<WorkOrderDetail>? Jobs;
+    private List<JobHistoryDTO>? Jobs;
     private List<GuidItemModel>? Technicians;
     private DateTime? DateStart;
     private DateTime? DateEnd;
@@ -37,6 +33,7 @@ public partial class TechnicianJobHistory
     private string Filter = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
+    private int TotalRecords;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -52,15 +49,19 @@ public partial class TechnicianJobHistory
         return LoadAsync(page);
     }
 
-    private async Task SetFilterValue(string value)
-    {
-        Filter = value;
-        await LoadAsync();
-    }
-
     private Task ApplyFiltersAsync()
     {
         return LoadAsync();
+    }
+
+    private Task SearchKeyAsync(KeyboardEventArgs eventArgs)
+    {
+        return eventArgs.Key == "Enter" ? LoadAsync() : Task.CompletedTask;
+    }
+
+    private void TechnicianChanged(ChangeEventArgs eventArgs)
+    {
+        TechnicianId = Guid.TryParse(eventArgs.Value?.ToString(), out Guid id) ? id : Guid.Empty;
     }
 
     private async Task ClearFiltersAsync()
@@ -75,7 +76,7 @@ public partial class TechnicianJobHistory
     private async Task LoadTechniciansAsync()
     {
         var response = await Repository.GetAsync<List<GuidItemModel>>(
-            "/api/v1/schedule/technician-options");
+            "/api/v1/schedule/technician-options?all=true");
 
         if (await Responses.HandleErrorAsync(response))
         {
@@ -112,7 +113,7 @@ public partial class TechnicianJobHistory
             url += $"&filter={Uri.EscapeDataString(Filter)}";
         }
 
-        var response = await Repository.GetAsync<List<WorkOrderDetail>>(url);
+        var response = await Repository.GetAsync<List<JobHistoryDTO>>(url);
 
         if (await Responses.HandleErrorAsync(response))
         {
@@ -126,6 +127,9 @@ public partial class TechnicianJobHistory
             response.HttpResponseMessage.Headers
                 .GetValues("Totalpages")
                 .FirstOrDefault()!);
+        TotalRecords = response.HttpResponseMessage.Headers.TryGetValues("Counting", out var counting)
+            ? (int)double.Parse(counting.First())
+            : Jobs.Count;
         await InvokeAsync(StateHasChanged);
     }
 
@@ -141,30 +145,8 @@ public partial class TechnicianJobHistory
         return Modal.ShowAsync<WorkOrderHistoryViewer>(parameters);
     }
 
-    private string GetStatusName(WorkOrderDetailStatus status)
+    private static string Initials(string name)
     {
-        return EnumMultilLanguage.GetLocalizedName(status);
-    }
-
-    private static string GetClientName(WorkOrderDetail detail)
-    {
-        return string.IsNullOrWhiteSpace(detail.WorkOrder?.Client?.BusinessName)
-            ? $"{detail.WorkOrder?.Client?.FirstName} {detail.WorkOrder?.Client?.LastName}".Trim()
-            : detail.WorkOrder.Client.BusinessName;
-    }
-
-    private static string GetTechnicianName(WorkOrderDetail detail)
-    {
-        return $"{detail.Technician?.FirstName} {detail.Technician?.LastName}".Trim();
-    }
-
-    private static string GetCompletedDate(WorkOrderDetail detail)
-    {
-        DateTime? completedDate = detail.History?
-            .Where(item => item.Status == WorkOrderDetailStatus.Done)
-            .Max(item => (DateTime?)item.DateCreated);
-
-        return completedDate?.ToLocalTime().ToString("MM/dd/yyyy HH:mm")
-            ?? string.Empty;
+        return string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0])).ToUpper();
     }
 }

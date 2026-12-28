@@ -1,6 +1,6 @@
 using Tamx.AppService.InterfacesBilling;
 using Tamx.AppServiceX.InterfaceBilling;
-using Tamx.Domain.EntitiesBilling;
+using Tamx.Domain.EntitiesSoftDTO;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.Pagination;
 
@@ -15,15 +15,20 @@ public class BillingServiceX : IBillingServiceX
         _service = service;
     }
 
-    public Task<ActionResponse<IEnumerable<Sell>>> GetAsync(
+    public Task<ActionResponse<IEnumerable<SellListDTO>>> GetAsync(
         PaginationDTO pagination,
         string username)
     {
         return _service.GetAsync(pagination, username);
     }
 
-    public Task<ActionResponse<Sell>> GetAsync(Guid id, string username)
+    public Task<ActionResponse<SellViewDTO>> GetAsync(Guid id, string username)
     {
         return _service.GetAsync(id, username);
+    }
+
+    public Task<ActionResponse<byte[]>> GetPdfAsync(Guid id, int offsetMinutes, string username)
+    {
+        return _service.GetPdfAsync(id, offsetMinutes, username);
     }
 }

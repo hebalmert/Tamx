@@ -8,7 +8,8 @@ namespace Tamx.AppServiceX.InterfaceSchedule;
 public interface IScheduleServiceX
 {
     Task<ActionResponse<IEnumerable<GuidItemModel>>> GetTechnicianOptionsAsync(
-        string username);
+        string username,
+        bool all = false);
 
     Task<ActionResponse<IEnumerable<ScheduleEventDTO>>> GetWorkOrdersAsync(
         DateTime fromUtc,

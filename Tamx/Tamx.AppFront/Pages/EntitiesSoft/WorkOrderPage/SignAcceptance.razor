@@ -1,0 +1,24 @@
+﻿<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content tamx-modal-content position-relative">
+            <StandardModalHeader Title="@Localizer[nameof(Resource.Acceptance_Signature)]"
+                                 OnClose="Return" />
+
+            <div>
+                <p class="text-muted">@Localizer[nameof(Resource.Acceptance_SignHint)]</p>
+                <canvas id="@CanvasId" width="700" height="260" class="sign-pad"></canvas>
+            </div>
+
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <ButtonFormBack OnClick="Return" />
+                <div class="d-flex gap-2">
+                    <ButtonFormDark Icon="fa fa-eraser" TooTip="@Localizer[nameof(Resource.ButtonClear)]" OnClick="ClearAsync" />
+                    <ButtonFormSaveOnClick CssClass="btn-gradient-green"
+                                           TooTip="@Localizer[nameof(Resource.Acceptance_Save)]"
+                                           IsSaving="IsSaving"
+                                           OnClick="SaveAsync" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

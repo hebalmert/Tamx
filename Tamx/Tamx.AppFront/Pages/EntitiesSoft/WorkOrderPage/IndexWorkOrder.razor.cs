@@ -43,7 +43,6 @@ public partial class IndexWorkOrder
     private string Filter = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
-    private Guid? SigningWorkOrderId;
 
     public List<WorkOrderListDTO>? WorkOrders { get; set; }
     private int TotalRecords;
@@ -199,55 +198,51 @@ public partial class IndexWorkOrder
         if (!await Responses.HandleErrorAsync(response))
         {
             await Alerts.FireAsync(Localizer[nameof(Resource.Acceptance_Generate)], Localizer[nameof(Resource.Acceptance_Generated)], SweetAlertIcon.Success);
+            await LoadAsync(CurrentPage);
+            await PreviewAcceptanceAsync(id);
         }
     }
 
     private async Task PreviewAcceptanceAsync(Guid id)
     {
-        var response = await Repository.GetAsync<string>($"{BaseUrl}/{id}/acceptance/preview");
+        var response = await Repository.GetFileAsync($"{BaseUrl}/{id}/acceptance/pdf");
+        if (await Responses.HandleErrorAsync(response)) return;
 
-        if (!await Responses.HandleErrorAsync(response) && !string.IsNullOrWhiteSpace(response.Response))
+        await JS.InvokeVoidAsync("abrirPdf", response.Response, "aceptacion.pdf");
+    }
+
+    private bool SendingMail;
+
+    private async Task EmailAcceptanceAsync(Guid id)
+    {
+        if (SendingMail) return;
+        SendingMail = true;
+
+        try
         {
-            Navigation.NavigateTo(response.Response, forceLoad: true);
+            var response = await Repository.PostAsync($"{BaseUrl}/{id}/acceptance/email", new { });
+            if (await Responses.HandleErrorAsync(response)) return;
+
+            await Alerts.FireAsync(Localizer[nameof(Resource.Mail_Send)], Localizer[nameof(Resource.Mail_Sent)], SweetAlertIcon.Success);
+        }
+        finally
+        {
+            SendingMail = false;
         }
     }
 
-    private async Task StartSigningAsync(Guid id)
+    private Task StartSigningAsync(Guid id)
     {
-        SigningWorkOrderId = id;
-        await InvokeAsync(StateHasChanged);
-        await JS.InvokeVoidAsync("spixSignature.init", "tamx-acceptance-signature");
-    }
+        var parameters = new Dictionary<string, object> { { "WorkOrderId", id } };
 
-    private Task ClearSignatureAsync()
-    {
-        return JS.InvokeVoidAsync("spixSignature.clear").AsTask();
-    }
-
-    private void CancelSigning()
-    {
-        SigningWorkOrderId = null;
-    }
-
-    private async Task SaveSignatureAsync()
-    {
-        if (!SigningWorkOrderId.HasValue)
+        return Modal.ShowAsync<SignAcceptance>(parameters, async result =>
         {
-            return;
-        }
+            if (!result.Succeeded) return;
 
-        string signature = await JS.InvokeAsync<string>("spixSignature.getBase64");
-        var response = await Repository.PostAsync("api/v1/workorders/acceptance/sign", new
-        {
-            WorkOrderId = SigningWorkOrderId.Value,
-            SignatureBase64 = signature
-        });
-
-        if (!await Responses.HandleErrorAsync(response))
-        {
-            SigningWorkOrderId = null;
             await Alerts.FireAsync(Localizer[nameof(Resource.Acceptance_Sign)], Localizer[nameof(Resource.Acceptance_Signed)], SweetAlertIcon.Success);
-        }
+            await LoadAsync(CurrentPage);
+            await PreviewAcceptanceAsync(id);
+        });
     }
 
     private string GetStatusName(WorkOrderStatus status)

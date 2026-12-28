@@ -38,6 +38,8 @@ namespace Tamx.AppBack.DependencyInjection
             services.AddScoped<IPdfSignatureService, PdfSignatureService>();
             services.AddScoped<IWorkOrderAcceptancePdfService, WorkOrderAcceptancePdfService>();
             services.AddScoped<IInventoryVoucherPdfService, InventoryVoucherPdfService>();
+            services.AddScoped<IInvoicePdfService, InvoicePdfService>();
+            services.AddScoped<IPaymentTicketPdfService, PaymentTicketPdfService>();
             services.AddScoped<IExcelExporter, ExcelExporter>();
 
 

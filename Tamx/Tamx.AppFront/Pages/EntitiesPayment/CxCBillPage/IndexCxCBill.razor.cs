@@ -1,11 +1,12 @@
 using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
-using Tamx.Domain.EntitiesPayment;
+using Tamx.Domain.EntitiesSoftDTO;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
+using Microsoft.JSInterop;
 
 namespace Tamx.AppFront.Pages.EntitiesPayment.CxCBillPage;
 
@@ -13,6 +14,9 @@ public partial class IndexCxCBill
 {
     [Inject]
     private IRepository Repository { get; set; } = null!;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = null!;
 
     [Inject]
     private ModalService Modal { get; set; } = null!;
@@ -31,7 +35,9 @@ public partial class IndexCxCBill
     private string Filter = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
-    private List<CxCBill>? Bills;
+    private int TotalRecords;
+    private List<CxCBillListDTO>? Bills;
+    private CxCSummaryDTO? Summary;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -58,8 +64,8 @@ public partial class IndexCxCBill
         string url = $"{BaseUrl}?page={page}&recordsnumber={PageSize}"
             + (string.IsNullOrWhiteSpace(Filter)
                 ? string.Empty
-                : $"&filter={Filter}");
-        var response = await Repository.GetAsync<List<CxCBill>>(url);
+                : $"&filter={Uri.EscapeDataString(Filter)}");
+        var response = await Repository.GetAsync<List<CxCBillListDTO>>(url);
 
         if (await Responses.HandleErrorAsync(response))
         {
@@ -71,16 +77,33 @@ public partial class IndexCxCBill
             response.HttpResponseMessage.Headers
                 .GetValues("Totalpages")
                 .FirstOrDefault()!);
+        TotalRecords = response.HttpResponseMessage.Headers.TryGetValues("Counting", out var counting)
+            ? (int)double.Parse(counting.First())
+            : Bills?.Count ?? 0;
+
+        await LoadSummaryAsync();
         await InvokeAsync(StateHasChanged);
     }
 
-    private async Task ShowPaymentAsync(CxCBill bill)
+    private async Task LoadSummaryAsync()
+    {
+        int offset = (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
+
+        var response = await Repository.GetAsync<CxCSummaryDTO>($"{BaseUrl}/summary?offset={offset}");
+        if (await Responses.HandleErrorAsync(response)) return;
+
+        Summary = response.Response;
+    }
+
+    private async Task ShowPaymentAsync(CxCBillListDTO bill)
     {
         var parameters = new Dictionary<string, object>
         {
             { "CxCBillId", bill.CxCBillId },
             { "CurrentBalance", bill.Balance },
-            { "Title", Localizer["RegisterPayment"].Value }
+            { "Title", Localizer["RegisterPayment"].Value },
+            { "DocumentNumber", bill.CollectionNumber ?? string.Empty },
+            { "ClientName", bill.ClientName }
         };
 
         await Modal.ShowAsync(typeof(CreateCxCBillPayment), parameters, async result =>
@@ -96,7 +119,7 @@ public partial class IndexCxCBill
         });
     }
 
-    private Task ShowHistoryAsync(CxCBill bill)
+    private Task ShowHistoryAsync(CxCBillListDTO bill)
     {
         var parameters = new Dictionary<string, object>
         {
@@ -107,47 +130,53 @@ public partial class IndexCxCBill
         return Modal.ShowAsync(typeof(CxCBillPaymentHistory), parameters);
     }
 
-    private static decimal GetPaidAmount(CxCBill bill)
+    private bool SendingMail;
+
+    private static int Offset => (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
+
+    private async Task PrintTicketAsync(Guid id)
     {
-        return bill.CxCBillDetails?.Sum(item => item.PaymentAmount) ?? 0;
+        var response = await Repository.GetFileAsync($"{BaseUrl}/{id}/ticket?offset={Offset}");
+        if (await Responses.HandleErrorAsync(response)) return;
+
+        await JS.InvokeVoidAsync("abrirPdf", response.Response, "recibo.pdf");
     }
 
-    private static decimal GetDiscountAmount(CxCBill bill)
+    private async Task EmailTicketAsync(Guid id)
     {
-        return bill.CxCBillDetails?.Sum(item => item.DiscountAmount) ?? 0;
+        if (SendingMail) return;
+        SendingMail = true;
+
+        try
+        {
+            var response = await Repository.PostAsync($"{BaseUrl}/{id}/ticket/email?offset={Offset}", new { });
+            if (await Responses.HandleErrorAsync(response)) return;
+
+            await Alerts.FireAsync(Localizer[nameof(Resource.Mail_Send)], Localizer[nameof(Resource.Mail_Sent)], SweetAlertIcon.Success);
+        }
+        finally
+        {
+            SendingMail = false;
+        }
     }
 
-    private string GetStatusText(CxCBill bill)
+    private static int Percent(CxCBillListDTO bill)
     {
-        if (bill.Cancelled)
-        {
-            return Localizer["Cancelled"];
-        }
-
-        if (bill.Paid)
-        {
-            return Localizer["Paid"];
-        }
-
-        return bill.Balance < bill.Total
-            ? Localizer["PartialPayment"]
-            : Localizer["Pending"];
+        return bill.Total <= 0 ? 0 : (int)Math.Clamp(bill.PaidAmount * 100 / bill.Total, 0, 100);
     }
 
-    private static string GetStatusCss(CxCBill bill)
+    private string StatusText(CxCBillListDTO bill)
     {
-        if (bill.Cancelled)
-        {
-            return "badge bg-danger";
-        }
+        if (bill.Cancelled) return Localizer["Cancelled"];
+        if (bill.Paid) return Localizer["Paid"];
 
-        if (bill.Paid)
-        {
-            return "badge bg-success";
-        }
+        return bill.Balance < bill.Total ? Localizer["PartialPayment"] : Localizer["Pending"];
+    }
 
-        return bill.Balance < bill.Total
-            ? "badge bg-warning text-dark"
-            : "badge bg-secondary";
+    private static string StatusCss(CxCBillListDTO bill)
+    {
+        if (bill.Cancelled) return "is-off";
+
+        return bill.Paid ? "is-on" : "is-pending";
     }
 }

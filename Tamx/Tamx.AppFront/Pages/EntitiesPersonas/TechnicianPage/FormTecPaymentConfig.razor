@@ -1,38 +1,69 @@
-<EditForm Model="PaymentConfig" OnValidSubmit="OnSubmit">
+<EditForm Model="PaymentConfig" OnValidSubmit="OnSubmit" class="product-form">
     <DataAnnotationsValidator />
-    <ValidationSummary />
-    <div class="row g-3">
-        <div class="col-md-6">
-            <GenericSelectWrapper Tmodel="IntItemModel" Items="PaymentMethods">
-                <Body>
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:150px">@Localizer["TecPaymentConfig_Method"]</span>
-                        <select class="form-select" value="@((int)PaymentConfig.PaymentMethod)" @onchange="PaymentMethodChanged">
-                            @foreach (var item in PaymentMethods!)
-                            {
-                                <option value="@item.Value">@item.Name</option>
-                            }
-                        </select>
-                    </div>
-                </Body>
-            </GenericSelectWrapper>
-        </div>
-        <div class="col-md-6">
-            <div class="input-group">
-                <span class="input-group-text" style="width:150px">@PaymentValueLabel</span>
-                <InputNumber class="form-control" @bind-Value="PaymentConfig.PaymentValue" />
+
+    <div class="product-grid pay-grid">
+        <div class="product-side">
+            <i class="fa fa-hand-holding-dollar product-side__icon transfer-icon" aria-hidden="true"></i>
+            <div class="transfer-name">@TechnicianName</div>
+            <div class="transfer-category">@Localizer[nameof(Resource.WorkOrder_Technician)]</div>
+
+            <div class="side-box text-center">
+                <label>@Localizer[nameof(Resource.Pay_Payment)]</label>
+                <div class="pay-summary">@Summary</div>
+                <div class="transfer-category">@SummaryDetail</div>
             </div>
-            <ValidationMessage For="@(() => PaymentConfig.PaymentValue)" />
-        </div>
-        <div class="col-md-6 d-flex align-items-center">
-            <span class="input-group-text" style="width:150px">@Localizer[nameof(Resource.Active)]</span>
-            <div class="form-check form-switch ms-3">
-                <InputCheckbox @bind-Value="PaymentConfig.Active" class="form-check-input" />
+
+            <div class="side-box side-box--switch">
+                <label>@Localizer[nameof(Resource.Active)]</label>
+                <div class="form-check form-switch">
+                    <InputCheckbox @bind-Value="PaymentConfig.Active" class="form-check-input" />
+                </div>
             </div>
+        </div>
+
+        <div class="product-data">
+            <ValidationSummary />
+
+            <label class="field-label">@Localizer["TecPaymentConfig_Method"]</label>
+            <div class="status-track pay-track">
+                @foreach (var item in PaymentMethods)
+                {
+                    <StatusStep Text="@item.Name"
+                                Icon="@MethodIcon((TecPaymentMethod)item.Value)"
+                                Label="@(IsSelected(item.Value) ? Localizer[nameof(Resource.Status_Selected)].Value : null)"
+                                CssClass="@(IsSelected(item.Value) ? "is-on" : null)"
+                                OnClick="() => SelectMethod((TecPaymentMethod)item.Value)" />
+                }
+            </div>
+
+            @if (!HasMethod)
+            {
+                <div class="pay-note pay-note--pending">
+                    <i class="fa fa-circle-info" aria-hidden="true"></i>
+                    <div>@Localizer[nameof(Resource.Pay_SelectHint)]</div>
+                </div>
+            }
+            else
+            {
+                <label class="field-label">@ValueLabel</label>
+                <div class="input-group mb-3">
+                    <InputDecimal Format="#,##0.##" CssClass="form-control field text-end fw-bold pay-value" @bind-Value="PaymentConfig.PaymentValue" />
+                    @if (PaymentConfig.PaymentMethod == TecPaymentMethod.PercentagePerWork)
+                    {
+                        <span class="input-group-text">%</span>
+                    }
+                </div>
+
+                <div class="pay-note">
+                    <i class="fa fa-calculator" aria-hidden="true"></i>
+                    <div>@Example</div>
+                </div>
+            }
         </div>
     </div>
-    <div class="d-flex justify-content-center gap-3 mt-5">
-        <ButtonFormSave IsSaving="IsSaving" />
+
+    <div class="product-footer">
         <ButtonFormBack OnClick="ReturnAction" />
+        <ButtonFormSave IsSaving="IsSaving" />
     </div>
 </EditForm>

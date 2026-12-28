@@ -53,7 +53,28 @@ public partial class DetailsWorkOrder
         && Bill!.Services.All(item => item.Status == WorkOrderDetailStatus.Done);
 
     private List<WorkOrderEntryPhotoDTO> Photos = [];
-    private bool ShowPhotos;
+    private List<(string? Url, string Caption)>? Gallery;
+
+    private void ShowEntryGallery() => Gallery = Photos
+        .Select(photo => ((string?)photo.Url, PhotoCaption(photo)))
+        .ToList();
+
+    //Fotos del tecnico: primero las de antes y despues las de despues
+    private async Task ShowWorkGalleryAsync(BillServiceDTO service)
+    {
+        List<(string? Url, string Caption)> pictures = [];
+
+        foreach (var type in new[] { WorkOrderImageType.Before, WorkOrderImageType.After })
+        {
+            var response = await Repository.GetAsync<List<WorkOrderDetailImage>>($"api/v1/workorderdetailimages/{service.WorkOrderDetailId}/{(int)type}");
+            if (await Responses.HandleErrorAsync(response)) return;
+
+            string name = Localizer[type == WorkOrderImageType.Before ? nameof(Resource.Photo_Before) : nameof(Resource.Photo_After)];
+            pictures.AddRange((response.Response ?? []).Select(image => (image.ImageFullPath, $"{service.Name} · {name}")));
+        }
+
+        Gallery = pictures;
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

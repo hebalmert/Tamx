@@ -3,63 +3,112 @@
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
 <div class="container pt-4">
-    <div class="card p-4 mb-5 tamx-index-card">
-        <StandardIndexHeader Icon="fa fa-clock-rotate-left"
-                             Title="Historial de vehículo"
-                             Description="@Localizer["Idx_VehicleHistory_Subtitle"]" />
+    <IndexBanner Icon="fa fa-clock-rotate-left"
+                 Title="@Localizer[nameof(Resource.History_Title)]"
+                 Description="@Localizer["Idx_VehicleHistory_Subtitle"]"
+                 Count="@(History?.VisitCount ?? 0)" />
 
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <div class="input-group">
-                    <span class="input-group-text" style="width:150px">Vehículo</span>
-                    <select class="form-select" value="@VehicleId" @onchange="VehicleChanged">
-                        @foreach (var item in Vehicles ?? [])
-                        {
-                            <option value="@item.Value">@item.Name</option>
-                        }
-                    </select>
-                </div>
-            </div>
+    <div class="card p-3 mb-5 tamx-index-card">
+        <div class="history-search">
+            <span class="field-label">@Localizer[nameof(Resource.History_Vehicle)]</span>
+            <AutoCompleteGuidSelect Icon="fa fa-magnifying-glass"
+                                    Placeholder="@Localizer[nameof(Resource.History_SearchHint)]"
+                                    ApiUrl="api/v1/vehiclehistory/search"
+                                    MinLength="2"
+                                    Value="History?.VehicleId"
+                                    ValueText="@SelectedText"
+                                    OnSelected="VehicleSelectedAsync"
+                                    OnCleared="Clear" />
         </div>
 
-        <hr />
-
-        @if (Orders is not null)
+        @if (History != null)
         {
-            <GenericList MyList="Orders">
-                <Body>
-                    <div class="table-responsive">
-                        <table class="table table-hover table-striped align-middle">
-                            <thead class="table-dark">
-                                <tr>
-                                    <th>#</th>
-                                    <th>Fecha</th>
-                                    <th>Estado</th>
-                                    <th>Servicios</th>
-                                    <th>Total</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var order in Orders!)
-                                {
-                                    <tr>
-                                        <td>@order.WorkOrderNumber</td>
-                                        <td>@order.DateCreated?.ToString("MM/dd/yyyy")</td>
-                                        <td>@order.Status</td>
-                                        <td>@string.Join(", ", (order.Details ?? new List<WorkOrderDetail>()).Select(detail => detail.ServiceClient?.ServiceName))</td>
-                                        <td>@order.Total.ToString("C2")</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </Body>
-            </GenericList>
+            <div class="wo-car">
+                <div class="plate-view">
+                    <small>@Localizer[nameof(Resource.Vehicle_Plate)]</small>
+                    <strong>@History.Plate</strong>
+                </div>
+                <div>
+                    <b>@History.Brand @History.Model</b>
+                    <small>@VehicleSummary</small>
+                </div>
+                <div>
+                    <small>@Localizer[nameof(Resource.History_Owner)]</small>
+                    @History.OwnerName
+                </div>
+                <div>
+                    <small>VIN</small>
+                    @History.Vin
+                </div>
+            </div>
 
-            <hr />
-            <Pagination CurrentPage="CurrentPage"
-                        SelectedPage="SelectedPage"
-                        TotalPages="TotalPages" />
+            <div class="history-stats">
+                <div><small>@Localizer[nameof(Resource.History_Visits)]</small><b>@History.VisitCount</b></div>
+                <div><small>@Localizer[nameof(Resource.History_TotalSpent)]</small><b>@History.TotalSpent.ToString("N2")</b></div>
+                <div><small>@Localizer[nameof(Resource.History_LastVisit)]</small><b>@(History.LastVisit?.ToLocalTime().ToString("MM/dd/yyyy") ?? "-")</b></div>
+                <div><small>@Localizer[nameof(Resource.History_LastMileage)]</small><b>@(History.LastMileage?.ToString("N0") ?? "-")</b></div>
+            </div>
+
+            @foreach (var visit in History.Visits)
+            {
+                <div class="visit" @key="visit.WorkOrderId">
+                    <div class="visit__date">
+                        <b>@visit.DateCreated?.ToLocalTime().ToString("dd")</b>
+                        <small>@visit.DateCreated?.ToLocalTime().ToString("MMM yyyy")</small>
+                    </div>
+                    <div class="visit__body">
+                        <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+                            <span class="tamx-grid__name">@Localizer[nameof(Resource.WorkOrder_Number)] @visit.WorkOrderNumber</span>
+                            <span class="acc-pill @StatusCss(visit.Status)">@EnumMultilLanguage.GetLocalizedName(visit.Status)</span>
+                            @if (visit.Plate != null && visit.Plate != History.Plate)
+                            {
+                                <span class="plate-tag">@visit.Plate</span>
+                            }
+                            <small class="text-muted">@VisitInfo(visit)</small>
+                        </div>
+                        @foreach (var service in visit.Services)
+                        {
+                            <span class="chip"><i class="fa fa-wrench"></i> @service.Name</span>
+                        }
+                        @foreach (var part in visit.Parts)
+                        {
+                            <span class="chip chip--part"><i class="fa fa-box"></i> @part.Name × @part.Quantity.ToString("0.##")</span>
+                        }
+                    </div>
+                    <div class="visit__money">
+                        <b>@visit.Total.ToString("N2")</b>
+                        <div class="row-actions justify-content-end mt-2">
+                            <ButtonGeneric Icon="fa fa-list"
+                                           TooTip="@Localizer[nameof(Resource.History_SeeOrder)]"
+                                           OnClick="() => OpenOrder(visit.WorkOrderId)" />
+                            @if (visit.EntryPhotos > 0 || visit.Services.Any(service => service.Photos > 0))
+                            {
+                                <ButtonGeneric Icon="fa fa-camera"
+                                               TooTip="@Localizer[nameof(Resource.History_SeePhotos)]"
+                                               OnClick="() => ShowPhotosAsync(visit)" />
+                            }
+                            @if (visit.SellId != null)
+                            {
+                                <ButtonGeneric Icon="fa fa-file-invoice"
+                                               CssClass="btn-mini-success"
+                                               TooTip="@Localizer[nameof(Resource.History_SeeInvoice)]"
+                                               OnClick="() => OpenInvoice(visit.SellId.Value)" />
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (History.VisitCount == 0)
+            {
+                <p class="text-center text-muted my-4">@Localizer[nameof(Resource.History_Empty)]</p>
+            }
+            else
+            {
+                <Pagination CurrentPage="CurrentPage"
+                            SelectedPage="SelectedPage"
+                            TotalPages="TotalPages" />
+            }
         }
     </div>
 </div>

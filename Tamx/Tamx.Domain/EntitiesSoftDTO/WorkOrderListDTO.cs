@@ -16,4 +16,6 @@ public class WorkOrderListDTO
     public string Brand { get; set; } = null!;
     public string Model { get; set; } = null!;
     public string ClientName { get; set; } = null!;
+    public bool HasAcceptance { get; set; }
+    public bool Signed { get; set; }
 }

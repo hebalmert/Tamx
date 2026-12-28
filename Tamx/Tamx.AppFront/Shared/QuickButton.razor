@@ -1,0 +1,6 @@
+﻿<button type="button" class="quick-button" @onclick="OnClick">@Text</button>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = null!;
+    [Parameter] public EventCallback OnClick { get; set; }
+}

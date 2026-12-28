@@ -2,163 +2,104 @@
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator,Auxiliar,Cachier,Collector")]
 
-<div class="container pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
-        <GenericList MyList="SellItems">
-            <Body>
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h3 class="mb-0">
-                        @Localizer["Sell_DetailsTitle"] @Sell?.InvoiceNumber
-                    </h3>
+@if (Sell is null)
+{
+    <Loading />
+}
+else
+{
+    <div class="container pt-4">
+        <IndexBanner Icon="fa fa-file-invoice-dollar"
+                     Title="@($"{Localizer[nameof(Resource.Invoice_Title)]} {Sell.InvoiceNumber}")"
+                     Description="@($"{Sell.DateCreated.ToLocalTime():MM/dd/yyyy HH:mm} · {Localizer[nameof(Resource.WorkOrder_Number)]} {Sell.WorkOrderNumber} · {Localizer["RegisteredBy"]} {Sell.RegisteredByName}")"
+                     Summary="@StatusText" />
 
-                    <span class="@GetStatusCss()">
-                        @GetStatusText()
-                    </span>
+        <div class="card p-3 mb-5 tamx-index-card">
+            <div class="wo-car">
+                <div class="plate-view">
+                    <small>@Localizer[nameof(Resource.Vehicle_Plate)]</small>
+                    <strong>@Sell.Plate</strong>
                 </div>
-
-                <hr />
-
-                <div class="row g-3 mb-4">
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <span class="input-group-text sell-detail-label">
-                                @Localizer["InvoiceNumber"]
-                            </span>
-                            <input class="form-control"
-                                   value="@Sell?.InvoiceNumber"
-                                   disabled />
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <span class="input-group-text sell-detail-label">
-                                @Localizer[nameof(Resource.WorkOrder_Number)]
-                            </span>
-                            <input class="form-control"
-                                   value="@Sell?.WorkOrderNumber"
-                                   disabled />
-                        </div>
-                    </div>
-
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <span class="input-group-text sell-detail-label">
-                                @Localizer["Date"]
-                            </span>
-                            <input class="form-control"
-                                   value="@GetCreatedDate()"
-                                   disabled />
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="input-group">
-                            <span class="input-group-text sell-detail-label">
-                                @Localizer["Client"]
-                            </span>
-                            <input class="form-control"
-                                   value="@Sell?.ClientName"
-                                   disabled />
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="input-group">
-                            <span class="input-group-text sell-detail-label">
-                                @Localizer["Vehicle"]
-                            </span>
-                            <input class="form-control"
-                                   value="@Sell?.VehicleName"
-                                   disabled />
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="input-group">
-                            <span class="input-group-text sell-detail-label">
-                                @Localizer["Document"]
-                            </span>
-                            <input class="form-control"
-                                   value="@Sell?.ClientDocument"
-                                   disabled />
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="input-group">
-                            <span class="input-group-text sell-detail-label">
-                                @Localizer["RegisteredBy"]
-                            </span>
-                            <input class="form-control"
-                                   value="@Sell?.RegisteredByName"
-                                   disabled />
-                        </div>
-                    </div>
+                <div>
+                    <b>@Sell.Brand @Sell.Model</b>
+                    <small>@VehicleSummary</small>
                 </div>
-
-                <div class="d-flex justify-content-start mb-4">
-                    <ButtonFormBack OnClick="Return" />
+                <div>
+                    <small>@Localizer[nameof(Resource.Client)]</small>
+                    @Sell.ClientName
                 </div>
-
-                <hr />
-
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h4 class="mb-0">@Localizer["SellDetails"]</h4>
-
-                    <div class="text-end">
-                        <div>@Localizer["SubTotal"]: <strong>@Sell?.SubTotal.ToString("N2")</strong></div>
-                        <div>@Localizer["Tax"]: <strong>@Sell?.TotalTax.ToString("N2")</strong></div>
-                        <div class="fs-5">@Localizer["Total"]: <strong>@Sell?.Total.ToString("N2")</strong></div>
-                    </div>
+                <div>
+                    <small>@Localizer[nameof(Resource.Document)]</small>
+                    @Sell.ClientDocument
                 </div>
+            </div>
 
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>@Localizer["Service"]</th>
-                                <th>@Localizer["Product"]</th>
-                                <th class="text-end">@Localizer["Quantity"]</th>
-                                <th class="text-end">@Localizer["UnitPrice"]</th>
-                                <th class="text-end">@Localizer["TaxRate"]</th>
-                                <th class="text-end">@Localizer["Tax"]</th>
-                                <th class="text-end">@Localizer["Total"]</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in SellItems ?? [])
-                            {
+            <div class="wo-bill">
+                <div class="tamx-grid mt-3">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-dark">
                                 <tr>
-                                    <td>
-                                        @if (!string.IsNullOrWhiteSpace(item.ServiceCode))
-                                        {
-                                            <span>@item.ServiceCode - </span>
-                                        }
-                                        @item.ServiceName
-                                    </td>
-                                    <td>@item.ProductName</td>
-                                    <td class="text-end">@item.Quantity.ToString("N2")</td>
-                                    <td class="text-end">@item.UnitPrice.ToString("N2")</td>
-                                    <td class="text-end">@item.TaxRate.ToString("N2")%</td>
-                                    <td class="text-end">@item.TotalTax.ToString("N2")</td>
-                                    <td class="text-end fw-bold">@item.Total.ToString("N2")</td>
+                                    <th>@Localizer[nameof(Resource.Description)]</th>
+                                    <th class="text-center">@Localizer[nameof(Resource.WorkOrder_Quantity)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Price)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Tax)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.WorkOrder_Total)]</th>
                                 </tr>
-
-                                @if (!string.IsNullOrWhiteSpace(item.Instructions))
+                            </thead>
+                            <tbody>
+                                @foreach (var line in Sell.Lines)
                                 {
                                     <tr>
-                                        <td colspan="9">
-                                            <strong>@Localizer["Instructions"]:</strong>
-                                            @item.Instructions
+                                        <td>
+                                            <span class="tamx-grid__name">@line.Name</span>
+                                            <small class="d-block text-muted">
+                                                @Localizer[line.IsPart ? nameof(Resource.Invoice_Product) : nameof(Resource.Invoice_Service)]
+                                                @if (!string.IsNullOrWhiteSpace(line.Instructions))
+                                                {
+                                                    <text> · @line.Instructions</text>
+                                                }
+                                            </small>
                                         </td>
+                                        <td class="text-center">@line.Quantity.ToString("0.##")</td>
+                                        <td class="text-end">@line.Price.ToString("N2")</td>
+                                        <td class="text-end">@line.Tax.ToString("N2")</td>
+                                        <td class="text-end fw-bold">@line.Total.ToString("N2")</td>
                                     </tr>
                                 }
-                            }
-                        </tbody>
-                    </table>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            </Body>
-        </GenericList>
+
+                <div class="d-flex justify-content-end mt-3">
+                    <div class="invoice-totals">
+                        <p><span>@Localizer[nameof(Resource.Invoice_SubTotal)]</span><span>@Sell.SubTotal.ToString("N2")</span></p>
+                        <p><span>@Localizer[nameof(Resource.Tax)]</span><span>@Sell.TotalTax.ToString("N2")</span></p>
+                        <p class="invoice-totals__total"><span>@Localizer[nameof(Resource.WorkOrder_Total)]</span><span>@Sell.Total.ToString("N2")</span></p>
+                        <p class="invoice-totals__paid"><span>@Localizer[nameof(Resource.Invoice_Paid)]</span><span>@((Sell.Total - Sell.Balance).ToString("N2"))</span></p>
+                        <p class="invoice-totals__due"><span>@Localizer[nameof(Resource.Invoice_Balance)]</span><span>@Sell.Balance.ToString("N2")</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-footer">
+                <ButtonFormBack OnClick="Return" />
+                <div class="d-flex gap-2">
+                    <ButtonFormNew Icon="fa fa-print"
+                                   TooTip="@Localizer[nameof(Resource.Invoice_Print)]"
+                                   Style="width:190px; white-space:nowrap;"
+                                   OnClick="() => PrintAsync(Id)" />
+                    @if (Sell.CxCBillId != null && !Sell.Cancelled)
+                    {
+                        <ButtonFormNew Icon="fa fa-money-bill-wave"
+                                       CssClass="btn-gradient-green"
+                                       TooTip="@Localizer["RegisterPayment"]"
+                                       Style="width:210px; white-space:nowrap;"
+                                       OnClick="() => ShowPaymentAsync(Sell)" />
+                    }
+                </div>
+            </div>
+        </div>
     </div>
-</div>
+}

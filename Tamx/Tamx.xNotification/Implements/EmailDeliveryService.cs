@@ -16,16 +16,16 @@ public class EmailDeliveryService : IEmailDeliveryService
         if (model.ProviderType == EmailProviderType.SendGrid)
         {
             return await SendWithSendGridAsync(model.SendGridApiKey!, model.FromEmail, model.FromName,
-                model.To, model.NameTo, model.Subject, model.Body);
+                model.To, model.NameTo, model.Subject, model.Body, model.Attachment, model.AttachmentName);
         }
 
         return await SendWithSmtpAsync(model.SmtpHost!, model.SmtpPort, model.SmtpUseSsl,
             model.SmtpUser!, model.SmtpPassword!, model.FromEmail, model.FromName,
-            model.To, model.NameTo, model.Subject, model.Body);
+            model.To, model.NameTo, model.Subject, model.Body, model.Attachment, model.AttachmentName);
     }
 
     public async Task<Response> SendWithSendGridAsync(string apiKey, string fromEmail, string fromName,
-        string to, string nameTo, string subject, string body)
+        string to, string nameTo, string subject, string body, byte[]? attachment = null, string? attachmentName = null)
     {
         if (string.IsNullOrWhiteSpace(apiKey) ||
             string.IsNullOrWhiteSpace(fromEmail) ||
@@ -49,7 +49,11 @@ public class EmailDeliveryService : IEmailDeliveryService
             var client = new SendGridClient(apiKey);
             var from = new EmailAddress(fromEmail, fromName);
             var toEmail = new EmailAddress(to, nameTo);
-            var singleEmail = MailHelper.CreateSingleEmail(from, toEmail, subject, "Spix Email", body);
+            var singleEmail = MailHelper.CreateSingleEmail(from, toEmail, subject, subject, body);
+            if (attachment != null)
+            {
+                singleEmail.AddAttachment(attachmentName ?? "documento.pdf", Convert.ToBase64String(attachment), "application/pdf");
+            }
 
             var answer = await client.SendEmailAsync(singleEmail);
             if (answer.IsSuccessStatusCode)
@@ -68,7 +72,7 @@ public class EmailDeliveryService : IEmailDeliveryService
 
     public async Task<Response> SendWithSmtpAsync(string smtpHost, int smtpPort, bool smtpUseSsl,
         string smtpUser, string smtpPassword, string fromEmail, string fromName,
-        string to, string nameTo, string subject, string body)
+        string to, string nameTo, string subject, string body, byte[]? attachment = null, string? attachmentName = null)
     {
         if (string.IsNullOrWhiteSpace(smtpHost) ||
             string.IsNullOrWhiteSpace(smtpUser) ||
@@ -99,6 +103,10 @@ public class EmailDeliveryService : IEmailDeliveryService
                 IsBodyHtml = true
             };
             message.To.Add(new MailAddress(to, nameTo));
+            if (attachment != null)
+            {
+                message.Attachments.Add(new System.Net.Mail.Attachment(new MemoryStream(attachment), attachmentName ?? "documento.pdf", "application/pdf"));
+            }
 
             using var smtp = new SmtpClient(smtpHost, smtpPort)
             {

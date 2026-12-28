@@ -25,6 +25,8 @@ public class ImgSetting
 
     public string ImgWorkOrders { get; set; } = null!;
 
+    public string CuentasCobrarTicket { get; set; } = null!;
+
     public string ImgDamages { get; set; } = null!;
 
     public string ImgSpareParts { get; set; } = null!;

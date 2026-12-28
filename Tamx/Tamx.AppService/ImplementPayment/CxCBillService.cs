@@ -7,6 +7,7 @@ using Tamx.AppService.InterfacesPayment;
 using Tamx.AppService.InterfacesEntitiesGen;
 using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesPayment;
+using Tamx.Domain.EntitiesSoftDTO;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.Pagination;
@@ -26,6 +27,7 @@ public class CxCBillService : ICxCBillService
     private readonly HttpErrorHandler _errors;
     private readonly IStringLocalizer _localizer;
     private readonly IRegisterService _registerService;
+    private readonly ICxCTicketService _tickets;
 
     public CxCBillService(
         DataContext context,
@@ -34,8 +36,10 @@ public class CxCBillService : ICxCBillService
         IUserHelper users,
         HttpErrorHandler errors,
         IStringLocalizer localizer,
-        IRegisterService registerService)
+        IRegisterService registerService,
+        ICxCTicketService tickets)
     {
+        _tickets = tickets;
         _context = context;
         _httpContextAccessor = httpContextAccessor;
         _transaction = transaction;
@@ -45,7 +49,7 @@ public class CxCBillService : ICxCBillService
         _registerService = registerService;
     }
 
-    public async Task<ActionResponse<IEnumerable<CxCBill>>> GetAsync(
+    public async Task<ActionResponse<IEnumerable<CxCBillListDTO>>> GetAsync(
         PaginationDTO pagination,
         string username)
     {
@@ -55,13 +59,11 @@ public class CxCBillService : ICxCBillService
 
             if (user == null)
             {
-                return Fail<IEnumerable<CxCBill>>(nameof(Resource.Generic_AuthIdFail));
+                return Fail<IEnumerable<CxCBillListDTO>>(nameof(Resource.Generic_AuthIdFail));
             }
 
             var query = _context.CxCBills
                 .AsNoTracking()
-                .Include(item => item.Sell)
-                .Include(item => item.CxCBillDetails)
                 .Where(item => item.CorporationId == user.CorporationId);
 
             if (!string.IsNullOrWhiteSpace(pagination.Filter))
@@ -70,22 +72,77 @@ public class CxCBillService : ICxCBillService
                 query = query.Where(item =>
                     item.CollectionNumber!.Contains(filter)
                     || item.ClientName.Contains(filter)
-                    || item.Description.Contains(filter));
+                    || item.Description.Contains(filter)
+                    || item.Sell!.InvoiceNumber!.Contains(filter)
+                    || item.Sell.WorkOrder!.VehiclePlate!.Contains(filter));
             }
 
             await _httpContextAccessor.HttpContext!
                 .InsertParameterPagination(query, pagination.RecordsNumber);
 
-            List<CxCBill> result = await query
+            List<CxCBillListDTO> result = await query
                 .OrderByDescending(item => item.DateCreated)
                 .Paginate(pagination)
+                .Select(item => new CxCBillListDTO
+                {
+                    CxCBillId = item.CxCBillId,
+                    DateCreated = item.DateCreated,
+                    CollectionNumber = item.CollectionNumber,
+                    ClientName = item.ClientName,
+                    InvoiceNumber = item.Sell!.InvoiceNumber,
+                    Plate = item.Sell.WorkOrder!.VehiclePlate ?? item.Sell.WorkOrder.Vehicle!.Plate,
+                    Total = item.Total,
+                    PaidAmount = item.CxCBillDetails!.Sum(detail => detail.PaymentAmount),
+                    DiscountAmount = item.CxCBillDetails!.Sum(detail => detail.DiscountAmount),
+                    Balance = item.Balance,
+                    Paid = item.Paid,
+                    Cancelled = item.Cancelled
+                })
                 .ToListAsync();
 
-            return Success<IEnumerable<CxCBill>>(result);
+            return Success<IEnumerable<CxCBillListDTO>>(result);
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<IEnumerable<CxCBill>>(exception);
+            return await _errors.HandleErrorAsync<IEnumerable<CxCBillListDTO>>(exception);
+        }
+    }
+
+    //offsetMinutes es la diferencia del navegador con UTC, para saber cuando empieza hoy
+    public async Task<ActionResponse<CxCSummaryDTO>> GetSummaryAsync(int offsetMinutes, string username)
+    {
+        try
+        {
+            User? user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+            {
+                return Fail<CxCSummaryDTO>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            DateTime start = DateTime.UtcNow.AddMinutes(offsetMinutes).Date.AddMinutes(-offsetMinutes);
+            DateTime end = start.AddDays(1);
+
+            var open = _context.CxCBills
+                .AsNoTracking()
+                .Where(item => item.CorporationId == user.CorporationId && !item.Cancelled && !item.Paid);
+
+            var summary = new CxCSummaryDTO
+            {
+                Pending = await open.SumAsync(item => item.Balance),
+                OpenAccounts = await open.CountAsync(),
+                CollectedToday = await _context.CxCBills
+                    .Where(item => item.CorporationId == user.CorporationId && !item.Cancelled)
+                    .SelectMany(item => item.CxCBillDetails!)
+                    .Where(detail => detail.DateCreated >= start && detail.DateCreated < end)
+                    .SumAsync(detail => detail.PaymentAmount)
+            };
+
+            return new ActionResponse<CxCSummaryDTO> { WasSuccess = true, Result = summary };
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<CxCSummaryDTO>(exception);
         }
     }
 
@@ -192,6 +249,9 @@ public class CxCBillService : ICxCBillService
             _context.CxCBillDetails.Add(detail);
             await _transaction.SaveChangesAsync();
             await _transaction.CommitTransactionAsync();
+
+            //Cuenta pagada: se genera y guarda el recibo final
+            if (bill.Paid) await _tickets.StoreAsync(bill.CxCBillId, model.OffsetMinutes, username);
             return Success(bill);
         }
         catch (Exception exception)

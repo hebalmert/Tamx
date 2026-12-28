@@ -21,13 +21,16 @@ namespace Tamx.AppBack.Controllers.v1.EntitiesPayment;
 public class CxCBillsController : ControllerBase
 {
     private readonly ICxCBillServiceX _unitOfWork;
+    private readonly ICxCTicketServiceX _tickets;
     private readonly IStringLocalizer _localizer;
 
     public CxCBillsController(
         ICxCBillServiceX unitOfWork,
+        ICxCTicketServiceX tickets,
         IStringLocalizer localizer)
     {
         _unitOfWork = unitOfWork;
+        _tickets = tickets;
         _localizer = localizer;
     }
 
@@ -42,6 +45,76 @@ public class CxCBillsController : ControllerBase
             var response = await _unitOfWork.GetAsync(
                 pagination,
                 claims.UserName);
+            return ResponseHelper.Format(response);
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception exception)
+        {
+            return StatusCode(
+                500,
+                _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+        }
+    }
+
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetSummaryAsync([FromQuery] int offset)
+    {
+        try
+        {
+            ClaimsDTOs claims = User.GetSecurityContextOrThrow(
+                _localizer,
+                HttpContext);
+            var response = await _unitOfWork.GetSummaryAsync(offset, claims.UserName);
+            return ResponseHelper.Format(response);
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception exception)
+        {
+            return StatusCode(
+                500,
+                _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+        }
+    }
+
+    [HttpGet("{id:guid}/ticket")]
+    public async Task<IActionResult> GetTicketAsync(Guid id, [FromQuery] Guid? payment, [FromQuery] int offset)
+    {
+        try
+        {
+            ClaimsDTOs claims = User.GetSecurityContextOrThrow(
+                _localizer,
+                HttpContext);
+            var response = await _tickets.GetAsync(id, payment, offset, claims.UserName);
+            if (!response.WasSuccess) return ResponseHelper.Format(response);
+            return File(response.Result!, "application/pdf");
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception exception)
+        {
+            return StatusCode(
+                500,
+                _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+        }
+    }
+
+    [HttpPost("{id:guid}/ticket/email")]
+    public async Task<IActionResult> SendTicketAsync(Guid id, [FromQuery] int offset)
+    {
+        try
+        {
+            ClaimsDTOs claims = User.GetSecurityContextOrThrow(
+                _localizer,
+                HttpContext);
+            var response = await _tickets.SendAsync(id, offset, claims.UserName);
             return ResponseHelper.Format(response);
         }
         catch (ApplicationException exception)

@@ -31,7 +31,7 @@ public class ScheduleController : ControllerBase
 
     [HttpGet("technician-options")]
     [Authorize(Roles = "Administrator,Auxiliar,Technician")]
-    public async Task<IActionResult> GetTechnicianOptionsAsync()
+    public async Task<IActionResult> GetTechnicianOptionsAsync([FromQuery] bool all = false)
     {
         try
         {
@@ -39,7 +39,8 @@ public class ScheduleController : ControllerBase
                 _localizer,
                 HttpContext);
             var response = await _unitOfWork.GetTechnicianOptionsAsync(
-                userClaimsInfo.UserName);
+                userClaimsInfo.UserName,
+                all);
 
             return ResponseHelper.Format(response);
         }

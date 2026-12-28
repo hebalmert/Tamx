@@ -1,4 +1,10 @@
 using Tamx.AppInfra;
+using Tamx.Domain.EntitiesSoftDTO;
+using Tamx.DomainLogic.EntitiesSoftDTO;
+using Tamx.DomainLogic.SettingModels;
+using Tamx.xFiles.FileHelper;
+using Tamx.xFiles.SignatureHelper;
+using Microsoft.Extensions.Options;
 using Tamx.AppInfra.ErrorHandling;
 using Tamx.AppInfra.Extensions;
 using Tamx.AppInfra.UserHelper;
@@ -27,6 +33,9 @@ public class BillingService : IBillingService
     private readonly HttpErrorHandler _errors;
     private readonly IStringLocalizer _localizer;
     private readonly IRegisterService _registerService;
+    private readonly IFileStorage _files;
+    private readonly ImgSetting _images;
+    private readonly IInvoicePdfService _pdf;
 
     public BillingService(
         DataContext context,
@@ -34,8 +43,14 @@ public class BillingService : IBillingService
         IUserHelper users,
         HttpErrorHandler errors,
         IStringLocalizer localizer,
-        IRegisterService registerService)
+        IRegisterService registerService,
+        IFileStorage files,
+        IOptions<ImgSetting> images,
+        IInvoicePdfService pdf)
     {
+        _files = files;
+        _images = images.Value;
+        _pdf = pdf;
         _context = context;
         _httpContextAccessor = httpContextAccessor;
         _users = users;
@@ -44,7 +59,7 @@ public class BillingService : IBillingService
         _registerService = registerService;
     }
 
-    public async Task<ActionResponse<IEnumerable<Sell>>> GetAsync(
+    public async Task<ActionResponse<IEnumerable<SellListDTO>>> GetAsync(
         PaginationDTO pagination,
         string username)
     {
@@ -54,7 +69,7 @@ public class BillingService : IBillingService
 
             if (user == null)
             {
-                return Fail<IEnumerable<Sell>>(nameof(Resource.Generic_AuthIdFail));
+                return Fail<IEnumerable<SellListDTO>>(nameof(Resource.Generic_AuthIdFail));
             }
 
             var query = _context.Sells
@@ -67,26 +82,45 @@ public class BillingService : IBillingService
                 query = query.Where(item =>
                     item.InvoiceNumber!.Contains(filter)
                     || item.WorkOrderNumber.ToString().Contains(filter)
-                    || item.ClientName.Contains(filter));
+                    || item.ClientName.Contains(filter)
+                    || item.WorkOrder!.VehiclePlate!.Contains(filter));
             }
 
             await _httpContextAccessor.HttpContext!
                 .InsertParameterPagination(query, pagination.RecordsNumber);
 
-            List<Sell> result = await query
+            List<SellListDTO> result = await query
                 .OrderByDescending(item => item.DateCreated)
                 .Paginate(pagination)
+                .Select(item => new SellListDTO
+                {
+                    SellId = item.SellId,
+                    DateCreated = item.DateCreated,
+                    InvoiceNumber = item.InvoiceNumber,
+                    WorkOrderNumber = item.WorkOrderNumber,
+                    ClientName = item.ClientName,
+                    VehicleName = item.VehicleName,
+                    Plate = item.WorkOrder!.VehiclePlate ?? item.WorkOrder.Vehicle!.Plate,
+                    Total = item.Total,
+                    Paid = item.Paid,
+                    Cancelled = item.Cancelled,
+                    Balance = item.CxCBills!.Where(bill => !bill.Cancelled).Sum(bill => bill.Balance),
+                    CxCBillId = item.CxCBills!
+                        .Where(bill => !bill.Cancelled && bill.Balance > 0)
+                        .Select(bill => (Guid?)bill.CxCBillId)
+                        .FirstOrDefault()
+                })
                 .ToListAsync();
 
-            return Success<IEnumerable<Sell>>(result);
+            return Success<IEnumerable<SellListDTO>>(result);
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<IEnumerable<Sell>>(exception);
+            return await _errors.HandleErrorAsync<IEnumerable<SellListDTO>>(exception);
         }
     }
 
-    public async Task<ActionResponse<Sell>> GetAsync(Guid id, string username)
+    public async Task<ActionResponse<SellViewDTO>> GetAsync(Guid id, string username)
     {
         try
         {
@@ -94,24 +128,152 @@ public class BillingService : IBillingService
 
             if (user == null)
             {
-                return Fail<Sell>(nameof(Resource.Generic_AuthIdFail));
+                return Fail<SellViewDTO>(nameof(Resource.Generic_AuthIdFail));
             }
 
-            Sell? result = await _context.Sells
-                .AsNoTracking()
-                .Include(item => item.SellDetails)
-                .Include(item => item.CxCBills)
-                .FirstOrDefaultAsync(item =>
-                    item.SellId == id
-                    && item.CorporationId == user.CorporationId);
+            SellViewDTO? result = await GetViewAsync(id, user.CorporationId!.Value);
 
             return result == null
-                ? Fail<Sell>(nameof(Resource.Generic_IdNotFound))
+                ? Fail<SellViewDTO>(nameof(Resource.Generic_IdNotFound))
                 : Success(result);
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<Sell>(exception);
+            return await _errors.HandleErrorAsync<SellViewDTO>(exception);
+        }
+    }
+
+    //offsetMinutes es la diferencia del navegador con UTC
+    public async Task<ActionResponse<byte[]>> GetPdfAsync(Guid id, int offsetMinutes, string username)
+    {
+        try
+        {
+            User? user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+            {
+                return Fail<byte[]>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            SellViewDTO? sell = await GetViewAsync(id, user.CorporationId!.Value);
+
+            if (sell == null)
+            {
+                return Fail<byte[]>(nameof(Resource.Generic_IdNotFound));
+            }
+
+            var corporation = await _context.Corporations
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item => item.CorporationId == user.CorporationId);
+
+            return Success(_pdf.Create(new InvoicePdfDTO
+            {
+                CorporationName = corporation?.Name ?? string.Empty,
+                CorporationDocument = corporation?.NroDocument,
+                CorporationAddress = corporation?.Address,
+                CorporationPhone = string.Join(" - ", new[] { corporation?.Phone, corporation?.Phone2 }.Where(phone => !string.IsNullOrWhiteSpace(phone))),
+                Logo = await GetLogoAsync(corporation?.Imagen),
+                Number = sell.InvoiceNumber ?? string.Empty,
+                Date = sell.DateCreated.AddMinutes(offsetMinutes),
+                WorkOrderNumber = sell.WorkOrderNumber,
+                ClientName = sell.ClientName,
+                ClientDocument = sell.ClientDocument,
+                Vehicle = string.Join(" - ", new[] { sell.Plate, $"{sell.Brand} {sell.Model}".Trim() }.Where(part => !string.IsNullOrWhiteSpace(part))),
+                Lines = sell.Lines
+                    .Select(line => new InvoiceLinePdfDTO
+                    {
+                        Name = line.Name,
+                        Quantity = line.Quantity,
+                        Price = line.Price,
+                        Tax = line.Tax,
+                        Total = line.Total
+                    })
+                    .ToList(),
+                SubTotal = sell.SubTotal,
+                Tax = sell.TotalTax,
+                Total = sell.Total,
+                Paid = sell.Total - sell.Balance,
+                Balance = sell.Balance
+            }));
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<byte[]>(exception);
+        }
+    }
+
+    private async Task<SellViewDTO?> GetViewAsync(Guid id, int corporationId)
+    {
+        SellViewDTO? view = await _context.Sells
+            .AsNoTracking()
+            .Where(item => item.SellId == id && item.CorporationId == corporationId)
+            .Select(item => new SellViewDTO
+            {
+                SellId = item.SellId,
+                DateCreated = item.DateCreated,
+                InvoiceNumber = item.InvoiceNumber,
+                WorkOrderNumber = item.WorkOrderNumber,
+                ClientName = item.ClientName,
+                ClientDocument = item.ClientDocument,
+                VehicleName = item.VehicleName,
+                Plate = item.WorkOrder!.VehiclePlate ?? item.WorkOrder.Vehicle!.Plate,
+                Brand = item.WorkOrder.Vehicle!.Brand,
+                Model = item.WorkOrder.Vehicle.Model,
+                Year = item.WorkOrder.Vehicle.Year,
+                Color = item.WorkOrder.Vehicle.Color,
+                RegisteredByName = item.RegisteredByName,
+                SubTotal = item.SubTotal,
+                TotalTax = item.TotalTax,
+                Total = item.Total,
+                Paid = item.Paid,
+                Cancelled = item.Cancelled,
+                Balance = item.CxCBills!.Where(bill => !bill.Cancelled).Sum(bill => bill.Balance),
+                CxCBillId = item.CxCBills!
+                    .Where(bill => !bill.Cancelled && bill.Balance > 0)
+                    .Select(bill => (Guid?)bill.CxCBillId)
+                    .FirstOrDefault()
+            })
+            .FirstOrDefaultAsync();
+
+        if (view == null) return null;
+
+        //Servicios primero y despues los productos
+        view.Lines = await _context.SellDetails
+            .AsNoTracking()
+            .Where(item => item.SellId == id && item.CorporationId == corporationId)
+            .OrderBy(item => item.DetailType)
+            .ThenBy(item => item.ServiceName)
+            .ThenBy(item => item.ProductName)
+            .Select(item => new SellLineDTO
+            {
+                IsPart = item.DetailType == SellDetailType.SparePart,
+                Name = item.DetailType == SellDetailType.SparePart ? item.ProductName ?? item.ServiceName : item.ServiceName,
+                Instructions = item.Instructions,
+                Quantity = item.Quantity,
+                Price = item.UnitPrice,
+                Tax = item.TotalTax,
+                Total = item.Total
+            })
+            .ToListAsync();
+
+        return view;
+    }
+
+    //Si el logo no se puede leer, la factura sale sin el
+    private async Task<byte[]?> GetLogoAsync(string? fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName)) return null;
+
+        try
+        {
+            var file = await _files.GetFileBase64Async(fileName, _images.ImgCorporation);
+            string? data = file?.Base64;
+
+            return data == null ? null : Convert.FromBase64String(data[(data.IndexOf(',') + 1)..]);
+        }
+        catch (Exception)
+        {
+            return null;
         }
     }
 

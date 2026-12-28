@@ -79,7 +79,7 @@ public class WorkOrderDetailServiceX : IWorkOrderDetailServiceX
         return _service.GetMyJobsAsync(pagination, username);
     }
 
-    public Task<ActionResponse<IEnumerable<WorkOrderDetail>>> GetJobHistoryAsync(
+    public Task<ActionResponse<IEnumerable<JobHistoryDTO>>> GetJobHistoryAsync(
         PaginationDTO pagination,
         string username)
     {

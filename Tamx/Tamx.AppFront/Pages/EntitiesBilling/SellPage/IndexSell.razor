@@ -3,72 +3,78 @@
 @attribute [Authorize(Roles = "Administrator,Auxiliar,Cachier,Collector")]
 
 <div class="container pt-4">
-    <div class="card p-4 mb-5 tamx-index-card">
-        <StandardIndexHeader Icon="fa fa-file-invoice"
-                             Title="@Localizer["Sell_Title"]"
-                             Description="@Localizer["Idx_Sell_Subtitle"]" />
+    <IndexBanner Icon="fa fa-file-invoice"
+                 Title="@Localizer["Sell_Title"]"
+                 Description="@Localizer["Idx_Sell_Subtitle"]"
+                 Count="TotalRecords" />
 
-        <div class="row align-items-center mb-3">
-            <div class="col-md-12 d-flex justify-content-end">
-                <FilterComponent ApplyFilter="SetFilterValue" />
-            </div>
+    <div class="card p-4 mb-5 tamx-index-card">
+        <div class="d-flex justify-content-end mb-3">
+            <FilterComponent ApplyFilter="SetFilterValue" />
         </div>
 
-        <hr />
-
-        <GenericList MyList="Sells">
-            <Body>
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>@Localizer["Date"]</th>
-                                <th>@Localizer["InvoiceNumber"]</th>
-                                <th>@Localizer[nameof(Resource.WorkOrder_Number)]</th>
-                                <th>@Localizer["Client"]</th>
-                                <th class="text-end">@Localizer["SubTotal"]</th>
-                                <th class="text-end">@Localizer["Tax"]</th>
-                                <th class="text-end">@Localizer["Total"]</th>
-                                <th>@Localizer["PaymentStatus"]</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Sells ?? [])
-                            {
+        <div class="tamx-grid">
+            <GenericList MyList="Sells">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-dark">
                                 <tr>
-                                    <td>@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</td>
-                                    <td>@item.InvoiceNumber</td>
-                                    <td>@item.WorkOrderNumber</td>
-                                    <td>@item.ClientName</td>
-                                    <td class="text-end">@item.SubTotal.ToString("N2")</td>
-                                    <td class="text-end">@item.TotalTax.ToString("N2")</td>
-                                    <td class="text-end fw-bold">@item.Total.ToString("N2")</td>
-                                    <td>
-                                        <span class="@GetStatusCss(item)">
-                                            @GetStatusText(item)
-                                        </span>
-                                    </td>
-                                    <td style="width:1px;">
-                                        <ButtonGeneric Icon="fa fa-list"
-                                                       TooTip="@Localizer[nameof(Resource.ButtonDetails)]"
-                                                       OnClick="() => NavigateToDetails(item.SellId)" />
-                                    </td>
+                                    <th>@Localizer["InvoiceNumber"]</th>
+                                    <th>@Localizer[nameof(Resource.Vehicle_Plate)]</th>
+                                    <th>@Localizer[nameof(Resource.Client)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Total)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Invoice_Balance)]</th>
+                                    <th>@Localizer["PaymentStatus"]</th>
+                                    <th></th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </Body>
-        </GenericList>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Sells ?? [])
+                                {
+                                    <tr class="row-dbl" @ondblclick="() => NavigateToDetails(item.SellId)">
+                                        <td>
+                                            <span class="tamx-grid__name">@item.InvoiceNumber</span>
+                                            <small class="d-block text-muted">@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</small>
+                                        </td>
+                                        <td><span class="plate-tag">@item.Plate</span></td>
+                                        <td>
+                                            <span class="tamx-grid__name">@item.ClientName</span>
+                                            <small class="d-block text-muted">@item.VehicleName · @Localizer[nameof(Resource.WorkOrder_Number)] @item.WorkOrderNumber</small>
+                                        </td>
+                                        <td class="text-end fw-bold">@item.Total.ToString("N2")</td>
+                                        <td class="text-end @(item.Balance > 0 ? "amount-due" : null)">@item.Balance.ToString("N2")</td>
+                                        <td><span class="acc-pill @StatusCss(item)">@StatusText(item)</span></td>
+                                        <td @ondblclick:stopPropagation style="width:1px">
+                                            <div class="row-actions justify-content-end">
+                                                <ButtonGeneric Icon="fa fa-list"
+                                                               TooTip="@Localizer[nameof(Resource.ButtonDetails)]"
+                                                               OnClick="() => NavigateToDetails(item.SellId)" />
+                                                <ButtonGeneric Icon="fa fa-print"
+                                                               TooTip="@Localizer[nameof(Resource.Invoice_Print)]"
+                                                               OnClick="() => PrintAsync(item.SellId)" />
+                                                @if (item.CxCBillId != null && !item.Cancelled)
+                                                {
+                                                    <ButtonGeneric Icon="fa fa-money-bill-wave"
+                                                                   CssClass="btn-mini-success"
+                                                                   TooTip="@Localizer["RegisterPayment"]"
+                                                                   OnClick="() => ShowPaymentAsync(item)" />
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
 
-        <hr />
-
-        @if (Sells is not null)
-        {
-            <Pagination CurrentPage="CurrentPage"
-                        SelectedPage="SelectedPage"
-                        TotalPages="TotalPages" />
-        }
+            <div class="tamx-grid__foot">
+                <Pagination CurrentPage="CurrentPage"
+                            SelectedPage="SelectedPage"
+                            TotalPages="TotalPages" />
+            </div>
+        </div>
     </div>
 </div>

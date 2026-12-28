@@ -10,6 +10,9 @@ public class CxCBillPaymentDTO
     public decimal PaymentAmount { get; set; }
     public decimal DiscountAmount { get; set; }
 
+    //Diferencia del navegador con UTC, para las fechas del recibo
+    public int OffsetMinutes { get; set; }
+
     [MaxLength(100)]
     public string? Reference { get; set; }
 

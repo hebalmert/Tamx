@@ -121,6 +121,8 @@ public class WorkOrderService : IWorkOrderService
                     Status = x.Status,
                     Priority = x.Priority,
                     Total = x.Total,
+                    HasAcceptance = _context.WorkOrderAcceptances.Any(a => a.WorkOrderId == x.WorkOrderId),
+                    Signed = _context.WorkOrderAcceptances.Any(a => a.WorkOrderId == x.WorkOrderId && a.SignedDate != null),
                     Plate = x.VehiclePlate ?? x.Vehicle!.Plate,
                     Brand = x.Vehicle!.Brand,
                     Model = x.Vehicle.Model,

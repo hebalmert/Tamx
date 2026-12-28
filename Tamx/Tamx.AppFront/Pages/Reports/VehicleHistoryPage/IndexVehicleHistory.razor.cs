@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
+using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
-using Tamx.Domain.EntitiesSoft;
+using Tamx.AppFront.Helper.EnumMultilLanguage;
+using Tamx.Domain.EntitiesSoftDTO;
+using Tamx.DomainLogic.EnumTypes;
 using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
-using Microsoft.AspNetCore.Components;
-using Microsoft.Extensions.Localization;
 
 namespace Tamx.AppFront.Pages.Reports.VehicleHistoryPage;
 
@@ -13,79 +16,88 @@ public partial class IndexVehicleHistory
     [Inject] private IRepository Repository { get; set; } = null!;
     [Inject] private HttpResponseHandler Responses { get; set; } = null!;
     [Inject] private NavigationManager Navigation { get; set; } = null!;
+    [Inject] private ModalService Modal { get; set; } = null!;
     [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
+    [Inject] private IEnumMultilLanguageService EnumMultilLanguage { get; set; } = null!;
 
     [SupplyParameterFromQuery(Name = "vehicleId")] public Guid? SelectedVehicle { get; set; }
 
-    private List<GuidItemModel>? Vehicles;
-    private Guid VehicleId;
-    private List<WorkOrder>? Orders;
+    private const string HistoryUrl = "api/v1/vehiclehistory";
+    private const int PageSize = 10;
 
+    private VehicleHistoryDTO? History;
+    private Guid VehicleId;
     private int CurrentPage = 1;
     private int TotalPages;
-    private const int PageSize = 15;
 
-    private const string VehiclesUrl = "api/v1/vehicles/loadCombo";
-    private const string HistoryUrl = "api/v1/vehiclehistory";
+    private string? SelectedText => History == null ? null : $"{History.Plate} - {History.Brand} {History.Model}";
 
-    protected override async Task OnInitializedAsync()
+    private string VehicleSummary => string.Join(" · ", new[] { History?.Year?.ToString(), History?.Color }
+        .Where(part => !string.IsNullOrWhiteSpace(part)));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var response = await Repository.GetAsync<List<GuidItemModel>>(VehiclesUrl);
-
-        if (await Responses.HandleErrorAsync(response))
-        {
-            Navigation.NavigateTo("/");
-            return;
-        }
-
-        Vehicles = response.Response;
-
-        if (SelectedVehicle is Guid selected)
+        if (firstRender && SelectedVehicle is Guid selected)
         {
             VehicleId = selected;
             await LoadAsync();
         }
     }
 
-    private async Task VehicleChanged(ChangeEventArgs eventArgs)
+    private async Task VehicleSelectedAsync(GuidItemModel item)
     {
-        if (Guid.TryParse(eventArgs.Value?.ToString(), out Guid id) && id != Guid.Empty)
-        {
-            VehicleId = id;
-            await LoadAsync();
-        }
-        else
-        {
-            VehicleId = Guid.Empty;
-            Orders = null;
-        }
+        VehicleId = item.Value;
+        await LoadAsync();
     }
 
-    private async Task SelectedPage(int page)
+    private void Clear()
     {
-        await LoadAsync(page);
+        VehicleId = Guid.Empty;
+        History = null;
     }
+
+    private Task SelectedPage(int page) => LoadAsync(page);
 
     private async Task LoadAsync(int page = 1)
     {
-        if (VehicleId == Guid.Empty)
-        {
-            return;
-        }
-
         CurrentPage = page;
-        var url = $"{HistoryUrl}/{VehicleId}?page={page}&recordsnumber={PageSize}";
 
-        var response = await Repository.GetAsync<List<WorkOrder>>(url);
+        var response = await Repository.GetAsync<VehicleHistoryDTO>($"{HistoryUrl}/{VehicleId}?page={page}&recordsnumber={PageSize}");
+        if (await Responses.HandleErrorAsync(response)) return;
 
-        if (await Responses.HandleErrorAsync(response))
-        {
-            return;
-        }
-
-        Orders = response.Response;
+        History = response.Response;
         TotalPages = int.Parse(response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
-
         await InvokeAsync(StateHasChanged);
+    }
+
+    private static string VisitInfo(VehicleVisitDTO visit)
+    {
+        var technicians = visit.Services
+            .Select(service => service.TechnicianName?.Trim())
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Distinct();
+
+        return string.Join(" · ", new[] { visit.Mileage?.ToString("N0"), string.Join(", ", technicians) }
+            .Where(part => !string.IsNullOrWhiteSpace(part)));
+    }
+
+    private static string StatusCss(WorkOrderStatus status)
+    {
+        if (status == WorkOrderStatus.Cancelled) return "is-off";
+        return status == WorkOrderStatus.Done ? "is-on" : "is-pending";
+    }
+
+    private void OpenOrder(Guid id) => Navigation.NavigateTo($"/workorders/details/{id}");
+
+    private void OpenInvoice(Guid id) => Navigation.NavigateTo($"/sells/details/{id}");
+
+    private Task ShowPhotosAsync(VehicleVisitDTO visit)
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            { "Visit", visit }
+        };
+
+        return Modal.ShowAsync<VisitPhotos>(parameters);
     }
 }

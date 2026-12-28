@@ -28,26 +28,72 @@ public partial class FormTecPaymentConfig
     [Parameter, EditorRequired]
     public EventCallback ReturnAction { get; set; }
 
-    private List<IntItemModel>? PaymentMethods;
+    [Parameter]
+    public string? TechnicianName { get; set; }
+
+    //Monto de muestra para el ejemplo
+    private const decimal SampleService = 10000;
+
+    private List<IntItemModel> PaymentMethods = [];
+
+    //Un registro nuevo llega en cero: ninguna tarjeta queda marcada
+    private bool HasMethod => Enum.IsDefined(PaymentConfig.PaymentMethod);
 
     protected override void OnInitialized()
     {
         PaymentMethods = EnumMultilLanguage.GetEnumSelectList<TecPaymentMethod>();
     }
 
-    private void PaymentMethodChanged(ChangeEventArgs e)
+    private bool IsSelected(int value) => (int)PaymentConfig.PaymentMethod == value;
+
+    private void SelectMethod(TecPaymentMethod method)
     {
-        if (int.TryParse(e.Value?.ToString(), out int value) &&
-            Enum.IsDefined(typeof(TecPaymentMethod), value))
-        {
-            PaymentConfig.PaymentMethod = (TecPaymentMethod)value;
-        }
+        if (PaymentConfig.PaymentMethod == method) return;
+
+        //El valor no se arrastra: 10 por ciento no es lo mismo que 10 de valor fijo
+        PaymentConfig.PaymentMethod = method;
+        PaymentConfig.PaymentValue = 0;
     }
 
-    private string PaymentValueLabel => PaymentConfig.PaymentMethod switch
+    private static string MethodIcon(TecPaymentMethod method) => method switch
     {
-        TecPaymentMethod.PercentagePerWork => "%",
-        TecPaymentMethod.FixedAmountPerWork => EnumMultilLanguage.GetLocalizedName(TecPaymentMethod.FixedAmountPerWork),
-        _ => EnumMultilLanguage.GetLocalizedName(TecPaymentMethod.MonthlySalary)
+        TecPaymentMethod.PercentagePerWork => "fa fa-percent",
+        TecPaymentMethod.FixedAmountPerWork => "fa fa-money-bill-wave",
+        _ => "fa fa-calendar-check"
+    };
+
+    private string Summary => !HasMethod
+        ? Localizer[nameof(Resource.Pay_NotConfigured)]
+        : PaymentConfig.PaymentMethod == TecPaymentMethod.PercentagePerWork
+            ? $"{PaymentConfig.PaymentValue:#,##0.##} %"
+            : PaymentConfig.PaymentValue.ToString("N2");
+
+    private string SummaryDetail => !HasMethod
+        ? string.Empty
+        : PaymentConfig.PaymentMethod switch
+        {
+            TecPaymentMethod.PercentagePerWork => Localizer[nameof(Resource.Pay_OfEachService)],
+            TecPaymentMethod.FixedAmountPerWork => Localizer[nameof(Resource.Pay_PerService)],
+            _ => Localizer[nameof(Resource.Pay_PerMonth)]
+        };
+
+    private string ValueLabel => PaymentConfig.PaymentMethod switch
+    {
+        TecPaymentMethod.PercentagePerWork => Localizer[nameof(Resource.Pay_Percentage)],
+        TecPaymentMethod.FixedAmountPerWork => Localizer[nameof(Resource.Pay_Amount)],
+        _ => Localizer[nameof(Resource.Pay_Salary)]
+    };
+
+    private string Example => PaymentConfig.PaymentMethod switch
+    {
+        TecPaymentMethod.PercentagePerWork => string.Format(
+            Localizer[nameof(Resource.Pay_Example)],
+            SampleService.ToString("N2"),
+            (SampleService * PaymentConfig.PaymentValue / 100).ToString("N2")),
+        TecPaymentMethod.FixedAmountPerWork => string.Format(
+            Localizer[nameof(Resource.Pay_Example)],
+            SampleService.ToString("N2"),
+            PaymentConfig.PaymentValue.ToString("N2")),
+        _ => Localizer[nameof(Resource.Pay_SalaryNote)]
     };
 }

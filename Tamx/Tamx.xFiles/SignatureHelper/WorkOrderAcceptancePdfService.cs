@@ -56,15 +56,57 @@ public class WorkOrderAcceptancePdfService : IWorkOrderAcceptancePdfService
         graphics.DrawString($"Total del servicio: {model.Total:N2}", heading, XBrushes.Black, 390, y);
         y += 35;
         graphics.DrawString("Declaro haber recibido y aceptado los servicios y repuestos detallados en este documento.", text, XBrushes.Black, new XRect(40, y, page.Width - 80, 30), XStringFormats.TopLeft);
-        y += 70;
+        //La firma se estampa en una posicion fija, justo encima de esta linea
+        y = Math.Max(y + 70, 645);
         graphics.DrawLine(XPens.Black, 160, y, 400, y);
         graphics.DrawString("Firma de aceptación del cliente", text, XBrushes.Black, new XRect(160, y + 5, 240, 18), XStringFormats.TopCenter);
 
         AddEntryPhotos(document, model);
+        AddWorkPhotos(document, model);
 
         using var output = new MemoryStream();
         document.Save(output, false);
         return output.ToArray();
+    }
+
+    //Antes y despues de cada servicio: tres filas por pagina
+    private static void AddWorkPhotos(PdfDocument document, WorkOrderAcceptancePdfDTO model)
+    {
+        var heading = new XFont("Arial", 11, XFontStyle.Bold);
+        var text = new XFont("Arial", 8, XFontStyle.Regular);
+        const int rowsPerPage = 3;
+
+        for (int first = 0; first < model.Work.Count; first += rowsPerPage)
+        {
+            PdfPage page = document.AddPage();
+            page.Size = PdfSharpCore.PageSize.Letter;
+            using var graphics = XGraphics.FromPdfPage(page);
+
+            graphics.DrawString($"Trabajo realizado - Orden #{model.WorkOrderNumber}", heading, XBrushes.Black, 40, 45);
+
+            for (int row = 0; row < rowsPerPage && first + row < model.Work.Count; row++)
+            {
+                WorkOrderAcceptanceWorkDTO work = model.Work[first + row];
+                double y = 70 + row * 230;
+
+                graphics.DrawString(work.Service, heading, XBrushes.Black, 40, y);
+                DrawWorkPhoto(graphics, text, work.Before, "Antes", 40, y + 10);
+                DrawWorkPhoto(graphics, text, work.After, "Después", 316, y + 10);
+            }
+        }
+    }
+
+    private static void DrawWorkPhoto(XGraphics graphics, XFont text, byte[]? content, string caption, double x, double y)
+    {
+        const double cellWidth = 256;
+        const double cellHeight = 192;
+
+        if (content == null) return;
+
+        using XImage image = XImage.FromStream(() => new MemoryStream(content));
+        double scale = Math.Min(cellWidth / image.PixelWidth, cellHeight / image.PixelHeight);
+        graphics.DrawImage(image, x, y, image.PixelWidth * scale, image.PixelHeight * scale);
+        graphics.DrawString(caption, text, XBrushes.Black, x, y + cellHeight + 11);
     }
 
     //Paginas finales con la forma en que entro el vehiculo: seis fotos por pagina

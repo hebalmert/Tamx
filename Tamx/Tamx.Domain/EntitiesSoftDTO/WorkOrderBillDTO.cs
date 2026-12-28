@@ -24,6 +24,7 @@ public class BillServiceDTO
     public decimal Price { get; set; }
     public decimal Tax { get; set; }
     public decimal Total { get; set; }
+    public int Photos { get; set; }
 }
 
 public class BillPartDTO

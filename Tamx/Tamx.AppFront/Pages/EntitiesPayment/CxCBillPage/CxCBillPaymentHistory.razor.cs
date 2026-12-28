@@ -7,6 +7,7 @@ using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
+using Microsoft.JSInterop;
 
 namespace Tamx.AppFront.Pages.EntitiesPayment.CxCBillPage;
 
@@ -14,6 +15,9 @@ public partial class CxCBillPaymentHistory
 {
     [Inject]
     private IRepository Repository { get; set; } = null!;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = null!;
 
     [Inject]
     private HttpResponseHandler Responses { get; set; } = null!;
@@ -51,6 +55,16 @@ public partial class CxCBillPaymentHistory
                 .OrderByDescending(item => item.DateCreated)
                 .ToList() ?? [];
         }
+    }
+
+    private async Task PrintTicketAsync(Guid paymentId)
+    {
+        int offset = (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
+
+        var response = await Repository.GetFileAsync($"{ApiBaseUrl}/{CxCBillId}/ticket?payment={paymentId}&offset={offset}");
+        if (await Responses.HandleErrorAsync(response)) return;
+
+        await JS.InvokeVoidAsync("abrirPdf", response.Response, "recibo.pdf");
     }
 
     private string GetPaymentMethodName(PaymentMethod paymentMethod)

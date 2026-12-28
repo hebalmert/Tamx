@@ -2650,4 +2650,65 @@
   <data name="Work_CloseHint" xml:space="preserve"><value>Termine todos los servicios para cerrar la orden</value></data>
   <data name="Status_MoveTo" xml:space="preserve"><value>Pasar el servicio a</value></data>
   <data name="Status_Selected" xml:space="preserve"><value>Elegido</value></data>
+  <data name="Pay_Payment" xml:space="preserve"><value>Pago</value></data>
+  <data name="Pay_NotConfigured" xml:space="preserve"><value>Sin configurar</value></data>
+  <data name="Pay_OfEachService" xml:space="preserve"><value>de cada servicio terminado</value></data>
+  <data name="Pay_PerService" xml:space="preserve"><value>por cada servicio terminado</value></data>
+  <data name="Pay_PerMonth" xml:space="preserve"><value>al mes</value></data>
+  <data name="Pay_SelectHint" xml:space="preserve"><value>Seleccione un metodo de pago para continuar</value></data>
+  <data name="Pay_Percentage" xml:space="preserve"><value>Porcentaje</value></data>
+  <data name="Pay_Amount" xml:space="preserve"><value>Valor por servicio</value></data>
+  <data name="Pay_Salary" xml:space="preserve"><value>Salario mensual</value></data>
+  <data name="Pay_Example" xml:space="preserve"><value>Un servicio de {0} le paga al tecnico {1}</value></data>
+  <data name="Pay_SalaryNote" xml:space="preserve"><value>Se paga por nomina, no por cada servicio</value></data>
+  <data name="TecPaymentConfig_SelectMethod" xml:space="preserve"><value>Seleccione un metodo de pago</value></data>
+  <data name="TecPaymentConfig_ValueRequired" xml:space="preserve"><value>El valor debe ser mayor que cero</value></data>
+  <data name="TecPaymentConfig_PercentMax" xml:space="preserve"><value>El porcentaje no puede ser mayor que 100</value></data>
+  <data name="Photo_WorkPhotos" xml:space="preserve"><value>Fotos del trabajo</value></data>
+  <data name="Invoice_Title" xml:space="preserve"><value>Factura</value></data>
+  <data name="Invoice_Vehicle" xml:space="preserve"><value>Vehiculo</value></data>
+  <data name="Invoice_SubTotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Invoice_Paid" xml:space="preserve"><value>Pagado</value></data>
+  <data name="Invoice_Balance" xml:space="preserve"><value>Saldo</value></data>
+  <data name="Invoice_Print" xml:space="preserve"><value>Imprimir factura</value></data>
+  <data name="Invoice_Service" xml:space="preserve"><value>Servicio</value></data>
+  <data name="Invoice_Product" xml:space="preserve"><value>Producto</value></data>
+  <data name="Select_AllTechnicians" xml:space="preserve"><value>[Todos los tecnicos]</value></data>
+  <data name="Idx_JobHistory_Subtitle" xml:space="preserve"><value>Servicios terminados por tecnico y fecha</value></data>
+  <data name="JobHistory_SearchHint" xml:space="preserve"><value>Orden, placa, cliente o servicio</value></data>
+  <data name="History_Title" xml:space="preserve"><value>Historial de vehiculo</value></data>
+  <data name="History_Vehicle" xml:space="preserve"><value>Vehiculo</value></data>
+  <data name="History_SearchHint" xml:space="preserve"><value>Escriba placa, VIN o nombre del dueno</value></data>
+  <data name="History_Owner" xml:space="preserve"><value>Dueno</value></data>
+  <data name="History_Visits" xml:space="preserve"><value>Visitas</value></data>
+  <data name="History_TotalSpent" xml:space="preserve"><value>Total gastado</value></data>
+  <data name="History_LastVisit" xml:space="preserve"><value>Ultima visita</value></data>
+  <data name="History_LastMileage" xml:space="preserve"><value>Ultimo kilometraje</value></data>
+  <data name="History_SeeOrder" xml:space="preserve"><value>Ver orden</value></data>
+  <data name="History_SeePhotos" xml:space="preserve"><value>Ver fotos</value></data>
+  <data name="History_SeeInvoice" xml:space="preserve"><value>Ver factura</value></data>
+  <data name="History_Empty" xml:space="preserve"><value>Este vehiculo aun no tiene visitas</value></data>
+  <data name="Pay_NeedMethod" xml:space="preserve"><value>Escoja el metodo de pago</value></data>
+  <data name="Pay_NeedAmount" xml:space="preserve"><value>Escriba el monto a pagar</value></data>
+  <data name="Pay_OverBalance" xml:space="preserve"><value>El monto mas el descuento supera el saldo</value></data>
+  <data name="Pay_NeedComment" xml:space="preserve"><value>Un descuento necesita un comentario que lo explique</value></data>
+  <data name="CxC_Pending" xml:space="preserve"><value>Pendiente por cobrar</value></data>
+  <data name="CxC_OpenAccounts" xml:space="preserve"><value>Cuentas abiertas</value></data>
+  <data name="CxC_CollectedToday" xml:space="preserve"><value>Recaudado hoy</value></data>
+  <data name="CxC_Account" xml:space="preserve"><value>Cuenta</value></data>
+  <data name="Ticket_Title" xml:space="preserve"><value>Recibo de pago</value></data>
+  <data name="Ticket_PreviousBalance" xml:space="preserve"><value>Saldo anterior</value></data>
+  <data name="Ticket_Discount" xml:space="preserve"><value>Descuento</value></data>
+  <data name="Ticket_PaidInFull" xml:space="preserve"><value>PAGADO EN SU TOTALIDAD</value></data>
+  <data name="Ticket_ReceivedBy" xml:space="preserve"><value>Recibido por</value></data>
+  <data name="Ticket_Thanks" xml:space="preserve"><value>Gracias por su visita</value></data>
+  <data name="Ticket_Print" xml:space="preserve"><value>Imprimir recibo</value></data>
+  <data name="Ticket_NoPayments" xml:space="preserve"><value>Esta cuenta no tiene pagos para imprimir</value></data>
+  <data name="Mail_Send" xml:space="preserve"><value>Enviar por correo</value></data>
+  <data name="Mail_Sent" xml:space="preserve"><value>El correo fue entregado al proveedor</value></data>
+  <data name="Mail_NotSent" xml:space="preserve"><value>No se pudo enviar el correo.</value></data>
+  <data name="Mail_ClientWithoutEmail" xml:space="preserve"><value>El cliente no tiene correo</value></data>
+  <data name="Mail_NotSigned" xml:space="preserve"><value>La orden debe estar firmada antes de enviarla</value></data>
+  <data name="Mail_TicketMessage" xml:space="preserve"><value>Adjuntamos su recibo de pago. Gracias por su visita.</value></data>
+  <data name="Mail_OrderMessage" xml:space="preserve"><value>Adjuntamos el documento firmado del trabajo realizado en su vehiculo.</value></data>
 </root>

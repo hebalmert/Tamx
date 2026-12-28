@@ -1,6 +1,7 @@
 using Tamx.AppService.InterfacePersonas;
 using Tamx.AppServiceX.InterfacePersonas;
-using Tamx.Domain.EntitiesSoft;
+using Tamx.Domain.EntitiesSoftDTO;
+using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.DomainLogic.ModelUtility;
 using Tamx.DomainLogic.Pagination;
 
@@ -15,7 +16,12 @@ public class VehicleHistoryServiceX : IVehicleHistoryServiceX
         _service = service;
     }
 
-    public Task<ActionResponse<IEnumerable<WorkOrder>>> GetAsync(Guid vehicleId, PaginationDTO pagination, string username)
+    public Task<ActionResponse<IEnumerable<GuidItemModel>>> SearchAsync(string? filter, string username)
+    {
+        return _service.SearchAsync(filter, username);
+    }
+
+    public Task<ActionResponse<VehicleHistoryDTO>> GetAsync(Guid vehicleId, PaginationDTO pagination, string username)
     {
         return _service.GetAsync(vehicleId, pagination, username);
     }

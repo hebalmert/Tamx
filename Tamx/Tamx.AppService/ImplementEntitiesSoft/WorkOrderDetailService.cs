@@ -183,7 +183,8 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                     ProductStorageName = item.ProductStorage!.StorageName,
                     item.ProductQuantity,
                     item.ProductUnitPrice,
-                    item.ProductTaxRate
+                    item.ProductTaxRate,
+                    Photos = _context.WorkOrderDetailImages.Count(image => image.WorkOrderDetailId == item.WorkOrderDetailId)
                 })
                 .ToListAsync();
 
@@ -215,6 +216,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                     Quantity = detail.Quantity,
                     Price = detail.UnitPrice,
                     Tax = TaxOf(detail.Quantity, detail.UnitPrice, detail.TaxRate),
+                    Photos = detail.Photos
                 };
                 service.Total = SubtotalOf(service.Quantity, service.Price) + service.Tax;
 
@@ -614,7 +616,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
         }
     }
 
-    public async Task<ActionResponse<IEnumerable<WorkOrderDetail>>> GetJobHistoryAsync(
+    public async Task<ActionResponse<IEnumerable<JobHistoryDTO>>> GetJobHistoryAsync(
         PaginationDTO pagination,
         string username)
     {
@@ -624,7 +626,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
 
             if (user == null)
             {
-                return Fail<IEnumerable<WorkOrderDetail>>(
+                return Fail<IEnumerable<JobHistoryDTO>>(
                     nameof(Resource.Generic_AuthIdFail));
             }
 
@@ -636,13 +638,6 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 .FirstOrDefaultAsync();
             var query = _context.WorkOrderDetails
                 .AsNoTracking()
-                .Include(item => item.ServiceClient)
-                .Include(item => item.Technician)
-                .Include(item => item.History)
-                .Include(item => item.WorkOrder)
-                    .ThenInclude(order => order!.Client)
-                .Include(item => item.WorkOrder)
-                    .ThenInclude(order => order!.Vehicle)
                 .Where(item =>
                     item.CorporationId == user.CorporationId
                     && item.Status == WorkOrderDetailStatus.Done);
@@ -685,7 +680,9 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                     || item.WorkOrder.Client.FirstName.Contains(filter)
                     || item.WorkOrder.Client.LastName.Contains(filter)
                     || item.Technician!.FirstName.Contains(filter)
-                    || item.Technician.LastName.Contains(filter));
+                    || item.Technician.LastName.Contains(filter)
+                    || item.WorkOrder.VehiclePlate!.Contains(filter)
+                    || item.WorkOrder.Vehicle!.Plate.Contains(filter));
             }
 
             await _httpContextAccessor.HttpContext!
@@ -697,13 +694,28 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                         history.Status == WorkOrderDetailStatus.Done)
                     .Max(history => history.DateCreated))
                 .Paginate(pagination)
+                .Select(item => new JobHistoryDTO
+                {
+                    WorkOrderDetailId = item.WorkOrderDetailId,
+                    WorkOrderNumber = item.WorkOrder!.WorkOrderNumber,
+                    Plate = item.WorkOrder.VehiclePlate ?? item.WorkOrder.Vehicle!.Plate,
+                    ClientName = item.WorkOrder.Client!.BusinessName == null || item.WorkOrder.Client.BusinessName == ""
+                        ? item.WorkOrder.Client.FirstName + " " + item.WorkOrder.Client.LastName
+                        : item.WorkOrder.Client.BusinessName,
+                    VehicleName = item.WorkOrder.Vehicle!.Brand + " " + item.WorkOrder.Vehicle.Model,
+                    ServiceName = item.ServiceClient!.ServiceName,
+                    TechnicianName = item.Technician!.FirstName + " " + item.Technician.LastName,
+                    CompletedDate = item.History!
+                        .Where(history => history.Status == WorkOrderDetailStatus.Done)
+                        .Max(history => (DateTime?)history.DateCreated)
+                })
                 .ToListAsync();
 
-            return Success<IEnumerable<WorkOrderDetail>>(jobs);
+            return Success<IEnumerable<JobHistoryDTO>>(jobs);
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<IEnumerable<WorkOrderDetail>>(
+            return await _errors.HandleErrorAsync<IEnumerable<JobHistoryDTO>>(
                 exception);
         }
     }

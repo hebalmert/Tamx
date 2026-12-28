@@ -77,4 +77,28 @@ public class SellsController : ControllerBase
                 _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
         }
     }
+
+    [HttpGet("{id:guid}/pdf")]
+    public async Task<IActionResult> GetPdfAsync(Guid id, [FromQuery] int offset)
+    {
+        try
+        {
+            ClaimsDTOs claims = User.GetSecurityContextOrThrow(
+                _localizer,
+                HttpContext);
+            var response = await _unitOfWork.GetPdfAsync(id, offset, claims.UserName);
+            if (!response.WasSuccess) return ResponseHelper.Format(response);
+            return File(response.Result!, "application/pdf");
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception exception)
+        {
+            return StatusCode(
+                500,
+                _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+        }
+    }
 }

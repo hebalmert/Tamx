@@ -1,4 +1,4 @@
-﻿<button type="@Type" class="@CssClass" @onclick="@OnClick" title="@TooTip" style="@Style">
+﻿<button type="@Type" class="@CssClass" @onclick="@OnClick" title="@TooTip" style="@Style" disabled="@Disabled">
     <i class="@Icon"></i>
 </button>
 @code {
@@ -6,6 +6,7 @@
     [Parameter] public string Icon { get; set; } = "fa fa-list";
     [Parameter] public string CssClass { get; set; } = "btn-mini";
     [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public bool Disabled { get; set; }
     [Parameter] public string? TooTip { get; set; }
     [Parameter] public string Type { get; set; } = "button";
     [Parameter] public string? Style { get; set; } = "font-size: 17px;";

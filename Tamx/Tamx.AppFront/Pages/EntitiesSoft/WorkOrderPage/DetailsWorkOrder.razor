@@ -34,7 +34,7 @@ else
                 </div>
                 @if (Photos.Count > 0)
                 {
-                    <div class="wo-thumbs ms-auto" @onclick="() => ShowPhotos = true">
+                    <div class="wo-thumbs ms-auto" @onclick="ShowEntryGallery">
                         <img src="@Photos[0].Url" alt="" />
                         @if (Photos.Count > 1)
                         {
@@ -124,6 +124,12 @@ else
                                                             <ButtonEdit OnClick="() => ShowDetailModalAsync(service.WorkOrderDetailId, true)" />
                                                             <ButtonDelete OnClick="() => DeleteDetailAsync(service.WorkOrderDetailId)" />
                                                         }
+                                                        else if (service.Photos > 0)
+                                                        {
+                                                            <ButtonGeneric Icon="fa fa-camera"
+                                                                           TooTip="@Localizer[nameof(Resource.Photo_WorkPhotos)]"
+                                                                           OnClick="() => ShowWorkGalleryAsync(service)" />
+                                                        }
                                                     </div>
                                                 </td>
                                             </tr>
@@ -201,20 +207,20 @@ else
     </div>
 }
 
-@if (ShowPhotos)
+@if (Gallery != null)
 {
     <div class="vin-scanner">
         <div class="wo-gallery">
             <div>
-                @foreach (var photo in Photos)
+                @foreach (var picture in Gallery)
                 {
                     <figure>
-                        <img src="@photo.Url" alt="" />
-                        <figcaption>@PhotoCaption(photo)</figcaption>
+                        <img src="@picture.Url" alt="" />
+                        <figcaption>@picture.Caption</figcaption>
                     </figure>
                 }
             </div>
-            <ButtonFormBack OnClick="() => ShowPhotos = false" />
+            <ButtonFormBack OnClick="() => Gallery = null" />
         </div>
     </div>
 }

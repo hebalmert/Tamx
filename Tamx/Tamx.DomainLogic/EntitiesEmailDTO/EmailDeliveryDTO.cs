@@ -31,4 +31,9 @@ public class EmailDeliveryDTO
     public string Subject { get; set; } = null!;
 
     public string Body { get; set; } = null!;
+
+    //PDF adjunto, opcional
+    public byte[]? Attachment { get; set; }
+
+    public string? AttachmentName { get; set; }
 }

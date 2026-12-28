@@ -30,6 +30,29 @@ public class VehicleHistoryController : ControllerBase
         _localizer = localizer;
     }
 
+    [HttpGet("search")]
+    public async Task<IActionResult> SearchAsync([FromQuery] string? filter)
+    {
+        try
+        {
+            ClaimsDTOs userClaimsInfo = User.GetSecurityContextOrThrow(
+                _localizer,
+                HttpContext);
+            var response = await _unitOfWork.SearchAsync(filter, userClaimsInfo.UserName);
+            return ResponseHelper.Format(response);
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception exception)
+        {
+            return StatusCode(
+                500,
+                _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+        }
+    }
+
     [HttpGet("{vehicleId:guid}")]
     public async Task<IActionResult> GetAsync(Guid vehicleId, [FromQuery] PaginationDTO pagination)
     {

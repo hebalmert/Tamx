@@ -1,4 +1,7 @@
-﻿using Tamx.AppFront.Pages.Entities.SoftSecPage;
+﻿using Tamx.AppFront.Helper.EnumMultilLanguage;
+using Tamx.Domain.EntitiesTechnical;
+using Tamx.DomainLogic.EnumTypes;
+using Tamx.AppFront.Pages.Entities.SoftSecPage;
 using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
@@ -12,6 +15,8 @@ namespace Tamx.AppFront.Pages.EntitiesPersonas.TechnicianPage;
 
 public partial class IndexTechnician
 {
+    [Inject] private IEnumMultilLanguageService EnumMultilLanguage { get; set; } = null!;
+
     [Inject]
     private IStringLocalizer<Resource> Localizer { get; set; } = null!;
 
@@ -144,6 +149,21 @@ public partial class IndexTechnician
             Localizer[nameof(Resource.msg_DeleteConfirmationTitle)],
             Localizer[nameof(Resource.msg_DeleteConfirmationText)],
             SweetAlertIcon.Success);
+    }
+
+    //Vacio cuando con esa configuracion no se le puede liquidar: falta, esta apagada o esta en cero
+    private string? PaymentText(Technician technician)
+    {
+        TecPaymentConfig? config = technician.TecPaymentConfig;
+
+        if (config is not { Active: true } || !Enum.IsDefined(config.PaymentMethod)) return null;
+        if (config.PaymentValue <= 0) return null;
+
+        string value = config.PaymentMethod == TecPaymentMethod.PercentagePerWork
+            ? $"{config.PaymentValue:#,##0.##} %"
+            : config.PaymentValue.ToString("N2");
+
+        return $"{EnumMultilLanguage.GetLocalizedName(config.PaymentMethod)} · {value}";
     }
 
     private async Task ShowPaymentConfigAsync(Technician technician)

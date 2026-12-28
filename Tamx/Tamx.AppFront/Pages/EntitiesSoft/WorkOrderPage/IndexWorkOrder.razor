@@ -77,13 +77,22 @@
                                                 {
                                                     <ButtonGeneric Icon="fa fa-file-signature"
                                                                    TooTip="@Localizer[nameof(Resource.Acceptance_Generate)]"
+                                                                   Disabled="item.HasAcceptance"
                                                                    OnClick="() => GenerateAcceptanceAsync(item.WorkOrderId)" />
+                                                    <ButtonGeneric Icon="fa fa-pen"
+                                                                   TooTip="@Localizer[nameof(Resource.Acceptance_Sign)]"
+                                                                   Disabled="!item.HasAcceptance || item.Signed"
+                                                                   OnClick="() => StartSigningAsync(item.WorkOrderId)" />
                                                     <ButtonGeneric Icon="fa fa-eye"
                                                                    TooTip="@Localizer[nameof(Resource.Acceptance_View)]"
                                                                    OnClick="() => PreviewAcceptanceAsync(item.WorkOrderId)" />
-                                                    <ButtonGeneric Icon="fa fa-pen"
-                                                                   TooTip="@Localizer[nameof(Resource.Acceptance_Sign)]"
-                                                                   OnClick="() => StartSigningAsync(item.WorkOrderId)" />
+                                                    @if (item.Signed)
+                                                    {
+                                                        <ButtonGeneric Icon="fa fa-envelope"
+                                                                       CssClass="btn-mini-success"
+                                                                       TooTip="@Localizer[nameof(Resource.Mail_Send)]"
+                                                                       OnClick="() => EmailAcceptanceAsync(item.WorkOrderId)" />
+                                                    }
                                                 }
                                             </div>
                                         </td>
@@ -103,22 +112,3 @@
         </div>
     </div>
 </div>
-
-@if (SigningWorkOrderId.HasValue)
-{
-    <div class="modal fade show d-block" style="background-color:rgba(0,0,0,.5)">
-        <div class="modal-dialog modal-dialog-centered"><div class="modal-content tamx-modal-content position-relative">
-            <StandardModalHeader Title="@Localizer[nameof(Resource.Acceptance_Signature)]"
-                                 OnClose="CancelSigning" />
-            <div>
-            <p class="text-muted">@Localizer[nameof(Resource.Acceptance_SignHint)]</p>
-            <canvas id="tamx-acceptance-signature" width="500" height="180" class="border w-100"></canvas>
-            <div class="d-flex justify-content-end gap-2 mt-3">
-                <ButtonFormDark Icon="fa fa-eraser" TooTip="@Localizer[nameof(Resource.ButtonClear)]" OnClick="ClearSignatureAsync" />
-                <ButtonFormDark Icon="fa fa-xmark" TooTip="@Localizer[nameof(Resource.ButtonCancel)]" OnClick="CancelSigning" />
-                <ButtonFormGreen Icon="fa fa-floppy-disk" TooTip="@Localizer[nameof(Resource.Acceptance_Save)]" OnClick="SaveSignatureAsync" />
-            </div>
-        </div>
-        </div></div>
-    </div>
-}

@@ -33,7 +33,8 @@ public class ScheduleService : IScheduleService
     }
 
     public async Task<ActionResponse<IEnumerable<GuidItemModel>>> GetTechnicianOptionsAsync(
-        string username)
+        string username,
+        bool all = false)
     {
         try
         {
@@ -79,7 +80,7 @@ public class ScheduleService : IScheduleService
             technicians.Insert(0, new GuidItemModel
             {
                 Value = Guid.Empty,
-                Name = _localizer[nameof(Resource.Select_Technician)]
+                Name = _localizer[all ? nameof(Resource.Select_AllTechnicians) : nameof(Resource.Select_Technician)]
             });
 
             return new ActionResponse<IEnumerable<GuidItemModel>>

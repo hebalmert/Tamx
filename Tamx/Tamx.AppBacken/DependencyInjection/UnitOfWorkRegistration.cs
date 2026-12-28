@@ -139,6 +139,9 @@ namespace Tamx.AppBack.DependencyInjection
             // EntitiesPayment
             services.AddScoped<ICxCBillServiceX, CxCBillServiceX>();
             services.AddScoped<ICxCBillService, CxCBillService>();
+            services.AddScoped<Tamx.AppService.InterfacesPayment.ICxCTicketService, Tamx.AppService.ImplementPayment.CxCTicketService>();
+            services.AddScoped<Tamx.AppServiceX.InterfacePayment.ICxCTicketServiceX, Tamx.AppServiceX.ImplementPayment.CxCTicketServiceX>();
+            services.AddScoped<Tamx.AppService.InterfacesEmails.IDocumentMailService, Tamx.AppService.ImplementEmails.DocumentMailService>();
             services.AddScoped<ICxPBillServiceX, CxPBillServiceX>();
             services.AddScoped<ICxPBillService, CxPBillService>();
 

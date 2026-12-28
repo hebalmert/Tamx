@@ -169,14 +169,34 @@ public class WorkOrdersController : ControllerBase
         }
     }
 
-    [HttpGet("{id:guid}/acceptance/preview")]
+    [HttpPost("{id:guid}/acceptance/email")]
+    public async Task<IActionResult> SendAcceptanceAsync(Guid id)
+    {
+        try
+        {
+            ClaimsDTOs userClaimsInfo = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            var response = await _acceptanceService.SendAsync(id, userClaimsInfo.UserName);
+            return ResponseHelper.Format(response);
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"] + ": " + exception.Message);
+        }
+    }
+
+    [HttpGet("{id:guid}/acceptance/pdf")]
     public async Task<IActionResult> GetAcceptancePreviewAsync(Guid id)
     {
         try
         {
             ClaimsDTOs userClaimsInfo = User.GetSecurityContextOrThrow(_localizer, HttpContext);
-            var response = await _acceptanceService.GetPreviewUrlAsync(id, userClaimsInfo.UserName);
-            return ResponseHelper.Format(response);
+            var response = await _acceptanceService.GetDocumentAsync(id, userClaimsInfo.UserName);
+            if (!response.WasSuccess) return ResponseHelper.Format(response);
+            return File(response.Result!, "application/pdf");
         }
         catch (ApplicationException exception)
         {

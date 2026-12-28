@@ -1,67 +1,59 @@
-let spixSignatureCanvas;
-let spixSignatureCtx;
-let spixSignatureDrawing = false;
-
+//Firma con raton, dedo o lapiz
 window.spixSignature = {
+    canvas: null,
+    drawn: false,
+
     init: function (canvasId) {
-        spixSignatureCanvas = document.getElementById(canvasId);
-        if (!spixSignatureCanvas) return;
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
 
-        spixSignatureCtx = spixSignatureCanvas.getContext("2d");
-        spixSignatureCtx.strokeStyle = "#000";
-        spixSignatureCtx.lineWidth = 2;
-        spixSignatureCtx.lineCap = "round";
+        this.canvas = canvas;
+        this.drawn = false;
 
-        spixSignatureCanvas.onmousedown = function (e) {
-            spixSignatureDrawing = true;
-            spixSignatureCtx.beginPath();
-            spixSignatureCtx.moveTo(e.offsetX, e.offsetY);
+        const context = canvas.getContext("2d");
+        context.strokeStyle = "#000";
+        context.lineWidth = 3;
+        context.lineCap = "round";
+        context.lineJoin = "round";
+
+        let drawing = false;
+
+        //El lienzo se ve mas pequeno o mas grande que su tamano real: se ajusta la posicion
+        const point = event => {
+            const rect = canvas.getBoundingClientRect();
+            return [
+                (event.clientX - rect.left) * canvas.width / rect.width,
+                (event.clientY - rect.top) * canvas.height / rect.height
+            ];
         };
 
-        spixSignatureCanvas.onmousemove = function (e) {
-            if (!spixSignatureDrawing) return;
-            spixSignatureCtx.lineTo(e.offsetX, e.offsetY);
-            spixSignatureCtx.stroke();
+        canvas.onpointerdown = event => {
+            event.preventDefault();
+            canvas.setPointerCapture(event.pointerId);
+            drawing = true;
+            context.beginPath();
+            context.moveTo(...point(event));
         };
 
-        spixSignatureCanvas.onmouseup = function () {
-            spixSignatureDrawing = false;
+        canvas.onpointermove = event => {
+            if (!drawing) return;
+            context.lineTo(...point(event));
+            context.stroke();
+            this.drawn = true;
         };
 
-        spixSignatureCanvas.onmouseleave = function () {
-            spixSignatureDrawing = false;
-        };
-
-        spixSignatureCanvas.ontouchstart = function (e) {
-            e.preventDefault();
-            spixSignatureDrawing = true;
-            const touch = e.touches[0];
-            const rect = spixSignatureCanvas.getBoundingClientRect();
-            spixSignatureCtx.beginPath();
-            spixSignatureCtx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
-        };
-
-        spixSignatureCanvas.ontouchmove = function (e) {
-            e.preventDefault();
-            if (!spixSignatureDrawing) return;
-            const touch = e.touches[0];
-            const rect = spixSignatureCanvas.getBoundingClientRect();
-            spixSignatureCtx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
-            spixSignatureCtx.stroke();
-        };
-
-        spixSignatureCanvas.ontouchend = function (e) {
-            e.preventDefault();
-            spixSignatureDrawing = false;
-        };
+        canvas.onpointerup = canvas.onpointercancel = () => drawing = false;
     },
+
     clear: function () {
-        if (!spixSignatureCanvas || !spixSignatureCtx) return;
-        spixSignatureCtx.clearRect(0, 0, spixSignatureCanvas.width, spixSignatureCanvas.height);
-        spixSignatureDrawing = false;
+        if (!this.canvas) return;
+        this.canvas.getContext("2d").clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.drawn = false;
     },
+
+    //Vacio cuando no se ha firmado
     getBase64: function () {
-        if (!spixSignatureCanvas) return "";
-        return spixSignatureCanvas.toDataURL("image/png").replace("data:image/png;base64,", "");
+        if (!this.canvas || !this.drawn) return "";
+        return this.canvas.toDataURL("image/png").replace("data:image/png;base64,", "");
     }
 };

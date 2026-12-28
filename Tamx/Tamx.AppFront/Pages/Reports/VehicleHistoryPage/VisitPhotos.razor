@@ -1,0 +1,21 @@
+﻿<div class="vin-scanner">
+    <div class="wo-gallery">
+        @if (Pictures == null)
+        {
+            <Loading />
+        }
+        else
+        {
+            <div>
+                @foreach (var picture in Pictures)
+                {
+                    <figure>
+                        <img src="@picture.Url" alt="" />
+                        <figcaption>@picture.Caption</figcaption>
+                    </figure>
+                }
+            </div>
+        }
+        <ButtonFormBack OnClick="CloseAsync" />
+    </div>
+</div>

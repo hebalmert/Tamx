@@ -54,6 +54,7 @@ public class TecPaymentConfigService : ITecPaymentConfigService
         if (owner?.CorporationId is not int corporationId) return Fail<TecPaymentConfig>(nameof(Resource.Generic_AuthIdFail));
         if (!await TechnicianExistsAsync(model.TechnicianId, corporationId)) return Fail<TecPaymentConfig>(nameof(Resource.Generic_IdNotFound));
         if (await _context.TecPaymentConfigs.AnyAsync(x => x.TechnicianId == model.TechnicianId)) return Fail<TecPaymentConfig>("TecPaymentConfig_AlreadyExists");
+        if (ValidationError(model) is string error) return Fail<TecPaymentConfig>(error);
 
         try
         {
@@ -75,6 +76,7 @@ public class TecPaymentConfigService : ITecPaymentConfigService
         if (owner?.CorporationId is not int corporationId) return Fail<TecPaymentConfig>(nameof(Resource.Generic_AuthIdFail));
         var current = await _context.TecPaymentConfigs.FirstOrDefaultAsync(x => x.TecPaymentConfigId == model.TecPaymentConfigId && x.CorporationId == corporationId);
         if (current == null) return Fail<TecPaymentConfig>(nameof(Resource.Generic_IdNotFound));
+        if (ValidationError(model) is string error) return Fail<TecPaymentConfig>(error);
 
         try
         {
@@ -146,6 +148,15 @@ public class TecPaymentConfigService : ITecPaymentConfigService
             linked.MonthlySalary = config.PaymentValue;
             linked.Active = true;
         }
+    }
+
+    //Un pago en cero impediria cerrar las ordenes del tecnico
+    private static string? ValidationError(TecPaymentConfig model)
+    {
+        if (!Enum.IsDefined(model.PaymentMethod)) return "TecPaymentConfig_SelectMethod";
+        if (model.PaymentValue <= 0) return "TecPaymentConfig_ValueRequired";
+        if (model.PaymentMethod == TecPaymentMethod.PercentagePerWork && model.PaymentValue > 100) return "TecPaymentConfig_PercentMax";
+        return null;
     }
 
     private async Task<User?> GetCorporateUserAsync(string username)

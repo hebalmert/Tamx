@@ -17,9 +17,10 @@ public class ScheduleServiceX : IScheduleServiceX
     }
 
     public Task<ActionResponse<IEnumerable<GuidItemModel>>> GetTechnicianOptionsAsync(
-        string username)
+        string username,
+        bool all = false)
     {
-        return _service.GetTechnicianOptionsAsync(username);
+        return _service.GetTechnicianOptionsAsync(username, all);
     }
 
     public Task<ActionResponse<IEnumerable<ScheduleEventDTO>>> GetWorkOrdersAsync(

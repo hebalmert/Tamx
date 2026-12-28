@@ -43,7 +43,7 @@ public interface IWorkOrderDetailService
         PaginationDTO pagination,
         string username);
 
-    Task<ActionResponse<IEnumerable<WorkOrderDetail>>> GetJobHistoryAsync(
+    Task<ActionResponse<IEnumerable<JobHistoryDTO>>> GetJobHistoryAsync(
         PaginationDTO pagination,
         string username);
 
