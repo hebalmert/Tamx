@@ -101,6 +101,7 @@ public class DataContext : IdentityDbContext<User>
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<PayrollPeriod> PayrollPeriods => Set<PayrollPeriod>();
     public DbSet<PayrollDetail> PayrollDetails => Set<PayrollDetail>();
+    public DbSet<PayrollSetting> PayrollSettings => Set<PayrollSetting>();
 
 
     //Esta parte nos permite tomar las configuraciones desde otra ubicacion, para mantener el codigo mas ordenado

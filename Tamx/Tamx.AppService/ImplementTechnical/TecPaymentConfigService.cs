@@ -133,6 +133,10 @@ public class TecPaymentConfigService : ITecPaymentConfigService
                 LastName = technician.LastName,
                 Document = technician.Document,
                 Position = "Técnico",
+                Email = technician.Email,
+                CodeCountry = technician.CodeCountry,
+                CodeNumber = technician.CodeNumber,
+                PhoneNumber = technician.PhoneNumber,
                 MonthlySalary = config.PaymentValue,
                 Active = true,
                 TechnicianId = technician.TechnicianId,
@@ -145,6 +149,10 @@ public class TecPaymentConfigService : ITecPaymentConfigService
             linked.FirstName = technician.FirstName;
             linked.LastName = technician.LastName;
             linked.Document = technician.Document;
+            linked.Email = technician.Email;
+            linked.CodeCountry = technician.CodeCountry;
+            linked.CodeNumber = technician.CodeNumber;
+            linked.PhoneNumber = technician.PhoneNumber;
             linked.MonthlySalary = config.PaymentValue;
             linked.Active = true;
         }

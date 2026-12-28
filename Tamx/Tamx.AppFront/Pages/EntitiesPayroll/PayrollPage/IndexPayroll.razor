@@ -3,58 +3,84 @@
 @attribute [Authorize(Roles = "Administrator")]
 
 <div class="container pt-4">
+    <IndexBanner Icon="fa fa-money-bill-wave"
+                 Title="@Localizer[nameof(Resource.Payroll_Title)]"
+                 Description="@Localizer["Idx_Payroll_Subtitle"]"
+                 Count="TotalRecords" />
+
     <div class="card p-4 mb-5 tamx-index-card">
-        <StandardIndexHeader Icon="fa fa-money-bill-wave"
-                             Title="Nómina"
-                             Description="@Localizer["Idx_Payroll_Subtitle"]" />
-        <div class="row align-items-center mb-3">
-            <div class="col-md-3 d-flex justify-content-start">
-                <ButtonFormNew Style="width:130px" OnClick="() => ShowCreateModalAsync()" />
+        <div class="history-stats">
+            <div>
+                <small>@Localizer[nameof(Resource.Payroll_ActiveEmployees)]</small>
+                <b>@(Summary?.ActiveEmployees ?? 0)</b>
+            </div>
+            <div class="history-stats__due">
+                <small>@Localizer[nameof(Resource.Payroll_Salaries)]</small>
+                <b>@((Summary?.MonthlySalaries ?? 0).ToString("N2"))</b>
+            </div>
+            <div class="history-stats__ok">
+                <small>@Localizer[nameof(Resource.Payroll_Last)] @(Summary?.LastPeriodName is null ? null : $"· {Summary.LastPeriodName}")</small>
+                <b>@((Summary?.LastTotal ?? 0).ToString("N2"))</b>
             </div>
         </div>
-        <hr />
 
-        <GenericList MyList="Periods">
-            <Body>
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Periodo</th>
-                                <th>Fecha inicio</th>
-                                <th>Fecha fin</th>
-                                <th>Total</th>
-                                <th></th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Periods!)
-                            {
+        <div class="mb-3">
+            <div class="d-flex gap-2 flex-wrap">
+                <ButtonFormNew Style="width:130px" OnClick="() => ShowCreateModalAsync()" />
+                <ButtonFormSaveOnClick Icon="fa fa-gear"
+                                       CssClass="btn-gradient-dark"
+                                       TooTip="@Localizer[nameof(Resource.Payroll_Settings)]"
+                                       Style="width:190px"
+                                       OnClick="ShowSettingsAsync" />
+            </div>
+        </div>
+
+        <div class="tamx-grid">
+            <GenericList MyList="Periods">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-dark">
                                 <tr>
-                                    <td>@item.PeriodName</td>
-                                    <td>@item.StartDate.ToShortDateString()</td>
-                                    <td>@item.EndDate.ToShortDateString()</td>
-                                    <td>@item.Total.ToString("C2")</td>
-                                    <td style="width:1px">
-                                        <ButtonGeneric Icon="fa fa-eye"
-                                                       TooTip="Ver detalle"
-                                                       OnClick="() => ShowDetailsModalAsync(item.PayrollPeriodId)" />
-                                    </td>
-                                    <td style="width:1px">
-                                        <ButtonDelete OnClick="() => DeleteAsync(item.PayrollPeriodId)" />
-                                    </td>
+                                    <th>@Localizer[nameof(Resource.Payroll_Period)]</th>
+                                    <th>@Localizer[nameof(Resource.Payroll_Dates)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Payroll_Employees)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Total)]</th>
+                                    <th></th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </Body>
-        </GenericList>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Periods ?? [])
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="tamx-grid__name">@item.PeriodName</span>
+                                            <small class="d-block text-muted">@Localizer[nameof(Resource.Payroll_Generated)] @item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy")</small>
+                                        </td>
+                                        <td>@item.StartDate.ToString("MM/dd/yyyy") - @item.EndDate.ToString("MM/dd/yyyy")</td>
+                                        <td class="text-end">@item.Employees</td>
+                                        <td class="text-end fw-bold">@item.Total.ToString("N2")</td>
+                                        <td style="width:1px">
+                                            <div class="row-actions justify-content-end">
+                                                <ButtonGeneric Icon="fa fa-eye"
+                                                               TooTip="@Localizer[nameof(Resource.Payroll_Detail)]"
+                                                               OnClick="() => ShowDetailsModalAsync(item.PayrollPeriodId)" />
+                                                <ButtonDelete OnClick="() => DeleteAsync(item.PayrollPeriodId)" />
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
 
-        <hr />
-        <Pagination CurrentPage="CurrentPage"
-                    SelectedPage="SelectedPage"
-                    TotalPages="TotalPages" />
+            <div class="tamx-grid__foot">
+                <Pagination CurrentPage="CurrentPage"
+                            SelectedPage="SelectedPage"
+                            TotalPages="TotalPages" />
+            </div>
+        </div>
     </div>
 </div>

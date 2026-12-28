@@ -7,6 +7,7 @@ using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
+using Microsoft.JSInterop;
 
 namespace Tamx.AppFront.Pages.EntitiesPayment.CxPBillPage;
 
@@ -14,6 +15,9 @@ public partial class CxPBillPaymentHistory
 {
     [Inject]
     private IRepository Repository { get; set; } = null!;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = null!;
 
     [Inject]
     private HttpResponseHandler Responses { get; set; } = null!;
@@ -36,6 +40,10 @@ public partial class CxPBillPaymentHistory
     [Parameter]
     public string? Title { get; set; }
 
+    //Solo la pantalla administrativa imprime; la del tecnico no
+    [Parameter]
+    public bool CanPrint { get; set; }
+
     private CxPBill? Bill;
     private List<CxPBillDetail>? Payments;
 
@@ -51,6 +59,16 @@ public partial class CxPBillPaymentHistory
                 .OrderByDescending(item => item.DateCreated)
                 .ToList() ?? [];
         }
+    }
+
+    private async Task PrintTicketAsync(Guid paymentId)
+    {
+        int offset = (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
+
+        var response = await Repository.GetFileAsync($"{ApiBaseUrl}/{CxPBillId}/ticket?payment={paymentId}&offset={offset}");
+        if (await Responses.HandleErrorAsync(response)) return;
+
+        await JS.InvokeVoidAsync("abrirPdf", response.Response, "pago.pdf");
     }
 
     private string GetPaymentMethodName(PaymentMethod paymentMethod)

@@ -1,0 +1,136 @@
+﻿@page "/payrollpayments"
+@layout MainLayout
+@attribute [Authorize(Roles = "Administrator")]
+
+<div class="container pt-4">
+    <IndexBanner Icon="fa fa-clock-rotate-left"
+                 Title="@Localizer[nameof(Resource.PayPayment_Title)]"
+                 Description="@Localizer[nameof(Resource.PayPayment_Subtitle)]"
+                 Count="TotalRecords" />
+
+    <div class="card p-4 mb-5 tamx-index-card">
+        <div class="history-stats">
+            <div>
+                <small>@Localizer[nameof(Resource.PayPayment_Payments)]</small>
+                <b>@(Summary?.Payments ?? 0)</b>
+            </div>
+            <div class="history-stats__ok">
+                <small>@Localizer[nameof(Resource.PayPayment_TotalPaid)]</small>
+                <b>@((Summary?.Total ?? 0).ToString("N2"))</b>
+            </div>
+            <div class="history-stats__due">
+                <small>@Localizer[nameof(Resource.PayPayment_NotSent)]</small>
+                <b>@(Summary?.Pending.Count ?? 0)</b>
+            </div>
+        </div>
+
+        <div class="row g-3 align-items-end mb-3">
+            <div class="col-md-3">
+                <label class="field-label">@Localizer[nameof(Resource.PayPayment_From)]</label>
+                <InputDate class="form-control field" @bind-Value="From" />
+            </div>
+            <div class="col-md-3">
+                <label class="field-label">@Localizer[nameof(Resource.PayPayment_To)]</label>
+                <InputDate class="form-control field" @bind-Value="To" />
+            </div>
+            <div class="col-md-4">
+                <label class="field-label">@Localizer[nameof(Resource.PayPayment_Employee)]</label>
+                <AutoCompleteGuidSelect Icon="fa fa-magnifying-glass"
+                                        Placeholder="@Localizer[nameof(Resource.Employee_FromUsersHint)]"
+                                        ApiUrl="api/v1/payrollpayments/employees"
+                                        MinLength="2"
+                                        OnSelected="EmployeeSelected"
+                                        OnCleared="EmployeeCleared" />
+            </div>
+            <div class="col-md-2">
+                <ButtonFormSaveOnClick Icon="fa fa-magnifying-glass"
+                                       CssClass="btn-gradient-blue"
+                                       TooTip="@Localizer[nameof(Resource.PayPayment_Search)]"
+                                       Style="width:150px"
+                                       OnClick="SearchAsync" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <ButtonFormSaveOnClick Icon="fa fa-paper-plane"
+                                   CssClass="btn-gradient-green"
+                                   TooTip="@($"{Localizer[nameof(Resource.PayPayment_SendPending)]} ({Summary?.Pending.Count ?? 0})")"
+                                   Style="width:260px"
+                                   IsSaving="Sending"
+                                   ProgressText="@Progress"
+                                   Disabled="(Summary?.Pending.Count ?? 0) == 0"
+                                   OnClick="SendPendingAsync" />
+        </div>
+
+        <div class="tamx-grid">
+            <GenericList MyList="Payments">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>@Localizer[nameof(Resource.Payroll_Employee)]</th>
+                                    <th>@Localizer[nameof(Resource.PayPayment_PaidOn)]</th>
+                                    <th>@Localizer[nameof(Resource.Payroll_Period)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Payroll_Amount)]</th>
+                                    <th>@Localizer[nameof(Resource.PayPayment_Ticket)]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Payments ?? [])
+                                {
+                                    bool hasEmail = !string.IsNullOrWhiteSpace(item.Email);
+                                    <tr>
+                                        <td>
+                                            <span class="tamx-grid__name">@item.EmployeeName</span>
+                                            <small class="d-block text-muted">@item.Position</small>
+                                        </td>
+                                        <td>@LocalDay(item.PaidDate, "MM/dd/yyyy")</td>
+                                        <td>
+                                            @item.PeriodName
+                                            <small class="d-block text-muted">@item.StartDate.ToString("MM/dd/yyyy") - @item.EndDate.ToString("MM/dd/yyyy")</small>
+                                        </td>
+                                        <td class="text-end fw-bold">@item.Amount.ToString("N2")</td>
+                                        <td>
+                                            @if (item.TicketSentDate is not null)
+                                            {
+                                                <span class="acc-pill is-on">@Localizer[nameof(Resource.PayPayment_Sent)] @LocalDay(item.TicketSentDate.Value, "MM/dd")</span>
+                                            }
+                                            else if (hasEmail)
+                                            {
+                                                <span class="acc-pill is-pending">@Localizer[nameof(Resource.PayPayment_Pending)]</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="acc-pill is-off">@Localizer[nameof(Resource.PayPayment_NoEmail)]</span>
+                                            }
+                                        </td>
+                                        <td style="width:1px">
+                                            <div class="row-actions justify-content-end">
+                                                <ButtonGeneric Icon="fa fa-receipt"
+                                                               TooTip="@Localizer[nameof(Resource.Ticket_Print)]"
+                                                               OnClick="() => PrintAsync(item.PayrollDetailId)" />
+                                                <ButtonGeneric Icon="fa fa-envelope"
+                                                               CssClass="btn-mini-success"
+                                                               TooTip="@Localizer[nameof(Resource.Mail_Send)]"
+                                                               Disabled="Sending"
+                                                               OnClick="() => EmailAsync(item.PayrollDetailId)" />
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
+
+            <div class="tamx-grid__foot">
+                <Pagination CurrentPage="CurrentPage"
+                            SelectedPage="SelectedPage"
+                            TotalPages="TotalPages" />
+            </div>
+        </div>
+    </div>
+</div>

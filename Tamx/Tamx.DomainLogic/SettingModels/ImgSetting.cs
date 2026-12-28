@@ -27,6 +27,10 @@ public class ImgSetting
 
     public string CuentasCobrarTicket { get; set; } = null!;
 
+    public string CuentasPagarTicket { get; set; } = null!;
+
+    public string NominaTicket { get; set; } = null!;
+
     public string ImgDamages { get; set; } = null!;
 
     public string ImgSpareParts { get; set; } = null!;

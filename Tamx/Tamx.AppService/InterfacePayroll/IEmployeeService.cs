@@ -12,5 +12,7 @@ public interface IEmployeeService
     Task<ActionResponse<Employee>> GetAsync(Guid id, string username);
     Task<ActionResponse<Employee>> AddAsync(Employee model, string username);
     Task<ActionResponse<Employee>> UpdateAsync(Employee model, string username);
+    Task<ActionResponse<IEnumerable<GuidItemModel>>> SearchUsersAsync(string? filter, string username);
+    Task<ActionResponse<Employee>> GetFromUserAsync(Guid usuarioId, string username);
     Task<ActionResponse<bool>> DeleteAsync(Guid id, string username);
 }

@@ -1,52 +1,102 @@
+@using Tamx.DomainLogic.EnumTypes
 @inherits ComponentBase
 
 <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered tamx-modal-wide">
         <div class="modal-content tamx-modal-content position-relative">
             <StandardModalHeader Title="@Title"
                                  OnClose="Return" />
 
-            <EditForm Model="Model" OnValidSubmit="Generate">
-                <DataAnnotationsValidator />
+            <div class="product-form">
+                <div class="product-grid">
+                    <div class="product-side">
+                        <i class="fa fa-money-bill-wave product-side__icon transfer-icon" aria-hidden="true"></i>
+                        <div class="transfer-name">@Localizer[nameof(Resource.Payroll_Title)]</div>
+                        <div class="transfer-category">@Localizer[nameof(Resource.Payroll_AllActive)]</div>
 
-                <div class="row">
-                    <div class="col-md-12 mb-2">
-                        <div class="input-group">
-                            <span class="input-group-text" style="width: 150px">
-                                Periodo
-                            </span>
-                            <InputText class="form-control" @bind-Value="Model.PeriodName" />
+                        <div class="side-box text-center">
+                            <label>@Localizer[nameof(Resource.Payroll_Employees)]</label>
+                            <div class="pay-summary">@(Preview?.Lines.Count ?? 0)</div>
                         </div>
+
+                        <div class="side-box text-center">
+                            <label>@Localizer[nameof(Resource.Payroll_ToPay)]</label>
+                            <div class="pay-summary pay-summary--due">@((Preview?.Total ?? 0).ToString("N2"))</div>
+                        </div>
+                    </div>
+
+                    <div class="product-data">
+                        @if (Preview is not null && Enum.IsDefined(Preview.Frequency))
+                        {
+                            <label class="field-label">@Localizer[nameof(Resource.Payroll_Period)]</label>
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <ButtonGeneric Icon="fa fa-chevron-left"
+                                               TooTip="@Localizer[nameof(Resource.Payroll_Previous)]"
+                                               OnClick="PreviousAsync" />
+                                <div class="form-control field text-center fw-bold">
+                                    @Preview.PeriodName
+                                    <small class="d-block text-muted">@Preview.StartDate.ToString("MM/dd/yyyy") - @Preview.EndDate.ToString("MM/dd/yyyy")</small>
+                                </div>
+                                <ButtonGeneric Icon="fa fa-chevron-right"
+                                               TooTip="@Localizer[nameof(Resource.Payroll_Next)]"
+                                               OnClick="NextAsync" />
+                            </div>
+                            <label class="field-label">@Localizer[nameof(Resource.PaymentMethod)]</label>
+                            <div class="status-track pay-track mb-3">
+                                @foreach (var item in PaymentMethods)
+                                {
+                                    <StatusStep Text="@item.Name"
+                                                Icon="@MethodIcon((PaymentMethod)item.Value)"
+                                                CssClass="@((int)Method == item.Value ? "is-on" : null)"
+                                                OnClick="() => Method = (PaymentMethod)item.Value" />
+                                }
+                            </div>
+                            <div class="tamx-grid">
+                                <div class="table-responsive" style="max-height:380px">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>@Localizer[nameof(Resource.Payroll_Employee)]</th>
+                                                <th class="text-end">@Localizer[nameof(Resource.Payroll_ToPay)]</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Preview.Lines)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span class="tamx-grid__name">@item.EmployeeName</span>
+                                                        <small class="d-block text-muted">@Localizer[nameof(Resource.Employee_Salary)] @item.MonthlySalary.ToString("N2")</small>
+                                                    </td>
+                                                    <td class="text-end fw-bold">@item.Amount.ToString("N2")</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                        @if (Problem is not null)
+                        {
+                            <div class="pay-note pay-note--pending mt-2">
+                                <i class="fa fa-circle-info" aria-hidden="true"></i>
+                                <div>@Problem</div>
+                            </div>
+                        }
                     </div>
                 </div>
 
-                <div class="row">
-                    <div class="col-md-12 mb-2">
-                        <div class="input-group">
-                            <span class="input-group-text" style="width: 150px">
-                                Fecha inicio
-                            </span>
-                            <InputDate class="form-control" @bind-Value="Model.StartDate" />
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row">
-                    <div class="col-md-12 mb-2">
-                        <div class="input-group">
-                            <span class="input-group-text" style="width: 150px">
-                                Fecha fin
-                            </span>
-                            <InputDate class="form-control" @bind-Value="Model.EndDate" />
-                        </div>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-center gap-3 mt-5">
-                    <ButtonFormSave IsSaving="IsSaving" />
+                <div class="product-footer">
                     <ButtonFormBack OnClick="Return" />
+                    <ButtonFormSaveOnClick Icon="fa fa-gears"
+                                           CssClass="btn-gradient-green"
+                                           TooTip="@Localizer[nameof(Resource.Payroll_Generate)]"
+                                           Style="width:190px"
+                                           IsSaving="IsSaving"
+                                           Disabled="Preview is null || Problem is not null || !Enum.IsDefined(Method)"
+                                           OnClick="Generate" />
                 </div>
-            </EditForm>
+            </div>
         </div>
     </div>
 </div>

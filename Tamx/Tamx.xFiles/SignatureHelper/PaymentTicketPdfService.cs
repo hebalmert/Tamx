@@ -25,7 +25,7 @@ public class PaymentTicketPdfService : IPaymentTicketPdfService
         var document = new PdfDocument();
         PdfPage page = document.AddPage();
         page.Width = Width;
-        page.Height = 460 + (model.Payments.Count * 16);
+        page.Height = 500 + ((model.Rows.Count + model.Payments.Count) * 15);
 
         using (XGraphics graphics = XGraphics.FromPdfPage(page))
         {
@@ -53,24 +53,36 @@ public class PaymentTicketPdfService : IPaymentTicketPdfService
         y = Center(graphics, Label(nameof(Resource.Phone), model.CorporationPhone), small, y, 10);
         y = Separator(graphics, y);
 
-        y = Center(graphics, _localizer[nameof(Resource.Ticket_Title)], bold, y, 14);
+        y = Center(graphics, model.Title, bold, y, 14);
         y = Center(graphics, $"{model.Number} · {model.Date:g}", small, y, 11);
         y = Separator(graphics, y);
 
-        y = Row(graphics, _localizer[nameof(Resource.Client)], model.ClientName, text, y);
-        y = Row(graphics, _localizer[nameof(Resource.Invoice_Title)], model.InvoiceNumber, text, y);
-        y = Row(graphics, _localizer[nameof(Resource.CxC_Account)], model.CollectionNumber, text, y);
-        y = Row(graphics, _localizer[nameof(Resource.Invoice_Vehicle)], model.Vehicle, text, y);
+        foreach (PaymentTicketRowDTO row in model.Rows)
+        {
+            y = Row(graphics, row.Label, row.Value, text, y);
+        }
+
         y = Separator(graphics, y);
 
-        y = Row(graphics, _localizer[nameof(Resource.Ticket_PreviousBalance)], model.PreviousBalance.ToString("N2"), text, y);
+        if (!model.HideBalances)
+        {
+            y = Row(graphics, _localizer[nameof(Resource.Ticket_PreviousBalance)], model.PreviousBalance.ToString("N2"), text, y);
+        }
+
         foreach (PaymentTicketLineDTO payment in model.Payments)
         {
             y = Row(graphics, payment.Label, payment.Amount.ToString("N2"), bold, y);
         }
 
-        y = Row(graphics, _localizer[nameof(Resource.Ticket_Discount)], model.Discount.ToString("N2"), text, y);
-        y = Row(graphics, _localizer[nameof(Resource.Invoice_Balance)], model.Balance.ToString("N2"), bold, y);
+        if (model.Discount > 0)
+        {
+            y = Row(graphics, _localizer[nameof(Resource.Ticket_Discount)], model.Discount.ToString("N2"), text, y);
+        }
+
+        if (!model.HideBalances)
+        {
+            y = Row(graphics, _localizer[nameof(Resource.Invoice_Balance)], model.Balance.ToString("N2"), bold, y);
+        }
 
         if (model.PaidInFull)
         {
@@ -80,9 +92,16 @@ public class PaymentTicketPdfService : IPaymentTicketPdfService
             y += 30;
         }
 
+        if (model.SignatureLabel != null)
+        {
+            y += 34;
+            graphics.DrawLine(new XPen(XColors.Black, 0.8), Margin + 20, y, Width - Margin - 20, y);
+            y = Center(graphics, model.SignatureLabel, small, y + 3, 11);
+        }
+
         y += 8;
-        y = Center(graphics, Label(nameof(Resource.Ticket_ReceivedBy), model.ReceivedBy), small, y, 10);
-        Center(graphics, _localizer[nameof(Resource.Ticket_Thanks)], small, y, 10);
+        y = Center(graphics, model.Footer, small, y, 10);
+        Center(graphics, model.Thanks, small, y, 10);
     }
 
     //Sin logo (o con un formato no soportado) el recibo sale igual

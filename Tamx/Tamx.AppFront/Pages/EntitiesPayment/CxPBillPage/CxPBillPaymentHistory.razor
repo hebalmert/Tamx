@@ -56,6 +56,10 @@
                                     <th class="text-end">@Localizer[nameof(Resource.HistoryPayment)]</th>
                                     <th class="text-end">@Localizer[nameof(Resource.HistoryRemaining)]</th>
                                     <th>@Localizer[nameof(Resource.Comment)]</th>
+                                    @if (CanPrint)
+                                    {
+                                        <th></th>
+                                    }
                                 </tr>
                             </thead>
                             <tbody>
@@ -71,6 +75,14 @@
                                         </td>
                                         <td class="text-end fw-bold">@item.RemainingBalance.ToString("N2")</td>
                                         <td>@item.Comment</td>
+                                        @if (CanPrint)
+                                        {
+                                            <td style="width:1px">
+                                                <ButtonGeneric Icon="fa fa-receipt"
+                                                               TooTip="@Localizer[nameof(Resource.Ticket_Print)]"
+                                                               OnClick="() => PrintTicketAsync(item.CxPBillDetailId)" />
+                                            </td>
+                                        }
                                     </tr>
                                 }
                             </tbody>

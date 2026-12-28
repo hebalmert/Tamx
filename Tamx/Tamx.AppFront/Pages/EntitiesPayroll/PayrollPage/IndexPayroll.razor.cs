@@ -1,7 +1,7 @@
 using CurrieTechnologies.Razor.SweetAlert2;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
-using Tamx.Domain.EntitiesPayroll;
+using Tamx.Domain.EntitiesPayrollDTO;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Components;
@@ -21,10 +21,12 @@ public partial class IndexPayroll
     private int CurrentPage = 1;
     private int TotalPages;
     private int PageSize = 20;
+    private int TotalRecords;
+    private PayrollSummaryDTO? Summary;
 
     private const string BaseUrl = "api/v1/payroll";
 
-    public List<PayrollPeriod>? Periods { get; set; }
+    public List<PayrollListDTO>? Periods { get; set; }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -42,7 +44,7 @@ public partial class IndexPayroll
     {
         var url = $"{BaseUrl}?page={page}&recordsnumber={PageSize}";
 
-        var responseHttp = await _repository.GetAsync<List<PayrollPeriod>>(url);
+        var responseHttp = await _repository.GetAsync<List<PayrollListDTO>>(url);
 
         if (await _responseHandler.HandleErrorAsync(responseHttp))
         {
@@ -53,6 +55,15 @@ public partial class IndexPayroll
         Periods = responseHttp.Response;
         TotalPages = int.Parse(responseHttp.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
 
+        TotalRecords = responseHttp.HttpResponseMessage.Headers.TryGetValues("Counting", out var counting)
+            && int.TryParse(counting.FirstOrDefault(), out int total)
+            ? total
+            : Periods?.Count ?? 0;
+
+        var summary = await _repository.GetAsync<PayrollSummaryDTO>($"{BaseUrl}/summary");
+        if (await _responseHandler.HandleErrorAsync(summary)) return;
+        Summary = summary.Response;
+
         await InvokeAsync(StateHasChanged);
     }
 
@@ -60,7 +71,7 @@ public partial class IndexPayroll
     {
         var parameters = new Dictionary<string, object>
             {
-                { "Title", "Generar nómina" }
+                { "Title", Localizer[nameof(Resource.Payroll_New)].Value }
             };
 
         await _modalService.ShowAsync(typeof(CreatePayroll), parameters, async result =>
@@ -77,12 +88,30 @@ public partial class IndexPayroll
         });
     }
 
+    private async Task ShowSettingsAsync()
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            { "Title", Localizer[nameof(Resource.Payroll_Settings)].Value }
+        };
+
+        await _modalService.ShowAsync(typeof(PayrollSettings), parameters, async result =>
+        {
+            if (!result.Succeeded) return;
+
+            await _sweetAlert.FireAsync(
+                Localizer[nameof(Resource.msg_SuccessTitle)],
+                Localizer[nameof(Resource.msg_SuccessMessage)],
+                SweetAlertIcon.Success);
+        });
+    }
+
     private async Task ShowDetailsModalAsync(Guid id)
     {
         var parameters = new Dictionary<string, object>
             {
                 { "Id", id },
-                { "Title", "Detalle de nómina" }
+                { "Title", Localizer[nameof(Resource.Payroll_Detail)].Value }
             };
 
         await _modalService.ShowAsync(typeof(DetailsPayroll), parameters, _ => Task.CompletedTask);

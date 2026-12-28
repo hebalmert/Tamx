@@ -70,6 +70,89 @@ public class EmployeeService : IEmployeeService
         return Success<IEnumerable<GuidItemModel>>(employees);
     }
 
+    //Usuarios del taller que todavia no son empleados (se comparan por documento)
+    public async Task<ActionResponse<IEnumerable<GuidItemModel>>> SearchUsersAsync(string? filter, string username)
+    {
+        try
+        {
+            var user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+                return Fail<IEnumerable<GuidItemModel>>(nameof(Resource.Generic_AuthIdFail));
+
+            var query = AvailableUsers(user.CorporationId!.Value);
+
+            if (!string.IsNullOrWhiteSpace(filter))
+            {
+                string text = filter.Trim();
+                query = query.Where(item =>
+                    (item.FirstName + " " + item.LastName).Contains(text)
+                    || item.Nro_Document.Contains(text));
+            }
+
+            var result = await query
+                .OrderBy(item => item.FirstName)
+                .ThenBy(item => item.LastName)
+                .Take(15)
+                .Select(item => new GuidItemModel
+                {
+                    Value = item.UsuarioId,
+                    Name = item.FirstName + " " + item.LastName + " - " + item.Nro_Document
+                })
+                .ToListAsync();
+
+            return Success<IEnumerable<GuidItemModel>>(result);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<IEnumerable<GuidItemModel>>(exception);
+        }
+    }
+
+    public async Task<ActionResponse<Employee>> GetFromUserAsync(Guid usuarioId, string username)
+    {
+        try
+        {
+            var user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+                return Fail<Employee>(nameof(Resource.Generic_AuthIdFail));
+
+            var result = await AvailableUsers(user.CorporationId!.Value)
+                .Where(item => item.UsuarioId == usuarioId)
+                .Select(item => new Employee
+                {
+                    FirstName = item.FirstName,
+                    LastName = item.LastName,
+                    Document = item.Nro_Document,
+                    Position = item.Job,
+                    Email = item.Email,
+                    CodeCountry = item.CodeCountry,
+                    CodeNumber = item.CodeNumber,
+                    PhoneNumber = item.PhoneNumber
+                })
+                .FirstOrDefaultAsync();
+
+            return result == null
+                ? Fail<Employee>(nameof(Resource.Generic_IdNotFound))
+                : Success(result);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<Employee>(exception);
+        }
+    }
+
+    private IQueryable<Tamx.Domain.EntitesSoftSec.Usuario> AvailableUsers(int corporationId)
+    {
+        return _context.Usuarios
+            .AsNoTracking()
+            .Where(item => item.CorporationId == corporationId
+                        && item.Active
+                        && !_context.Employees.Any(employee => employee.CorporationId == corporationId
+                                                            && employee.Document == item.Nro_Document));
+    }
+
     public async Task<ActionResponse<IEnumerable<Employee>>> GetAsync(PaginationDTO pagination, string username)
     {
         try
@@ -149,9 +232,19 @@ public class EmployeeService : IEmployeeService
         model.CorporationId = user.CorporationId!.Value;
 
         _context.Employees.Add(model);
-        await _transaction.SaveChangesAsync();
+        try
+        {
+            await _transaction.BeginTransactionAsync();
+            await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
 
-        return Success(model);
+            return Success(model);
+        }
+        catch (Exception exception)
+        {
+            await _transaction.RollbackTransactionAsync();
+            return await _errors.HandleErrorAsync<Employee>(exception);
+        }
     }
 
     public async Task<ActionResponse<Employee>> UpdateAsync(Employee model, string username)
@@ -180,12 +273,26 @@ public class EmployeeService : IEmployeeService
         employee.LastName = model.LastName.Trim();
         employee.Document = model.Document.Trim();
         employee.Position = model.Position;
+        employee.Email = model.Email?.Trim();
+        employee.CodeCountry = model.CodeCountry?.Trim();
+        employee.CodeNumber = model.CodeNumber?.Trim();
+        employee.PhoneNumber = model.PhoneNumber?.Trim();
         employee.MonthlySalary = model.MonthlySalary;
         employee.Active = model.Active;
 
-        await _transaction.SaveChangesAsync();
+        try
+        {
+            await _transaction.BeginTransactionAsync();
+            await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
 
-        return Success(employee);
+            return Success(employee);
+        }
+        catch (Exception exception)
+        {
+            await _transaction.RollbackTransactionAsync();
+            return await _errors.HandleErrorAsync<Employee>(exception);
+        }
     }
 
     public async Task<ActionResponse<bool>> DeleteAsync(Guid id, string username)
@@ -203,9 +310,19 @@ public class EmployeeService : IEmployeeService
             return Fail<bool>(nameof(Resource.Generic_IdNotFound));
 
         _context.Employees.Remove(employee);
-        await _transaction.SaveChangesAsync();
+        try
+        {
+            await _transaction.BeginTransactionAsync();
+            await _transaction.SaveChangesAsync();
+            await _transaction.CommitTransactionAsync();
 
-        return Success(true);
+            return Success(true);
+        }
+        catch (Exception exception)
+        {
+            await _transaction.RollbackTransactionAsync();
+            return await _errors.HandleErrorAsync<bool>(exception);
+        }
     }
 
     private async Task<User?> GetCorporateUserAsync(string username)

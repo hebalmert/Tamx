@@ -65,6 +65,44 @@ public class EmployeesController : ControllerBase
         }
     }
 
+    [HttpGet("users")]
+    public async Task<IActionResult> SearchUsersAsync([FromQuery] string? filter)
+    {
+        try
+        {
+            ClaimsDTOs userClaimsInfo = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            var response = await _unitOfWork.SearchUsersAsync(filter, userClaimsInfo.UserName);
+            return ResponseHelper.Format(response);
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
+    [HttpGet("users/{id:guid}")]
+    public async Task<IActionResult> GetFromUserAsync(Guid id)
+    {
+        try
+        {
+            ClaimsDTOs userClaimsInfo = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            var response = await _unitOfWork.GetFromUserAsync(id, userClaimsInfo.UserName);
+            return ResponseHelper.Format(response);
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetAsync(Guid id)
     {

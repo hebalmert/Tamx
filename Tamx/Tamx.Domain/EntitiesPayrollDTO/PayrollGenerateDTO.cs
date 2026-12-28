@@ -1,8 +1,11 @@
+﻿using Tamx.DomainLogic.EnumTypes;
+
 namespace Tamx.Domain.EntitiesPayrollDTO;
 
 public class PayrollGenerateDTO
 {
-    public string PeriodName { get; set; } = null!;
-    public DateTime StartDate { get; set; }
-    public DateTime EndDate { get; set; }
+    //Cualquier dia del periodo: las fechas las calcula el sistema
+    public DateTime Date { get; set; }
+
+    public PaymentMethod PaymentMethod { get; set; }
 }

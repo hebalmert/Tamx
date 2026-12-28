@@ -190,10 +190,14 @@ public class CxCTicketService : ICxCTicketService
             Logo = await GetLogoAsync(corporation?.Imagen),
             Number = isFinal ? bill.CollectionNumber ?? string.Empty : last.PaymentNumber ?? bill.CollectionNumber ?? string.Empty,
             Date = last.DateCreated.AddMinutes(offsetMinutes),
-            ClientName = bill.ClientName,
-            InvoiceNumber = bill.Sell?.InvoiceNumber,
-            CollectionNumber = bill.CollectionNumber,
-            Vehicle = order?.Vehicle == null ? bill.Sell?.VehicleName : $"{order.VehiclePlate ?? order.Vehicle.Plate} {order.Vehicle.Brand} {order.Vehicle.Model}",
+            Title = _localizer[nameof(Resource.Ticket_Title)],
+            Rows =
+            [
+                new() { Label = _localizer[nameof(Resource.Client)], Value = bill.ClientName },
+                new() { Label = _localizer[nameof(Resource.Invoice_Title)], Value = bill.Sell?.InvoiceNumber },
+                new() { Label = _localizer[nameof(Resource.CxC_Account)], Value = bill.CollectionNumber },
+                new() { Label = _localizer[nameof(Resource.Invoice_Vehicle)], Value = order?.Vehicle == null ? bill.Sell?.VehicleName : $"{order.VehiclePlate ?? order.Vehicle.Plate} {order.Vehicle.Brand} {order.Vehicle.Model}" }
+            ],
             PreviousBalance = isFinal ? bill.Total : last.PreviousBalance,
             Payments = included
                 .Select(item => new PaymentTicketLineDTO
@@ -205,7 +209,8 @@ public class CxCTicketService : ICxCTicketService
             Discount = included.Sum(item => item.DiscountAmount),
             Balance = isFinal ? bill.Balance : last.RemainingBalance,
             PaidInFull = isFinal || (bill.Paid && last.RemainingBalance <= 0),
-            ReceivedBy = last.RegisteredByName
+            Footer = $"{_localizer[nameof(Resource.Ticket_ReceivedBy)]}: {last.RegisteredByName}",
+            Thanks = _localizer[nameof(Resource.Ticket_Thanks)]
         });
     }
 

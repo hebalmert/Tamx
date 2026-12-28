@@ -9,6 +9,9 @@ public class CxPBillPaymentDTO
     public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Cash;
     public decimal PaymentAmount { get; set; }
 
+    //Diferencia del navegador con UTC, para las fechas del recibo
+    public int OffsetMinutes { get; set; }
+
     [MaxLength(100)]
     public string? Reference { get; set; }
 

@@ -141,6 +141,8 @@ namespace Tamx.AppBack.DependencyInjection
             services.AddScoped<ICxCBillService, CxCBillService>();
             services.AddScoped<Tamx.AppService.InterfacesPayment.ICxCTicketService, Tamx.AppService.ImplementPayment.CxCTicketService>();
             services.AddScoped<Tamx.AppServiceX.InterfacePayment.ICxCTicketServiceX, Tamx.AppServiceX.ImplementPayment.CxCTicketServiceX>();
+            services.AddScoped<Tamx.AppService.InterfacesPayment.ICxPTicketService, Tamx.AppService.ImplementPayment.CxPTicketService>();
+            services.AddScoped<Tamx.AppServiceX.InterfacePayment.ICxPTicketServiceX, Tamx.AppServiceX.ImplementPayment.CxPTicketServiceX>();
             services.AddScoped<Tamx.AppService.InterfacesEmails.IDocumentMailService, Tamx.AppService.ImplementEmails.DocumentMailService>();
             services.AddScoped<ICxPBillServiceX, CxPBillServiceX>();
             services.AddScoped<ICxPBillService, CxPBillService>();
@@ -174,6 +176,14 @@ namespace Tamx.AppBack.DependencyInjection
             services.AddScoped<IEmployeeService, EmployeeService>();
             services.AddScoped<IPayrollServiceX, PayrollServiceX>();
             services.AddScoped<IPayrollService, PayrollService>();
+            services.AddScoped<IPayrollTicketServiceX, PayrollTicketServiceX>();
+            services.AddScoped<IPayrollTicketService, PayrollTicketService>();
+            services.AddScoped<IPayrollPaymentServiceX, PayrollPaymentServiceX>();
+            services.AddScoped<IPayrollPaymentService, PayrollPaymentService>();
+
+            // EntitiesReports
+            services.AddScoped<Tamx.AppServiceX.InterfaceReports.ICashReportServiceX, Tamx.AppServiceX.ImplementReports.CashReportServiceX>();
+            services.AddScoped<Tamx.AppService.InterfacesReports.ICashReportService, Tamx.AppService.ImplementReports.CashReportService>();
         }
     }
 }

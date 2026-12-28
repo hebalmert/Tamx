@@ -1,7 +1,7 @@
 @inherits ComponentBase
 
 <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-dialog modal-lg modal-dialog-centered tamx-modal-wide">
         <div class="modal-content tamx-modal-content position-relative">
             <StandardModalHeader Title="@Title"
                                  OnClose="Return" />
@@ -14,41 +14,67 @@
             }
             else
             {
-                <div class="mb-3">
-                    <div class="row">
-                        <div class="col-md-6"><strong>Periodo:</strong> @Period.PeriodName</div>
-                        <div class="col-md-6"><strong>Total:</strong> @Period.Total.ToString("C2")</div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6"><strong>Fecha inicio:</strong> @Period.StartDate.ToShortDateString()</div>
-                        <div class="col-md-6"><strong>Fecha fin:</strong> @Period.EndDate.ToShortDateString()</div>
-                    </div>
-                </div>
+                <div class="product-form">
+                    <div class="product-grid">
+                        <div class="product-side">
+                            <i class="fa fa-file-invoice-dollar product-side__icon transfer-icon" aria-hidden="true"></i>
+                            <div class="transfer-name">@Period.PeriodName</div>
+                            <div class="transfer-category">@Period.StartDate.ToString("MM/dd/yyyy") - @Period.EndDate.ToString("MM/dd/yyyy")</div>
 
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>Empleado</th>
-                                <th>Cargo</th>
-                                <th>Monto</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Period.Details!)
-                            {
-                                <tr>
-                                    <td>@item.EmployeeName</td>
-                                    <td>@item.Position</td>
-                                    <td>@item.Amount.ToString("C2")</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                            <div class="side-box text-center">
+                                <label>@Localizer[nameof(Resource.Payroll_Employees)]</label>
+                                <div class="pay-summary">@Period.Lines.Count</div>
+                            </div>
 
-                <div class="d-flex justify-content-center gap-3 mt-4">
-                    <ButtonFormBack OnClick="Return" />
+                            <div class="side-box text-center">
+                                <label>@Localizer[nameof(Resource.Total)]</label>
+                                <div class="pay-summary pay-summary--due">@Period.Total.ToString("N2")</div>
+                            </div>
+                        </div>
+
+                        <div class="product-data">
+                            <div class="tamx-grid">
+                                <div class="table-responsive" style="max-height:420px">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>@Localizer[nameof(Resource.Payroll_Employee)]</th>
+                                                <th class="text-end">@Localizer[nameof(Resource.Payroll_Amount)]</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Period.Lines)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span class="tamx-grid__name">@item.EmployeeName</span>
+                                                        <small class="d-block text-muted">@(string.IsNullOrWhiteSpace(item.Email) ? item.Position : item.Email)</small>
+                                                    </td>
+                                                    <td class="text-end fw-bold">@item.Amount.ToString("N2")</td>
+                                                    <td style="width:1px">
+                                                        <div class="row-actions justify-content-end">
+                                                            <ButtonGeneric Icon="fa fa-receipt"
+                                                                           TooTip="@Localizer[nameof(Resource.Ticket_Print)]"
+                                                                           OnClick="() => PrintAsync(item.PayrollDetailId)" />
+                                                            <ButtonGeneric Icon="fa fa-envelope"
+                                                                           CssClass="btn-mini-success"
+                                                                           TooTip="@Localizer[nameof(Resource.Mail_Send)]"
+                                                                           OnClick="() => EmailAsync(item.PayrollDetailId)" />
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="product-footer">
+                        <ButtonFormBack OnClick="Return" />
+                    </div>
                 </div>
             }
         </div>

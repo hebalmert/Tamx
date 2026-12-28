@@ -1,81 +1,84 @@
-<EditForm Model="Employee" OnValidSubmit="OnSubmit">
+<EditForm Model="Employee" OnValidSubmit="OnSubmit" class="product-form">
     <DataAnnotationsValidator />
 
-    <div class="row">
-        <div class="col-md-12 mb-2">
-            <div class="input-group">
-                <span class="input-group-text" style="width: 150px">
-                    Nombre
-                </span>
-                <InputText class="form-control" @bind-Value="Employee.FirstName" />
-            </div>
-            <ValidationMessage For="@(() => Employee.FirstName)" />
-        </div>
-    </div>
+    <div class="product-grid">
+        <div class="product-side">
+            <i class="fa fa-id-badge product-side__icon transfer-icon" aria-hidden="true"></i>
+            <div class="transfer-name">@DisplayName</div>
+            <div class="transfer-category">@Subtitle</div>
 
-    <div class="row">
-        <div class="col-md-12 mb-2">
-            <div class="input-group">
-                <span class="input-group-text" style="width: 150px">
-                    Apellido
-                </span>
-                <InputText class="form-control" @bind-Value="Employee.LastName" />
+            <div class="side-box text-center">
+                <label>@Localizer[nameof(Resource.Employee_Salary)]</label>
+                <div class="pay-summary pay-summary--due">@Employee.MonthlySalary.ToString("N2")</div>
             </div>
-            <ValidationMessage For="@(() => Employee.LastName)" />
         </div>
-    </div>
 
-    <div class="row">
-        <div class="col-md-12 mb-2">
-            <div class="input-group">
-                <span class="input-group-text" style="width: 150px">
-                    Documento
-                </span>
-                <InputText class="form-control" @bind-Value="Employee.Document" />
+        <div class="product-data">
+            @if (!IsEditControl)
+            {
+                <label class="field-label">@Localizer[nameof(Resource.Employee_FromUsers)]</label>
+                <AutoCompleteGuidSelect Icon="fa fa-magnifying-glass"
+                                        Placeholder="@Localizer[nameof(Resource.Employee_FromUsersHint)]"
+                                        ApiUrl="api/v1/employees/users"
+                                        MinLength="2"
+                                        OnSelected="UserSelected"
+                                        OnCleared="UserCleared" />
+                <small class="d-block text-muted mb-3">@Localizer[nameof(Resource.Employee_FromUsersNote)]</small>
+            }
+
+            <div class="two-fields">
+                <div>
+                    <label class="field-label">@Localizer[nameof(Resource.FirstName)]</label>
+                    <InputText class="form-control field" @bind-Value="Employee.FirstName" />
+                    <ValidationMessage For="@(() => Employee.FirstName)" />
+                </div>
+                <div>
+                    <label class="field-label">@Localizer[nameof(Resource.LastName)]</label>
+                    <InputText class="form-control field" @bind-Value="Employee.LastName" />
+                    <ValidationMessage For="@(() => Employee.LastName)" />
+                </div>
             </div>
-            <ValidationMessage For="@(() => Employee.Document)" />
-        </div>
-    </div>
 
-    <div class="row">
-        <div class="col-md-12 mb-2">
-            <div class="input-group">
-                <span class="input-group-text" style="width: 150px">
-                    Cargo
-                </span>
-                <InputText class="form-control" @bind-Value="Employee.Position" />
+            <div class="two-fields">
+                <div>
+                    <label class="field-label">@Localizer[nameof(Resource.Document)]</label>
+                    <InputText class="form-control field" @bind-Value="Employee.Document" />
+                    <ValidationMessage For="@(() => Employee.Document)" />
+                </div>
+                <div>
+                    <label class="field-label">@Localizer[nameof(Resource.Employee_Position)]</label>
+                    <InputText class="form-control field" maxlength="50" @bind-Value="Employee.Position" />
+                </div>
             </div>
-            <ValidationMessage For="@(() => Employee.Position)" />
-        </div>
-    </div>
 
-    <div class="row">
-        <div class="col-md-12 mb-2">
-            <div class="input-group">
-                <span class="input-group-text" style="width: 150px">
-                    Sueldo
-                </span>
-                <InputNumber class="form-control" @bind-Value="Employee.MonthlySalary" />
+            <label class="field-label">@Localizer[nameof(Resource.Email)]</label>
+            <InputText class="form-control field mb-2" type="email" maxlength="256" @bind-Value="Employee.Email" />
+            <ValidationMessage For="@(() => Employee.Email)" />
+
+            <label class="field-label">@Localizer[nameof(Resource.Phone)]</label>
+            <div class="phone-row mb-2">
+                <InputText class="form-control field" placeholder="+57" maxlength="6" @bind-Value="Employee.CodeCountry" />
+                <InputText class="form-control field" placeholder="300" maxlength="6" @bind-Value="Employee.CodeNumber" />
+                <InputText class="form-control field" placeholder="3675815" maxlength="25" @bind-Value="Employee.PhoneNumber" />
             </div>
-            <ValidationMessage For="@(() => Employee.MonthlySalary)" />
-        </div>
-    </div>
 
-    <div class="row">
-        <div class="col-md-12 mb-2">
-            <div class="input-group">
-                <span class="input-group-text" style="width: 150px">
-                    Activo
-                </span>
-                <div class="d-flex align-items-center ps-3">
-                    <InputCheckbox @bind-Value="Employee.Active" class="form-check-input me-2" />
+            <div class="two-fields">
+                <div>
+                    <label class="field-label">@Localizer[nameof(Resource.Employee_Salary)]</label>
+                    <InputDecimal Format="#,##0.00" CssClass="form-control field text-end" @bind-Value="Employee.MonthlySalary" />
+                </div>
+                <div>
+                    <label class="field-label">@Localizer[nameof(Resource.Active)]</label>
+                    <div class="form-check form-switch" style="font-size:1.5rem">
+                        <InputCheckbox class="form-check-input" @bind-Value="Employee.Active" />
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="d-flex justify-content-center gap-3 mt-5">
-        <ButtonFormSave IsSaving="IsSaving" />
+    <div class="product-footer">
         <ButtonFormBack OnClick="ReturnAction" />
+        <ButtonFormSave IsSaving="IsSaving" />
     </div>
 </EditForm>

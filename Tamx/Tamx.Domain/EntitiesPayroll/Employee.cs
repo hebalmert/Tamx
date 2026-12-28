@@ -22,6 +22,19 @@ public class Employee
     [MaxLength(50)]
     public string? Position { get; set; }
 
+    //Opcional: solo hace falta para enviarle el ticket
+    [MaxLength(256)]
+    public string? Email { get; set; }
+
+    [MaxLength(6)]
+    public string? CodeCountry { get; set; }
+
+    [MaxLength(6)]
+    public string? CodeNumber { get; set; }
+
+    [MaxLength(25)]
+    public string? PhoneNumber { get; set; }
+
     [Column(TypeName = "decimal(18,2)")]
     public decimal MonthlySalary { get; set; }
 

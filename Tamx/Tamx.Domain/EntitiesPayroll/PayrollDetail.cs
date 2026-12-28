@@ -19,6 +19,9 @@ public class PayrollDetail
     [Column(TypeName = "decimal(18,2)")]
     public decimal Amount { get; set; }
 
+    //Cuando el servidor de correo recibio el ticket (UTC)
+    public DateTime? TicketSentDate { get; set; }
+
     public int CorporationId { get; set; }
 
     public Corporation? Corporation { get; set; }

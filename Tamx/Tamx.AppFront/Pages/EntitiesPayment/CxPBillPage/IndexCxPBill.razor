@@ -3,83 +3,109 @@
 @attribute [Authorize(Roles = "Administrator,Auxiliar,Cachier")]
 
 <div class="container pt-4">
-    <div class="card p-4 mb-5 tamx-index-card">
-        <StandardIndexHeader Icon="fa fa-money-check-dollar"
-                             Title="@Localizer[nameof(Resource.CxPBill_Title)]"
-                             Description="@Localizer["Idx_CxP_Subtitle"]" />
+    <IndexBanner Icon="fa fa-money-check-dollar"
+                 Title="@Localizer[nameof(Resource.CxPBill_Title)]"
+                 Description="@Localizer["Idx_CxP_Subtitle"]"
+                 Count="TotalRecords" />
 
-        <div class="row align-items-center mb-3">
-            <div class="col-md-12 d-flex justify-content-end">
-                <FilterComponent ApplyFilter="SetFilterValue" />
+    <div class="card p-4 mb-5 tamx-index-card">
+        <div class="history-stats">
+            <div class="history-stats__due">
+                <small>@Localizer[nameof(Resource.CxP_Pending)]</small>
+                <b>@((Summary?.Pending ?? 0).ToString("N2"))</b>
+            </div>
+            <div>
+                <small>@Localizer[nameof(Resource.CxC_OpenAccounts)]</small>
+                <b>@(Summary?.OpenAccounts ?? 0)</b>
+            </div>
+            <div class="history-stats__ok">
+                <small>@Localizer[nameof(Resource.CxP_PaidToday)] · @DateTime.Now.ToString("MM/dd/yyyy")</small>
+                <b>@((Summary?.PaidToday ?? 0).ToString("N2"))</b>
             </div>
         </div>
 
-        <hr />
+        <div class="d-flex justify-content-end mb-3">
+            <FilterComponent ApplyFilter="SetFilterValue" />
+        </div>
 
-        <GenericList MyList="Bills">
-            <Body>
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>@Localizer[nameof(Resource.Date)]</th>
-                                <th>@Localizer[nameof(Resource.CxPBill_Number)]</th>
-                                <th>@Localizer[nameof(Resource.WorkOrder_Number)]</th>
-                                <th>@Localizer[nameof(Resource.WorkOrder_Technician)]</th>
-                                <th>@Localizer[nameof(Resource.Service)]</th>
-                                <th class="text-end">@Localizer[nameof(Resource.Total)]</th>
-                                <th class="text-end">@Localizer[nameof(Resource.Paid)]</th>
-                                <th class="text-end">@Localizer[nameof(Resource.Balance)]</th>
-                                <th>@Localizer[nameof(Resource.Status)]</th>
-                                <th></th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Bills ?? [])
-                            {
+        <div class="tamx-grid">
+            <GenericList MyList="Bills">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-dark">
                                 <tr>
-                                    <td>@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</td>
-                                    <td>@item.PaymentOrderNumber</td>
-                                    <td>@item.WorkOrderNumber</td>
-                                    <td>@item.TechnicianName</td>
-                                    <td>@item.ServiceName</td>
-                                    <td class="text-end">@item.Total.ToString("N2")</td>
-                                    <td class="text-end">@GetPaidAmount(item).ToString("N2")</td>
-                                    <td class="text-end fw-bold">@item.Balance.ToString("N2")</td>
-                                    <td>
-                                        <span class="@GetStatusCss(item)">
-                                            @GetStatusText(item)
-                                        </span>
-                                    </td>
-                                    <td style="width:1px;">
-                                        <ButtonGeneric Icon="fa fa-clock-rotate-left"
-                                                       TooTip="@Localizer[nameof(Resource.PaymentHistory)]"
-                                                       OnClick="() => ShowHistoryAsync(item)" />
-                                    </td>
-                                    <td style="width:1px;">
-                                        @if (!item.Paid && item.Balance > 0)
-                                        {
-                                            <ButtonGeneric Icon="fa fa-dollar-sign"
-                                                           TooTip="@Localizer[nameof(Resource.RegisterPayment)]"
-                                                           OnClick="() => ShowPaymentAsync(item)" />
-                                        }
-                                    </td>
+                                    <th>@Localizer[nameof(Resource.CxC_Account)]</th>
+                                    <th>@Localizer[nameof(Resource.WorkOrder_Technician)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Total)]</th>
+                                    <th>@Localizer[nameof(Resource.Paid)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Balance)]</th>
+                                    <th>@Localizer[nameof(Resource.Status)]</th>
+                                    <th></th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </Body>
-        </GenericList>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Bills ?? [])
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="tamx-grid__name">@item.PaymentOrderNumber</span>
+                                            <small class="d-block text-muted">@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</small>
+                                        </td>
+                                        <td>
+                                            <span class="tamx-grid__name">@item.TechnicianName</span>
+                                            <small class="d-block text-muted">@item.ServiceName · #@item.WorkOrderNumber</small>
+                                        </td>
+                                        <td class="text-end fw-bold">@item.Total.ToString("N2")</td>
+                                        <td class="paid-cell">
+                                            <div class="d-flex justify-content-between">
+                                                <span class="paid-cell__amount">@GetPaidAmount(item).ToString("N2")</span>
+                                                <small class="text-muted">@Percent(item) %</small>
+                                            </div>
+                                            <div class="paid-bar"><i style="width:@(Percent(item))%"></i></div>
+                                        </td>
+                                        <td class="text-end @(item.Balance > 0 ? "amount-due" : null)">@item.Balance.ToString("N2")</td>
+                                        <td><span class="acc-pill @(item.Paid ? "is-on" : "is-pending")">@GetStatusText(item)</span></td>
+                                        <td style="width:1px">
+                                            <div class="row-actions justify-content-end">
+                                                <ButtonGeneric Icon="fa fa-clock-rotate-left"
+                                                               TooTip="@Localizer[nameof(Resource.PaymentHistory)]"
+                                                               OnClick="() => ShowHistoryAsync(item)" />
+                                                @if (item.CxPBillDetails?.Count > 0)
+                                                {
+                                                    <ButtonGeneric Icon="fa fa-receipt"
+                                                                   TooTip="@Localizer[nameof(Resource.Ticket_Print)]"
+                                                                   OnClick="() => PrintTicketAsync(item.CxPBillId)" />
+                                                    <ButtonGeneric Icon="fa fa-envelope"
+                                                                   CssClass="btn-mini-success"
+                                                                   TooTip="@Localizer[nameof(Resource.Mail_Send)]"
+                                                                   OnClick="() => EmailTicketAsync(item.CxPBillId)" />
+                                                }
+                                                @if (!item.Paid && item.Balance > 0)
+                                                {
+                                                    <ButtonGeneric Icon="fa fa-money-bill-wave"
+                                                                   CssClass="btn-mini-success"
+                                                                   TooTip="@Localizer[nameof(Resource.RegisterPayment)]"
+                                                                   OnClick="() => ShowPaymentAsync(item)" />
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
 
-        <hr />
-
-        @if (Bills is not null)
-        {
-            <Pagination CurrentPage="CurrentPage"
-                        SelectedPage="SelectedPage"
-                        TotalPages="TotalPages" />
-        }
+            <div class="tamx-grid__foot">
+                @if (Bills is not null)
+                {
+                    <Pagination CurrentPage="CurrentPage"
+                                SelectedPage="SelectedPage"
+                                TotalPages="TotalPages" />
+                }
+            </div>
+        </div>
     </div>
 </div>

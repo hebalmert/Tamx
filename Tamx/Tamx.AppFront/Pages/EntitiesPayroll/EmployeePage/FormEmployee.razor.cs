@@ -1,5 +1,6 @@
 using Tamx.AppFront.Helper;
 using Tamx.Domain.EntitiesPayroll;
+using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Components;
@@ -20,5 +21,45 @@ public partial class FormEmployee
     [Parameter, EditorRequired] public bool IsEditControl { get; set; }
     [Parameter] public bool IsSaving { get; set; }
 
-    private const string BaseView = "/employees";
+    private bool FromUsers;
+
+    private string DisplayName
+    {
+        get
+        {
+            string name = $"{Employee.FirstName} {Employee.LastName}".Trim();
+            return name.Length > 0 ? name : Localizer[nameof(Resource.Employee_New)];
+        }
+    }
+
+    private string Subtitle
+    {
+        get
+        {
+            if (IsEditControl) return Employee.Position ?? string.Empty;
+            return Localizer[FromUsers ? nameof(Resource.Employee_Brought) : nameof(Resource.Employee_NotLinked)];
+        }
+    }
+
+    private async Task UserSelected(GuidItemModel item)
+    {
+        var response = await _repository.GetAsync<Employee>($"api/v1/employees/users/{item.Value}");
+        if (await _responseHandler.HandleErrorAsync(response)) return;
+
+        Employee data = response.Response!;
+        Employee.FirstName = data.FirstName;
+        Employee.LastName = data.LastName;
+        Employee.Document = data.Document;
+        Employee.Position = data.Position;
+        Employee.Email = data.Email;
+        Employee.CodeCountry = data.CodeCountry;
+        Employee.CodeNumber = data.CodeNumber;
+        Employee.PhoneNumber = data.PhoneNumber;
+        FromUsers = true;
+    }
+
+    private void UserCleared()
+    {
+        FromUsers = false;
+    }
 }

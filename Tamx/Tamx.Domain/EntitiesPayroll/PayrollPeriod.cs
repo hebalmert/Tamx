@@ -1,4 +1,5 @@
 using Tamx.Domain.Entities;
+using Tamx.DomainLogic.EnumTypes;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -17,6 +18,9 @@ public class PayrollPeriod
 
     [Column(TypeName = "decimal(18,2)")]
     public decimal Total { get; set; }
+
+    //0 = nominas anteriores, sin forma de pago
+    public PaymentMethod PaymentMethod { get; set; }
 
     public int CorporationId { get; set; }
 

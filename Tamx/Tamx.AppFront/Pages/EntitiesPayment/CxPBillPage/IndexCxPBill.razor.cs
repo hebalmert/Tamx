@@ -6,6 +6,7 @@ using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
+using Microsoft.JSInterop;
 
 namespace Tamx.AppFront.Pages.EntitiesPayment.CxPBillPage;
 
@@ -13,6 +14,9 @@ public partial class IndexCxPBill
 {
     [Inject]
     private IRepository Repository { get; set; } = null!;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = null!;
 
     [Inject]
     private ModalService Modal { get; set; } = null!;
@@ -32,6 +36,8 @@ public partial class IndexCxPBill
     private int CurrentPage = 1;
     private int TotalPages;
     private List<CxPBill>? Bills;
+    private CxPSummaryDTO? Summary;
+    private int TotalRecords;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -71,6 +77,12 @@ public partial class IndexCxPBill
             response.HttpResponseMessage.Headers
                 .GetValues("Totalpages")
                 .FirstOrDefault()!);
+        TotalRecords = response.HttpResponseMessage.Headers.TryGetValues("Counting", out var counting)
+            && int.TryParse(counting.FirstOrDefault(), out int total)
+            ? total
+            : Bills?.Count ?? 0;
+
+        await LoadSummaryAsync();
         await InvokeAsync(StateHasChanged);
     }
 
@@ -80,7 +92,9 @@ public partial class IndexCxPBill
         {
             { "CxPBillId", bill.CxPBillId },
             { "CurrentBalance", bill.Balance },
-            { "Title", Localizer[nameof(Resource.RegisterPayment)].Value }
+            { "Title", Localizer[nameof(Resource.RegisterPayment)].Value },
+            { "DocumentNumber", bill.PaymentOrderNumber ?? string.Empty },
+            { "TechnicianName", bill.TechnicianName }
         };
 
         await Modal.ShowAsync(typeof(CreateCxPBillPayment), parameters, async result =>
@@ -101,7 +115,8 @@ public partial class IndexCxPBill
         var parameters = new Dictionary<string, object>
         {
             { "CxPBillId", bill.CxPBillId },
-            { "Title", Localizer[nameof(Resource.PaymentHistory)].Value }
+            { "Title", Localizer[nameof(Resource.PaymentHistory)].Value },
+            { "CanPrint", true }
         };
 
         return Modal.ShowAsync(typeof(CxPBillPaymentHistory), parameters);
@@ -121,15 +136,48 @@ public partial class IndexCxPBill
                 : Localizer[nameof(Resource.Pending)];
     }
 
-    private static string GetStatusCss(CxPBill bill)
-    {
-        if (bill.Paid)
-        {
-            return "badge bg-success";
-        }
+    private bool SendingMail;
 
-        return bill.Balance < bill.Total
-            ? "badge bg-warning text-dark"
-            : "badge bg-secondary";
+    private static int Offset => (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
+
+    private async Task PrintTicketAsync(Guid id)
+    {
+        var response = await Repository.GetFileAsync($"{BaseUrl}/{id}/ticket?offset={Offset}");
+        if (await Responses.HandleErrorAsync(response)) return;
+
+        await JS.InvokeVoidAsync("abrirPdf", response.Response, "pago.pdf");
+    }
+
+    private async Task EmailTicketAsync(Guid id)
+    {
+        if (SendingMail) return;
+        SendingMail = true;
+
+        try
+        {
+            var response = await Repository.PostAsync($"{BaseUrl}/{id}/ticket/email?offset={Offset}", new { });
+            if (await Responses.HandleErrorAsync(response)) return;
+
+            await Alerts.FireAsync(Localizer[nameof(Resource.Mail_Send)], Localizer[nameof(Resource.Mail_Sent)], SweetAlertIcon.Success);
+        }
+        finally
+        {
+            SendingMail = false;
+        }
+    }
+
+    private static int Percent(CxPBill bill)
+    {
+        return bill.Total <= 0 ? 0 : (int)Math.Min(100, GetPaidAmount(bill) * 100 / bill.Total);
+    }
+
+    private async Task LoadSummaryAsync()
+    {
+        int offset = (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
+
+        var response = await Repository.GetAsync<CxPSummaryDTO>($"{BaseUrl}/summary?offset={offset}");
+        if (await Responses.HandleErrorAsync(response)) return;
+
+        Summary = response.Response;
     }
 }

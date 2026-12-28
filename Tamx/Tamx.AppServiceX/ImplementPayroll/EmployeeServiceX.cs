@@ -41,6 +41,16 @@ public class EmployeeServiceX : IEmployeeServiceX
         return _service.UpdateAsync(model, username);
     }
 
+    public Task<ActionResponse<IEnumerable<GuidItemModel>>> SearchUsersAsync(string? filter, string username)
+    {
+        return _service.SearchUsersAsync(filter, username);
+    }
+
+    public Task<ActionResponse<Employee>> GetFromUserAsync(Guid usuarioId, string username)
+    {
+        return _service.GetFromUserAsync(usuarioId, username);
+    }
+
     public Task<ActionResponse<bool>> DeleteAsync(Guid id, string username)
     {
         return _service.DeleteAsync(id, username);

@@ -41,6 +41,7 @@ namespace Tamx.AppBack.DependencyInjection
             services.AddScoped<IInvoicePdfService, InvoicePdfService>();
             services.AddScoped<IPaymentTicketPdfService, PaymentTicketPdfService>();
             services.AddScoped<IExcelExporter, ExcelExporter>();
+            services.AddScoped<Tamx.xFiles.ReportHelper.ICashReportExportService, Tamx.xFiles.ReportHelper.CashReportExportService>();
 
 
             // Utilidades para autenticación y gestión de usuarios

@@ -14,6 +14,8 @@ public interface ICxPBillServiceX
         Guid id,
         string username);
 
+    Task<ActionResponse<CxPSummaryDTO>> GetSummaryAsync(int offsetMinutes, string username);
+
     Task<ActionResponse<CxPBill>> PayAsync(
         CxPBillPaymentDTO model,
         string username);

@@ -23,6 +23,7 @@ public partial class IndexEmployee
     private int CurrentPage = 1;
     private int TotalPages;
     private int PageSize = 20;
+    private int TotalRecords;
 
     private const string BaseUrl = "api/v1/employees";
 
@@ -64,6 +65,11 @@ public partial class IndexEmployee
         Employees = responseHttp.Response;
         TotalPages = int.Parse(responseHttp.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
 
+        TotalRecords = responseHttp.HttpResponseMessage.Headers.TryGetValues("Counting", out var counting)
+            && int.TryParse(counting.FirstOrDefault(), out int total)
+            ? total
+            : Employees?.Count ?? 0;
+
         await InvokeAsync(StateHasChanged);
     }
 
@@ -77,7 +83,7 @@ public partial class IndexEmployee
             parameters = new Dictionary<string, object>
                 {
                     { "Id", id! },
-                    { "Title", "Editar empleado" }
+                    { "Title", Localizer[nameof(Resource.Employee_Edit)].Value }
                 };
         }
         else
@@ -85,7 +91,7 @@ public partial class IndexEmployee
             component = typeof(CreateEmployee);
             parameters = new Dictionary<string, object>
                 {
-                    { "Title", "Crear empleado" }
+                    { "Title", Localizer[nameof(Resource.Employee_New)].Value }
                 };
         }
 

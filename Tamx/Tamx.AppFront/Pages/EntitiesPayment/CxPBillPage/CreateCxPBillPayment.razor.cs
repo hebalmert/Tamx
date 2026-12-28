@@ -37,9 +37,27 @@ public partial class CreateCxPBillPayment
     [Parameter]
     public string? Title { get; set; }
 
+    [Parameter]
+    public string? DocumentNumber { get; set; }
+
+    [Parameter]
+    public string? TechnicianName { get; set; }
+
     private CxPBillPaymentDTO Model = new();
     private List<IntItemModel> PaymentMethods = [];
     private bool IsSaving;
+
+    //Las mismas reglas del servidor, explicadas antes de enviar
+    private string? Problem
+    {
+        get
+        {
+            if (!Enum.IsDefined(Model.PaymentMethod)) return Localizer[nameof(Resource.Pay_NeedMethod)];
+            if (Model.PaymentAmount <= 0) return Localizer[nameof(Resource.Pay_NeedAmount)];
+            if (Model.PaymentAmount > CurrentBalance) return Localizer[nameof(Resource.Pay_OverBalance)];
+            return null;
+        }
+    }
 
     private decimal RemainingBalance => decimal.Max(
         0,
@@ -48,14 +66,18 @@ public partial class CreateCxPBillPayment
     protected override void OnInitialized()
     {
         Model.CxPBillId = CxPBillId;
+
+        //Ningun metodo marcado hasta que lo escojan
+        Model.PaymentMethod = 0;
         PaymentMethods = EnumMultilLanguage
             .GetEnumSelectList<PaymentMethod>()
+            .Where(item => Enum.IsDefined((PaymentMethod)item.Value))
             .ToList();
     }
 
     private async Task SaveAsync()
     {
-        if (IsSaving)
+        if (IsSaving || Problem != null)
         {
             return;
         }
@@ -64,6 +86,8 @@ public partial class CreateCxPBillPayment
 
         try
         {
+            Model.OffsetMinutes = (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalMinutes;
+
             var response = await Repository.PostAsync(
                 "/api/v1/cxpbills/payments",
                 Model);
@@ -79,14 +103,16 @@ public partial class CreateCxPBillPayment
         }
     }
 
-    private void PaymentMethodChanged(ChangeEventArgs eventArgs)
+    private bool IsSelected(int value) => (int)Model.PaymentMethod == value;
+
+    private static string MethodIcon(PaymentMethod method) => method switch
     {
-        if (int.TryParse(eventArgs.Value?.ToString(), out int value)
-            && Enum.IsDefined(typeof(PaymentMethod), value))
-        {
-            Model.PaymentMethod = (PaymentMethod)value;
-        }
-    }
+        PaymentMethod.Cash => "fa fa-money-bill",
+        PaymentMethod.Card => "fa fa-credit-card",
+        PaymentMethod.Transfer => "fa fa-building-columns",
+        PaymentMethod.Check => "fa fa-money-check",
+        _ => "fa fa-ellipsis"
+    };
 
     private void PayInFull()
     {

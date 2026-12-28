@@ -1,0 +1,132 @@
+﻿@page "/cash-report"
+@layout MainLayout
+@attribute [Authorize(Roles = "Administrator")]
+@using Tamx.DomainLogic.EntitiesSoftDTO
+@using Tamx.DomainLogic.ItemsGeneric
+
+<div class="container pt-4">
+    <IndexBanner Icon="fa fa-cash-register"
+                 Title="@Localizer[nameof(Resource.CashReport_Title)]"
+                 Description="@Localizer[nameof(Resource.CashReport_Subtitle)]"
+                 Count="@(Report?.Lines.Count ?? 0)" />
+
+    <div class="card p-4 mb-5 tamx-index-card">
+        <div class="row g-3 align-items-end mb-3">
+            <div class="col-md-3">
+                <label class="field-label">@Localizer[nameof(Resource.PayPayment_From)]</label>
+                <InputDate class="form-control field" @bind-Value="From" />
+            </div>
+            <div class="col-md-3">
+                <label class="field-label">@Localizer[nameof(Resource.PayPayment_To)]</label>
+                <InputDate class="form-control field" @bind-Value="To" />
+            </div>
+            <div class="col-md-3">
+                <label class="field-label">@Localizer[nameof(Resource.PaymentMethod)]</label>
+                <GenericSelectWrapper Tmodel="IntItemModel" Items="Methods">
+                    <Body>
+                        <select class="form-select field" value="@Method" @onchange="MethodChanged">
+                            @foreach (var item in Methods!)
+                            {
+                                <option value="@item.Value">@item.Name</option>
+                            }
+                        </select>
+                    </Body>
+                </GenericSelectWrapper>
+            </div>
+            <div class="col-md-3">
+                <ButtonFormSaveOnClick Icon="fa fa-magnifying-glass"
+                                       CssClass="btn-gradient-blue"
+                                       TooTip="@Localizer[nameof(Resource.PayPayment_Search)]"
+                                       Style="width:150px"
+                                       OnClick="LoadAsync" />
+            </div>
+        </div>
+
+        @if (Report is not null)
+        {
+            <div class="history-stats">
+                <div class="history-stats__ok">
+                    <small>@Localizer[nameof(Resource.CashReport_MoneyIn)]</small>
+                    <b>@Report.MoneyIn.ToString("N2")</b>
+                </div>
+                <div>
+                    <small>@Localizer[nameof(Resource.CashReport_MoneyOut)]</small>
+                    <b>@Report.MoneyOut.ToString("N2")</b>
+                </div>
+                <div class="history-stats__due">
+                    <small>@Localizer[nameof(Resource.CashReport_Balance)]</small>
+                    <b>@Report.Balance.ToString("N2")</b>
+                </div>
+            </div>
+
+            <label class="field-label">@Localizer[nameof(Resource.CashReport_ByMethod)]</label>
+            <div class="row g-2 mb-3">
+                @foreach (var item in Report.Methods)
+                {
+                    <div class="col-6 col-md">
+                        <div class="border rounded-3 p-2 text-center">
+                            <small class="text-muted d-block">@item.Name</small>
+                            <b>@item.Balance.ToString("N2")</b>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="d-flex gap-2 mb-3">
+            <ButtonFormSaveOnClick Icon="fa fa-file-pdf"
+                                   CssClass="btn-gradient-dark"
+                                   TooTip="PDF"
+                                   Style="width:150px"
+                                   Disabled="Report is null"
+                                   OnClick="PdfAsync" />
+            <ButtonFormSaveOnClick Icon="fa fa-file-excel"
+                                   CssClass="btn-gradient-green"
+                                   TooTip="Excel"
+                                   Style="width:150px"
+                                   Disabled="Report is null"
+                                   OnClick="ExcelAsync" />
+        </div>
+
+        <div class="tamx-grid">
+            <GenericList MyList="Report?.Lines">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>@Localizer[nameof(Resource.CashReport_Date)]</th>
+                                    <th>@Localizer[nameof(Resource.CashReport_Type)]</th>
+                                    <th>@Localizer[nameof(Resource.CashReport_Detail)]</th>
+                                    <th>@Localizer[nameof(Resource.PaymentMethod)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Payroll_Amount)]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Report!.Lines)
+                                {
+                                    <tr>
+                                        <td>
+                                            @item.Date.ToString("HH:mm")
+                                            <small class="d-block text-muted">@item.Date.ToString("MM/dd/yyyy")</small>
+                                        </td>
+                                        <td><span class="acc-pill @Pill(item.Kind)">@item.KindName</span></td>
+                                        <td>
+                                            <span class="tamx-grid__name">@item.Who</span>
+                                            <small class="d-block text-muted">@item.Detail</small>
+                                        </td>
+                                        <td>
+                                            @item.MethodName
+                                            <small class="d-block text-muted">@item.RegisteredBy</small>
+                                        </td>
+                                        <td class="text-end fw-bold @(item.Amount < 0 ? "text-danger" : "text-success")">@item.Amount.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
+        </div>
+    </div>
+</div>

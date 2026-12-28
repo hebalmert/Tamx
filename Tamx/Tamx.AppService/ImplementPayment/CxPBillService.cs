@@ -23,6 +23,7 @@ public class CxPBillService : ICxPBillService
     private readonly IUserHelper _users;
     private readonly HttpErrorHandler _errors;
     private readonly IStringLocalizer _localizer;
+    private readonly ICxPTicketService _tickets;
 
     public CxPBillService(
         DataContext context,
@@ -30,8 +31,10 @@ public class CxPBillService : ICxPBillService
         ITransactionManager transaction,
         IUserHelper users,
         HttpErrorHandler errors,
-        IStringLocalizer localizer)
+        IStringLocalizer localizer,
+        ICxPTicketService tickets)
     {
+        _tickets = tickets;
         _context = context;
         _httpContextAccessor = httpContextAccessor;
         _transaction = transaction;
@@ -81,6 +84,44 @@ public class CxPBillService : ICxPBillService
         catch (Exception exception)
         {
             return await _errors.HandleErrorAsync<IEnumerable<CxPBill>>(exception);
+        }
+    }
+
+    //Cifras de la pantalla. "Hoy" es el dia del navegador, no el de UTC
+    public async Task<ActionResponse<CxPSummaryDTO>> GetSummaryAsync(int offsetMinutes, string username)
+    {
+        try
+        {
+            User? user = await GetCorporateUserAsync(username);
+
+            if (user == null)
+            {
+                return Fail<CxPSummaryDTO>(nameof(Resource.Generic_AuthIdFail));
+            }
+
+            DateTime start = DateTime.UtcNow.AddMinutes(offsetMinutes).Date.AddMinutes(-offsetMinutes);
+            DateTime end = start.AddDays(1);
+
+            var open = _context.CxPBills
+                .AsNoTracking()
+                .Where(item => item.CorporationId == user.CorporationId && !item.Paid);
+
+            var summary = new CxPSummaryDTO
+            {
+                Pending = await open.SumAsync(item => item.Balance),
+                OpenAccounts = await open.CountAsync(),
+                PaidToday = await _context.CxPBills
+                    .Where(item => item.CorporationId == user.CorporationId)
+                    .SelectMany(item => item.CxPBillDetails!)
+                    .Where(detail => detail.DateCreated >= start && detail.DateCreated < end)
+                    .SumAsync(detail => detail.PaymentAmount)
+            };
+
+            return Success(summary);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<CxPSummaryDTO>(exception);
         }
     }
 
@@ -167,6 +208,9 @@ public class CxPBillService : ICxPBillService
             _context.CxPBillDetails.Add(detail);
             await _transaction.SaveChangesAsync();
             await _transaction.CommitTransactionAsync();
+
+            //Cuenta pagada: se genera y guarda el recibo final
+            if (bill.Paid) await _tickets.StoreAsync(bill.CxPBillId, model.OffsetMinutes, username);
             return Success(bill);
         }
         catch (Exception exception)

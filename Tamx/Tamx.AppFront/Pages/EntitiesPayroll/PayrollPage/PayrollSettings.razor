@@ -1,0 +1,60 @@
+﻿@using Tamx.DomainLogic.EnumTypes
+@inherits ComponentBase
+
+<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
+    <div class="modal-dialog modal-lg modal-dialog-centered tamx-modal-wide">
+        <div class="modal-content tamx-modal-content position-relative">
+            <StandardModalHeader Title="@Title"
+                                 OnClose="Return" />
+
+            <div class="product-form">
+                <div class="product-grid">
+                    <div class="product-side">
+                        <i class="fa fa-gear product-side__icon transfer-icon" aria-hidden="true"></i>
+                        <div class="transfer-name">@Localizer[nameof(Resource.Payroll_Title)]</div>
+                        <div class="transfer-category">@Localizer[nameof(Resource.Payroll_OneSetting)]</div>
+
+                        <div class="side-box text-center">
+                            <label>@Localizer[nameof(Resource.Payroll_PaymentsPerMonth)]</label>
+                            <div class="pay-summary pay-summary--due">@PaymentsPerMonth</div>
+                        </div>
+                    </div>
+
+                    <div class="product-data">
+                        <label class="field-label">@Localizer[nameof(Resource.Payroll_HowPaid)]</label>
+                        <div class="status-track pay-track mb-3">
+                            @foreach (var item in Frequencies)
+                            {
+                                <StatusStep Text="@item.Name"
+                                            Icon="@item.Icon"
+                                            CssClass="@(Model.Frequency == item.Value ? "is-on" : null)"
+                                            OnClick="() => Model.Frequency = item.Value" />
+                            }
+                        </div>
+                        @if (Model.Frequency == PayrollFrequency.Weekly)
+                        {
+                            <label class="field-label">@Localizer[nameof(Resource.Payroll_PayDay)]</label>
+                            <div class="status-track pay-track mb-3">
+                                @foreach (var item in PayDays)
+                                {
+                                    <StatusStep Text="@item.Name"
+                                                Icon="fa fa-calendar-check"
+                                                CssClass="@(Model.PayDay == item.Value ? "is-on" : null)"
+                                                OnClick="() => Model.PayDay = item.Value" />
+                                }
+                            </div>
+                        }
+                        <small class="d-block text-muted">@Hint</small>
+                    </div>
+                </div>
+
+                <div class="product-footer">
+                    <ButtonFormBack OnClick="Return" />
+                    <ButtonFormSaveOnClick IsSaving="IsSaving"
+                                           Disabled="!Model.IsComplete"
+                                           OnClick="SaveAsync" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

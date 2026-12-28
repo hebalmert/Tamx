@@ -38,11 +38,8 @@ public partial class CreateEmployee
         {
             var responseHttp = await _repository.PostAsync(BaseUrl, Employee);
 
-            if (await _responseHandler.HandleErrorAsync(responseHttp))
-            {
-                await _modalService.CloseAsync(ModalResult.Cancel());
-                return;
-            }
+            //Con error la ventana queda abierta para corregir
+            if (await _responseHandler.HandleErrorAsync(responseHttp)) return;
 
             await _modalService.CloseAsync(ModalResult.Ok());
         }

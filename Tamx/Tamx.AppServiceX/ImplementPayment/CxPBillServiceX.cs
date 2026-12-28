@@ -27,6 +27,11 @@ public class CxPBillServiceX : ICxPBillServiceX
         return _service.GetAsync(id, username);
     }
 
+    public Task<ActionResponse<CxPSummaryDTO>> GetSummaryAsync(int offsetMinutes, string username)
+    {
+        return _service.GetSummaryAsync(offsetMinutes, username);
+    }
+
     public Task<ActionResponse<CxPBill>> PayAsync(
         CxPBillPaymentDTO model,
         string username)

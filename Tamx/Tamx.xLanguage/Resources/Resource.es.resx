@@ -2707,8 +2707,97 @@
   <data name="Mail_Send" xml:space="preserve"><value>Enviar por correo</value></data>
   <data name="Mail_Sent" xml:space="preserve"><value>El correo fue entregado al proveedor</value></data>
   <data name="Mail_NotSent" xml:space="preserve"><value>No se pudo enviar el correo.</value></data>
-  <data name="Mail_ClientWithoutEmail" xml:space="preserve"><value>El cliente no tiene correo</value></data>
+  <data name="Mail_ClientWithoutEmail" xml:space="preserve"><value>No tiene correo registrado</value></data>
   <data name="Mail_NotSigned" xml:space="preserve"><value>La orden debe estar firmada antes de enviarla</value></data>
   <data name="Mail_TicketMessage" xml:space="preserve"><value>Adjuntamos su recibo de pago. Gracias por su visita.</value></data>
   <data name="Mail_OrderMessage" xml:space="preserve"><value>Adjuntamos el documento firmado del trabajo realizado en su vehiculo.</value></data>
+  <data name="CxP_Pending" xml:space="preserve"><value>Pendiente por pagar</value></data>
+  <data name="CxP_PaidToday" xml:space="preserve"><value>Pagado hoy</value></data>
+  <data name="Ticket_TechTitle" xml:space="preserve"><value>Recibo de pago al tecnico</value></data>
+  <data name="Ticket_Order" xml:space="preserve"><value>Orden</value></data>
+  <data name="Ticket_PaidBy" xml:space="preserve"><value>Pagado por</value></data>
+  <data name="Ticket_Signature" xml:space="preserve"><value>Firma del tecnico</value></data>
+  <data name="Mail_TechTicketMessage" xml:space="preserve"><value>Adjuntamos el recibo de su pago.</value></data>
+  <data name="Employee_Title" xml:space="preserve"><value>Empleados</value></data>
+  <data name="Employee_New" xml:space="preserve"><value>Nuevo empleado</value></data>
+  <data name="Employee_Edit" xml:space="preserve"><value>Editar empleado</value></data>
+  <data name="Employee_FromUsers" xml:space="preserve"><value>Traer de Usuarios (opcional)</value></data>
+  <data name="Employee_FromUsersHint" xml:space="preserve"><value>Nombre o documento...</value></data>
+  <data name="Employee_FromUsersNote" xml:space="preserve"><value>Dejelo vacio para alguien sin acceso al sistema</value></data>
+  <data name="Employee_NotLinked" xml:space="preserve"><value>Sin usuario vinculado</value></data>
+  <data name="Employee_Brought" xml:space="preserve"><value>Traido de Usuarios</value></data>
+  <data name="Employee_Position" xml:space="preserve"><value>Cargo</value></data>
+  <data name="Employee_Salary" xml:space="preserve"><value>Sueldo mensual</value></data>
+  <data name="Payroll_Title" xml:space="preserve"><value>Nomina</value></data>
+  <data name="Payroll_ActiveEmployees" xml:space="preserve"><value>Empleados activos</value></data>
+  <data name="Payroll_Salaries" xml:space="preserve"><value>Sueldos del mes</value></data>
+  <data name="Payroll_Last" xml:space="preserve"><value>Ultima nomina</value></data>
+  <data name="Payroll_New" xml:space="preserve"><value>Nueva nomina</value></data>
+  <data name="Payroll_Detail" xml:space="preserve"><value>Detalle de nomina</value></data>
+  <data name="Payroll_Period" xml:space="preserve"><value>Periodo</value></data>
+  <data name="Payroll_PeriodName" xml:space="preserve"><value>Nombre del periodo</value></data>
+  <data name="Payroll_StartDate" xml:space="preserve"><value>Fecha inicio</value></data>
+  <data name="Payroll_EndDate" xml:space="preserve"><value>Fecha fin</value></data>
+  <data name="Payroll_Dates" xml:space="preserve"><value>Fechas</value></data>
+  <data name="Payroll_Generated" xml:space="preserve"><value>Generada</value></data>
+  <data name="Payroll_Generate" xml:space="preserve"><value>Generar</value></data>
+  <data name="Payroll_Employees" xml:space="preserve"><value>Empleados</value></data>
+  <data name="Payroll_AllActive" xml:space="preserve"><value>Todos los empleados activos</value></data>
+  <data name="Payroll_ToPay" xml:space="preserve"><value>A pagar</value></data>
+  <data name="Payroll_Employee" xml:space="preserve"><value>Empleado</value></data>
+  <data name="Payroll_Amount" xml:space="preserve"><value>Monto</value></data>
+  <data name="Payroll_Settings" xml:space="preserve"><value>Configuracion</value></data>
+  <data name="Payroll_OneSetting" xml:space="preserve"><value>Una sola configuracion para todo el taller</value></data>
+  <data name="Payroll_PaymentsPerMonth" xml:space="preserve"><value>Pagos por mes</value></data>
+  <data name="Payroll_HowPaid" xml:space="preserve"><value>Como se le paga a los empleados?</value></data>
+  <data name="Payroll_Weekly" xml:space="preserve"><value>Semanal</value></data>
+  <data name="Payroll_Biweekly" xml:space="preserve"><value>Quincenal</value></data>
+  <data name="Payroll_Monthly" xml:space="preserve"><value>Mensual</value></data>
+  <data name="Payroll_WeeklyHint" xml:space="preserve"><value>Semanal: la semana termina el dia de pago. El sueldo del mes se divide entre los pagos de ese mes</value></data>
+  <data name="Payroll_BiweeklyHint" xml:space="preserve"><value>Quincenal: del 1 al 15, y del 16 al fin de mes</value></data>
+  <data name="Payroll_MonthlyHint" xml:space="preserve"><value>Mensual: del primer al ultimo dia del mes</value></data>
+  <data name="Payroll_Week" xml:space="preserve"><value>Semana</value></data>
+  <data name="Payroll_Fortnight" xml:space="preserve"><value>Quincena</value></data>
+  <data name="Payroll_Previous" xml:space="preserve"><value>Periodo anterior</value></data>
+  <data name="Payroll_Next" xml:space="preserve"><value>Periodo siguiente</value></data>
+  <data name="Payroll_NeedSetting" xml:space="preserve"><value>Primero escoja como se paga, en Configuracion</value></data>
+  <data name="Payroll_AlreadyGenerated" xml:space="preserve"><value>Este periodo ya tiene una nomina</value></data>
+  <data name="Payroll_NoEmployees" xml:space="preserve"><value>No hay empleados activos</value></data>
+  <data name="Ticket_PayrollTitle" xml:space="preserve"><value>Recibo de nomina</value></data>
+  <data name="Ticket_EmployeeSignature" xml:space="preserve"><value>Firma del empleado</value></data>
+  <data name="Payroll_PayDay" xml:space="preserve"><value>Dia de pago</value></data>
+  <data name="Payroll_Friday" xml:space="preserve"><value>Viernes</value></data>
+  <data name="Payroll_Saturday" xml:space="preserve"><value>Sabado</value></data>
+  <data name="PayPayment_Title" xml:space="preserve"><value>Pagos de nomina</value></data>
+  <data name="PayPayment_Subtitle" xml:space="preserve"><value>Cada pago, por fecha y empleado</value></data>
+  <data name="PayPayment_Payments" xml:space="preserve"><value>Pagos</value></data>
+  <data name="PayPayment_TotalPaid" xml:space="preserve"><value>Total pagado</value></data>
+  <data name="PayPayment_NotSent" xml:space="preserve"><value>Tickets sin enviar</value></data>
+  <data name="PayPayment_From" xml:space="preserve"><value>Desde</value></data>
+  <data name="PayPayment_To" xml:space="preserve"><value>Hasta</value></data>
+  <data name="PayPayment_Employee" xml:space="preserve"><value>Empleado (opcional)</value></data>
+  <data name="PayPayment_Search" xml:space="preserve"><value>Buscar</value></data>
+  <data name="PayPayment_SendPending" xml:space="preserve"><value>Enviar pendientes</value></data>
+  <data name="PayPayment_Ticket" xml:space="preserve"><value>Ticket</value></data>
+  <data name="PayPayment_Sent" xml:space="preserve"><value>Enviado</value></data>
+  <data name="PayPayment_Pending" xml:space="preserve"><value>Sin enviar</value></data>
+  <data name="PayPayment_NoEmail" xml:space="preserve"><value>Sin correo</value></data>
+  <data name="PayPayment_Failed" xml:space="preserve"><value>Fallaron</value></data>
+  <data name="PayPayment_PaidOn" xml:space="preserve"><value>Pagado</value></data>
+  <data name="CashReport_Title" xml:space="preserve"><value>Reporte de caja</value></data>
+  <data name="CashReport_Subtitle" xml:space="preserve"><value>Entradas y salidas, por fecha y forma de pago</value></data>
+  <data name="CashReport_MoneyIn" xml:space="preserve"><value>Entradas</value></data>
+  <data name="CashReport_MoneyOut" xml:space="preserve"><value>Salidas</value></data>
+  <data name="CashReport_Balance" xml:space="preserve"><value>Balance</value></data>
+  <data name="CashReport_ByMethod" xml:space="preserve"><value>Balance por forma de pago</value></data>
+  <data name="CashReport_Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="CashReport_Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="CashReport_Detail" xml:space="preserve"><value>Detalle</value></data>
+  <data name="CashReport_AllMethods" xml:space="preserve"><value>[Todas las formas]</value></data>
+  <data name="CashReport_NoMethod" xml:space="preserve"><value>Sin forma de pago</value></data>
+  <data name="CashReport_WrongDates" xml:space="preserve"><value>Revise las fechas</value></data>
+  <data name="CashReport_Kind_Income" xml:space="preserve"><value>Cobro</value></data>
+  <data name="CashReport_Kind_Deposit" xml:space="preserve"><value>Abono</value></data>
+  <data name="CashReport_Kind_Technician" xml:space="preserve"><value>Tecnico</value></data>
+  <data name="CashReport_Kind_Payroll" xml:space="preserve"><value>Nomina</value></data>
 </root>

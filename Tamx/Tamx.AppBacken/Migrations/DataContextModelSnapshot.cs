@@ -1723,6 +1723,14 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<bool>("Active")
                         .HasColumnType("bit");
 
+                    b.Property<string>("CodeCountry")
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<string>("CodeNumber")
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
                     b.Property<int>("CorporationId")
                         .HasColumnType("int");
 
@@ -1733,6 +1741,10 @@ namespace Tamx.AppBacken.Migrations
                         .IsRequired()
                         .HasMaxLength(25)
                         .HasColumnType("nvarchar(25)");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -1747,6 +1759,10 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<decimal>("MonthlySalary")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
 
                     b.Property<string>("Position")
                         .HasMaxLength(50)
@@ -1794,6 +1810,9 @@ namespace Tamx.AppBacken.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<DateTime?>("TicketSentDate")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("PayrollDetailId");
 
                     b.HasIndex("EmployeeId");
@@ -1838,6 +1857,30 @@ namespace Tamx.AppBacken.Migrations
                     b.HasIndex("CorporationId", "DateCreated");
 
                     b.ToTable("PayrollPeriods");
+                });
+
+            modelBuilder.Entity("Tamx.Domain.EntitiesPayroll.PayrollSetting", b =>
+                {
+                    b.Property<Guid>("PayrollSettingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<int>("CorporationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Frequency")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PayDay")
+                        .HasColumnType("int");
+
+                    b.HasKey("PayrollSettingId");
+
+                    b.HasIndex("CorporationId")
+                        .IsUnique();
+
+                    b.ToTable("PayrollSettings");
                 });
 
             modelBuilder.Entity("Tamx.Domain.EntitiesPersonas.Client", b =>
@@ -3501,6 +3544,17 @@ namespace Tamx.AppBacken.Migrations
                 });
 
             modelBuilder.Entity("Tamx.Domain.EntitiesPayroll.PayrollPeriod", b =>
+                {
+                    b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
+                        .WithMany()
+                        .HasForeignKey("CorporationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Corporation");
+                });
+
+            modelBuilder.Entity("Tamx.Domain.EntitiesPayroll.PayrollSetting", b =>
                 {
                     b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
                         .WithMany()
