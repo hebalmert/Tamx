@@ -1,11 +1,15 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.Extensions.Localization;
+using Tamx.xLanguage.Resources;
 
 namespace Tamx.AppFront.Pages.EntitiesSoft.ProductPage;
 
 public partial class ProductPhotos
 {
     private const long MaxSize = 10 * 1024 * 1024; // 10MB
+
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = null!;
 
     [Parameter] public string? ImageUrl1 { get; set; }
     [Parameter] public string? ImageUrl2 { get; set; }

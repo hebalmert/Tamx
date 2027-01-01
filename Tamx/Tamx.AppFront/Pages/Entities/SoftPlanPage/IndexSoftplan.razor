@@ -10,10 +10,11 @@
 
         <!-- Botón + Filtro -->
         <div class="row align-items-center mb-3">
-            <div class="col-md-3 d-flex justify-content-start">
+            <div class="col-md-5 d-flex justify-content-start gap-2">
                 <ButtonFormNew Style="width:130px" OnClick="() => ShowModalAsync()" />
+                <ButtonFormBlue Icon="fa fa-sliders" TooTip="@Localizer[nameof(Resource.Platform_Title)]" OnClick="ShowSettingsAsync" />
             </div>
-            <div class="col-md-9 d-flex justify-content-end">
+            <div class="col-md-7 d-flex justify-content-end">
                 <FilterComponent ApplyFilter="SetFilterValue" />
             </div>
         </div>
@@ -28,7 +29,9 @@
                                 <th>@Localizer[nameof(Resource.Plan)]</th>
                                 <th>@Localizer[nameof(Resource.Months)]</th>
                                 <th>@Localizer[nameof(Resource.Price)]</th>
-                                <th>@Localizer[nameof(Resource.Max_Clients)]</th>
+                                <th>@Localizer[nameof(Resource.SoftPlan_WorkshopLimit)]</th>
+                                <th>@Localizer[nameof(Resource.SoftPlan_VehicleLimit)]</th>
+                                <th>@Localizer[nameof(Resource.SoftPlan_ShowOnPage)]</th>
                                 <th>@Localizer[nameof(Resource.Active)]</th>
                                 <th></th>
                                 <th></th>
@@ -41,7 +44,11 @@
                                     <td>@item.Name</td>
                                     <td>@item.Meses</td>
                                     <td>@item.Price</td>
-                                    <td>@item.ClientsCount</td>
+                                    <td>@item.WorkshopLimit</td>
+                                    <td>@item.VehicleLimit</td>
+                                    <td>
+                                        <input type="checkbox" class="form-check-input" checked="@item.ShowOnPage" disabled />
+                                    </td>
                                     <td>
                                         <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
                                     </td>

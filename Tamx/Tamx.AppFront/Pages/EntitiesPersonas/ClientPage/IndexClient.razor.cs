@@ -36,6 +36,7 @@ public partial class IndexClient
     private string Filter = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
+    private int TotalRecords;
 
     public List<Client>? Clients { get; set; }
 
@@ -77,6 +78,7 @@ public partial class IndexClient
         Clients = response.Response;
         TotalPages = int.Parse(
             response.HttpResponseMessage.Headers.GetValues("Totalpages").FirstOrDefault()!);
+        TotalRecords = int.TryParse(response.HttpResponseMessage.Headers.TryGetValues("Counting", out var counting) ? counting.FirstOrDefault() : null, out int records) ? records : 0;
 
         await InvokeAsync(StateHasChanged);
     }
@@ -86,7 +88,7 @@ public partial class IndexClient
         Type component = isEdit ? typeof(EditClient) : typeof(CreateClient);
         var parameters = new Dictionary<string, object>
         {
-            ["Title"] = isEdit ? "Editar cliente" : "Nuevo cliente"
+            ["Title"] = Localizer[isEdit ? nameof(Resource.Client_Edit) : nameof(Resource.Client_New)].Value
         };
 
         if (isEdit)
@@ -152,8 +154,8 @@ public partial class IndexClient
         }
 
         await Alerts.FireAsync(
-            "Re-Email",
-            "Correo de activación enviado correctamente.",
+            Localizer[nameof(Resource.ButtonResendEmail)],
+            Localizer[nameof(Resource.Client_ActivationSent)],
             SweetAlertIcon.Success);
     }
 

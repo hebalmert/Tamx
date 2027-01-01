@@ -2,6 +2,8 @@ using Tamx.AppInfra;
 using Tamx.AppService.InterfaceSchedule;
 using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesSchedule;
+using Tamx.Domain.EntitiesGen;
+using Tamx.DomainLogic.EnumTypes;
 using Microsoft.EntityFrameworkCore;
 
 namespace Tamx.AppService.ImplementSchedule;
@@ -20,6 +22,8 @@ public class ScheduleSyncService : IScheduleSyncService
         var order = await _context.WorkOrders
             .Include(item => item.Client)
             .Include(item => item.Vehicle)
+            .Include(item => item.Details!)
+                .ThenInclude(detail => detail.ServiceClient)
             .FirstOrDefaultAsync(item =>
                 item.WorkOrderId == workOrderId
                 && item.CorporationId == user.CorporationId);
@@ -34,6 +38,25 @@ public class ScheduleSyncService : IScheduleSyncService
         DateTime nowUtc = DateTime.UtcNow;
         string userName = $"{user.FirstName} {user.LastName}".Trim();
 
+        if (order.Status is WorkOrderStatus.Draft or WorkOrderStatus.Cancelled)
+        {
+            order.StartedDate = null;
+            if (schedule != null) _context.WorkOrderSchedules.Remove(schedule);
+            return;
+        }
+
+        if (order.Status == WorkOrderStatus.InProgress) order.StartedDate ??= nowUtc;
+
+        Workshop? workshop = await _context.Workshops
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item =>
+                item.WorkshopId == order.WorkshopId
+                && item.CorporationId == order.CorporationId);
+
+        DateTime startUtc = order.StartedDate ?? order.DateCreated ?? nowUtc;
+        DateTime endUtc = order.CompletedDate
+            ?? WorkshopHours.End(startUtc, WorkshopHours.Hours(order), workshop);
+
         if (schedule == null)
         {
             schedule = new WorkOrderSchedule
@@ -47,8 +70,8 @@ public class ScheduleSyncService : IScheduleSyncService
         }
 
         schedule.Title = BuildWorkOrderTitle(order.WorkOrderNumber, order.Client?.BusinessName);
-        schedule.DateFromUtc = order.DateCreated ?? nowUtc;
-        schedule.DateEndUtc = order.DueDate;
+        schedule.DateFromUtc = startUtc;
+        schedule.DateEndUtc = endUtc;
         schedule.Status = order.Status;
         schedule.LastModifiedUtc = nowUtc;
         schedule.UserId = user.Id;

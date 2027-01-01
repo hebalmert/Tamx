@@ -42,5 +42,10 @@ public class ServiceClientConfig : IEntityTypeConfiguration<ServiceClient>
             .WithMany(category => category.ServiceClients)
             .HasForeignKey(item => item.ServiceCategoryId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(item => item.Corporation)
+            .WithMany()
+            .HasForeignKey(item => item.CorporationId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

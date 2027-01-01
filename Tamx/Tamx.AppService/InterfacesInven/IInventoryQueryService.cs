@@ -13,6 +13,7 @@ public interface IInventoryQueryService
     Task<ActionResponse<InventorySummaryDTO>> GetSummaryAsync(InventoryFilterDTO filter, string username);
     Task<ActionResponse<IEnumerable<GuidItemModel>>> StoragesComboAsync(string username);
     Task<ActionResponse<IEnumerable<GuidItemModel>>> TargetStoragesComboAsync(Guid sourceId, string username);
+    Task<ActionResponse<IEnumerable<GuidItemModel>>> RemovalStoragesComboAsync(string username);
     Task<ActionResponse<byte[]>> GetVoucherAsync(Guid movementId, int offsetMinutes, string username);
     Task<ActionResponse<IEnumerable<InventoryDocumentDTO>>> GetTransfersAsync(InventoryFilterDTO pagination, string username);
     Task<ActionResponse<IEnumerable<InventoryDocumentDTO>>> GetRemovalsAsync(InventoryFilterDTO pagination, string username);

@@ -18,19 +18,22 @@
                 <span class="field-label">@Localizer[nameof(Resource.EndDate)]</span>
                 <input class="form-control" type="date" @bind="DateEnd" />
             </div>
-            <div class="history-filters__wide">
-                <span class="field-label">@Localizer[nameof(Resource.WorkOrder_Technician)]</span>
-                <GenericSelectWrapper Tmodel="GuidItemModel" Items="Technicians">
-                    <Body>
-                        <select class="form-select" value="@TechnicianId" @onchange="TechnicianChanged">
-                            @foreach (var technician in Technicians!)
-                            {
-                                <option value="@technician.Value">@technician.Name</option>
-                            }
-                        </select>
-                    </Body>
-                </GenericSelectWrapper>
-            </div>
+            @if (CanFilterByTechnician)
+            {
+                <div class="history-filters__wide">
+                    <span class="field-label">@Localizer[nameof(Resource.WorkOrder_Technician)]</span>
+                    <GenericSelectWrapper Tmodel="GuidItemModel" Items="Technicians">
+                        <Body>
+                            <select class="form-select" value="@TechnicianId" @onchange="TechnicianChanged">
+                                @foreach (var technician in Technicians!)
+                                {
+                                    <option value="@technician.Value">@technician.Name</option>
+                                }
+                            </select>
+                        </Body>
+                    </GenericSelectWrapper>
+                </div>
+            }
             <div class="history-filters__wide">
                 <span class="field-label">@Localizer[nameof(Resource.Button_Search)]</span>
                 <input class="form-control"

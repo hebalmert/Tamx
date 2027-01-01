@@ -7,6 +7,7 @@ using Tamx.AppInfra.Extensions;
 using Tamx.AppInfra.Transactions;
 using Tamx.AppInfra.UserHelper;
 using Tamx.AppService.InterfacesEntitiesGen;
+using Tamx.AppService.InterfaceSaaS;
 using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesGen;
 using Tamx.Domain.EntitiesGenDTO;
@@ -26,6 +27,7 @@ public class WorkshopService : IWorkshopService
     private readonly HttpErrorHandler _errors;
     private readonly IStringLocalizer _localizer;
     private readonly IWorkshopContext _workshops;
+    private readonly IPlanLimitService _limits;
 
     public WorkshopService(
         DataContext context,
@@ -34,7 +36,8 @@ public class WorkshopService : IWorkshopService
         IUserHelper users,
         HttpErrorHandler errors,
         IStringLocalizer localizer,
-        IWorkshopContext workshops)
+        IWorkshopContext workshops,
+        IPlanLimitService limits)
     {
         _context = context;
         _http = http;
@@ -43,6 +46,7 @@ public class WorkshopService : IWorkshopService
         _errors = errors;
         _localizer = localizer;
         _workshops = workshops;
+        _limits = limits;
     }
 
     public async Task<ActionResponse<IEnumerable<GuidItemModel>>> ComboAsync(string username)
@@ -141,6 +145,11 @@ public class WorkshopService : IWorkshopService
             string? error = Validate(model);
             if (error != null) return await FailRollbackAsync<Workshop>(error);
 
+            if (model.Active && await _limits.WorkshopsFullAsync(user.CorporationId!.Value))
+            {
+                return await FailRollbackAsync<Workshop>(nameof(Resource.Plan_WorkshopLimitReached));
+            }
+
             model.WorkshopId = Guid.Empty;
             model.Name = model.Name.Trim();
             model.CorporationId = user.CorporationId!.Value;
@@ -181,12 +190,24 @@ public class WorkshopService : IWorkshopService
                 return await FailRollbackAsync<Workshop>(nameof(Resource.Workshop_Last));
             }
 
+            //Reactivar tambien ocupa cupo
+            if (model.Active && !current.Active && await _limits.WorkshopsFullAsync(current.CorporationId))
+            {
+                return await FailRollbackAsync<Workshop>(nameof(Resource.Plan_WorkshopLimitReached));
+            }
+
             current.Name = model.Name.Trim();
             current.Address = model.Address;
             current.CodeCountry = model.CodeCountry;
             current.CodeNumber = model.CodeNumber;
             current.PhoneNumber = model.PhoneNumber;
             current.Active = model.Active;
+            current.Bays = model.Bays;
+            current.DayFrom = model.DayFrom;
+            current.DayTo = model.DayTo;
+            current.OpenTime = model.OpenTime;
+            current.CloseTime = model.CloseTime;
+            current.TimeZoneId = model.TimeZoneId;
 
             await _transaction.SaveChangesAsync();
             await _transaction.CommitTransactionAsync();
@@ -277,6 +298,9 @@ public class WorkshopService : IWorkshopService
     private static string? Validate(Workshop model)
     {
         if (string.IsNullOrWhiteSpace(model.Name)) return nameof(Resource.Workshop_Required);
+
+        if (model.Bays < 1) return nameof(Resource.Workshop_BadBays);
+        if (model.CloseTime <= model.OpenTime) return nameof(Resource.Workshop_BadHours);
 
         return PhoneParts.IsComplete(model.CodeCountry, model.CodeNumber, model.PhoneNumber)
             ? null

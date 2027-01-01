@@ -4,11 +4,16 @@ using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.AppFront.Helper;
 using Tamx.HttpService;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
+using Tamx.xLanguage.Resources;
 
 namespace Tamx.AppFront.Pages.EntitiesSoft.ProductPage;
 
 public partial class FormProduct
 {
+    [Inject]
+    private IStringLocalizer<Resource> Localizer { get; set; } = null!;
+
     [Inject]
     private IRepository Repository { get; set; } = null!;
 

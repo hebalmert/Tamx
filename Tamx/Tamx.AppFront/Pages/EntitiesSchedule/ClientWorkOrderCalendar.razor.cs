@@ -16,6 +16,9 @@ public partial class ClientWorkOrderCalendar
 
     private Task ShowWorkOrderSummaryAsync(Guid workOrderId)
     {
+        //Los avisos de disponibilidad no abren nada
+        if (workOrderId == Guid.Empty) return Task.CompletedTask;
+
         var parameters = new Dictionary<string, object>
         {
             { "WorkOrderId", workOrderId },

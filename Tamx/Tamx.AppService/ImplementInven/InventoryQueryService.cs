@@ -63,7 +63,9 @@ public class InventoryQueryService : IInventoryQueryService
                 .AsNoTracking()
                 .Where(item => item.CorporationId == user.CorporationId);
 
-            Guid? workshopId = await _workshops.CurrentIdAsync(user);
+            //Sin bodega escogida se lista lo del taller actual; al consultar una bodega se muestra lo que tiene
+            bool hasStorage = pagination.ProductStorageId is { } selected && selected != Guid.Empty;
+            Guid? workshopId = hasStorage ? null : await _workshops.CurrentIdAsync(user);
             if (workshopId != null) query = query.Where(item => item.ProductStorage!.WorkshopId == workshopId);
 
             if (pagination.GuidId is { } productId && productId != Guid.Empty)
@@ -210,6 +212,34 @@ public class InventoryQueryService : IInventoryQueryService
         }
     }
 
+    //Bodegas de las que se puede dar de baja: las activas del taller sobre el que se trabaja
+    public async Task<ActionResponse<IEnumerable<GuidItemModel>>> RemovalStoragesComboAsync(string username)
+    {
+        try
+        {
+            User? user = await GetUserAsync(username);
+            if (user == null) return Fail<IEnumerable<GuidItemModel>>(_localizer[nameof(Resource.Generic_AuthIdFail)]);
+
+            Guid? workshopId = await _workshops.CurrentIdAsync(user);
+
+            List<GuidItemModel> list = await _context.ProductStorages
+                .AsNoTracking()
+                .Where(item => item.CorporationId == user.CorporationId && item.Active)
+                .Where(item => workshopId == null || item.WorkshopId == workshopId)
+                .OrderBy(item => item.StorageName)
+                .Select(item => new GuidItemModel { Value = item.ProductStorageId, Name = item.StorageName })
+                .ToListAsync();
+
+            list.Insert(0, new GuidItemModel { Value = Guid.Empty, Name = _localizer[nameof(Resource.Select_Storage)] });
+
+            return Success<IEnumerable<GuidItemModel>>(list);
+        }
+        catch (Exception exception)
+        {
+            return await _errors.HandleErrorAsync<IEnumerable<GuidItemModel>>(exception);
+        }
+    }
+
     //Destinos de un traslado: bodegas activas distintas de la de origen
     public async Task<ActionResponse<IEnumerable<GuidItemModel>>> TargetStoragesComboAsync(Guid sourceId, string username)
     {
@@ -218,9 +248,13 @@ public class InventoryQueryService : IInventoryQueryService
             User? user = await GetUserAsync(username);
             if (user == null) return Fail<IEnumerable<GuidItemModel>>(_localizer[nameof(Resource.Generic_AuthIdFail)]);
 
+            //Sin origen es la lista de "Sale de": solo las bodegas de las que el usuario puede sacar
+            Guid? limitId = sourceId == Guid.Empty ? await _workshops.LimitIdAsync(user) : null;
+
             List<GuidItemModel> list = await _context.ProductStorages
                 .AsNoTracking()
                 .Where(item => item.CorporationId == user.CorporationId && item.Active && item.ProductStorageId != sourceId)
+                .Where(item => limitId == null || item.WorkshopId == limitId)
                 .OrderBy(item => item.Workshop!.Name)
                 .ThenBy(item => item.StorageName)
                 .Select(item => new GuidItemModel

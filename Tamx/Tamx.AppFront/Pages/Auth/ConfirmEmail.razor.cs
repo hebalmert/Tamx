@@ -30,12 +30,12 @@ public partial class ConfirmEmail
             var responseHttp = await _repository.GetAsync($"/api/v1/accounts/ConfirmEmail/?userId={userid}&token={token}");
             if (await _httpHandler.HandleErrorAsync(responseHttp))
             {
-                _navigation.NavigateTo("/");
+                _navigation.NavigateTo("/login");
                 return;
             }
 
             await _sweetAlert.FireAsync(Localizer[nameof(Resource.EmailConfirmed)], Localizer[nameof(Resource.EmailConfirmedMsg)], SweetAlertIcon.Success);
-            _navigation.NavigateTo("/");
+            _navigation.NavigateTo("/login");
         }
         finally
         {

@@ -19,5 +19,10 @@ public class ServiceCategoryConfig : IEntityTypeConfiguration<ServiceCategory>
             item.CorporationId,
             item.Name
         }).IsUnique();
+
+        builder.HasOne(item => item.Corporation)
+            .WithMany()
+            .HasForeignKey(item => item.CorporationId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -1,3 +1,4 @@
+using Tamx.DomainLogic.EntitiesPortalDTO;
 using Tamx.AppInfra;
 using Tamx.AppInfra.ErrorHandling;
 using Tamx.AppInfra.Extensions;
@@ -550,7 +551,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
         }
     }
 
-    public async Task<ActionResponse<IEnumerable<WorkOrderDetail>>> GetMyJobsAsync(
+    public async Task<ActionResponse<IEnumerable<TechJobDTO>>> GetMyJobsAsync(
         PaginationDTO pagination,
         string username)
     {
@@ -560,7 +561,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
 
             if (user == null)
             {
-                return Fail<IEnumerable<WorkOrderDetail>>(
+                return Fail<IEnumerable<TechJobDTO>>(
                     nameof(Resource.Generic_AuthIdFail));
             }
 
@@ -573,7 +574,7 @@ public class WorkOrderDetailService : IWorkOrderDetailService
 
             if (technician == null)
             {
-                return Fail<IEnumerable<WorkOrderDetail>>(
+                return Fail<IEnumerable<TechJobDTO>>(
                     nameof(Resource.Generic_IdNotFound));
             }
 
@@ -592,6 +593,11 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                     && item.WorkOrder!.Status != WorkOrderStatus.Done
                     && item.WorkOrder.Status != WorkOrderStatus.Cancelled);
 
+            //Totales por estado para las tarjetas de la pantalla
+            var headers = _httpContextAccessor.HttpContext!.Response.Headers;
+            headers["PendingCount"] = (await query.CountAsync(item => item.Status == WorkOrderDetailStatus.Pending)).ToString();
+            headers["InProgressCount"] = (await query.CountAsync(item => item.Status == WorkOrderDetailStatus.InProgress)).ToString();
+
             if (!string.IsNullOrWhiteSpace(pagination.Filter))
             {
                 string filter = pagination.Filter.Trim();
@@ -608,11 +614,11 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 .Paginate(pagination)
                 .ToListAsync();
 
-            return Success<IEnumerable<WorkOrderDetail>>(jobs);
+            return Success<IEnumerable<TechJobDTO>>(jobs.Select(TechJobMapper.ToDto).ToList());
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<IEnumerable<WorkOrderDetail>>(exception);
+            return await _errors.HandleErrorAsync<IEnumerable<TechJobDTO>>(exception);
         }
     }
 
@@ -636,6 +642,13 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                     && item.CorporationId == user.CorporationId)
                 .Select(item => (Guid?)item.TechnicianId)
                 .FirstOrDefaultAsync();
+
+            if (!loggedTechnicianId.HasValue && await IsTechnicianAsync(user))
+            {
+                return Fail<IEnumerable<JobHistoryDTO>>(
+                    nameof(Resource.Generic_AuthIdFail));
+            }
+
             var query = _context.WorkOrderDetails
                 .AsNoTracking()
                 .Where(item =>
@@ -896,7 +909,9 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 item.UserName == username
                 && item.CorporationId == user.CorporationId);
 
-        if (technician != null && detail.TechnicianId != technician.TechnicianId)
+        if (technician == null
+            ? await IsTechnicianAsync(user)
+            : detail.TechnicianId != technician.TechnicianId)
         {
             return Fail<WorkOrderDetail>(nameof(Resource.HttpCode_UnauthorizedDeniedMsg));
         }
@@ -941,7 +956,12 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 user);
             await _transaction.SaveChangesAsync();
             await _transaction.CommitTransactionAsync();
-            return Success(detail);
+            //La respuesta lleva solo lo cambiado: ni precios ni datos de la orden
+            return Success(new WorkOrderDetail
+            {
+                WorkOrderDetailId = detail.WorkOrderDetailId,
+                Status = detail.Status
+            });
         }
         catch (Exception exception)
         {
@@ -1237,8 +1257,18 @@ public class WorkOrderDetailService : IWorkOrderDetailService
                 item.UserName == username
                 && item.CorporationId == corporationId);
 
-        return technician == null
-            || detail.TechnicianId == technician.TechnicianId;
+        if (technician != null) return detail.TechnicianId == technician.TechnicianId;
+
+        return !await _context.UserRoleDetails.AnyAsync(role =>
+            role.User!.UserName == username
+            && role.UserType == UserType.Technician);
+    }
+
+    private Task<bool> IsTechnicianAsync(User user)
+    {
+        return _context.UserRoleDetails.AnyAsync(role =>
+            role.UserId == user.Id
+            && role.UserType == UserType.Technician);
     }
 
     private ActionResponse<T> Fail<T>(string resource)

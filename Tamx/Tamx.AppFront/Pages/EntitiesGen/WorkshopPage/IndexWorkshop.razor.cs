@@ -27,6 +27,9 @@ public partial class IndexWorkshop
     [Inject]
     private HttpResponseHandler Responses { get; set; } = null!;
 
+    [Inject]
+    private WorkshopNotifier Notifier { get; set; } = null!;
+
     private const string BaseUrl = "api/v1/workshops";
     private const int PageSize = 15;
 
@@ -95,6 +98,7 @@ public partial class IndexWorkshop
             if (result.Succeeded)
             {
                 await LoadAsync(CurrentPage);
+                await Notifier.NotifyAsync();
                 await Alerts.FireAsync(
                     Localizer[nameof(Resource.Workshop)].Value,
                     Localizer[nameof(Resource.Workshop_Saved)].Value,
@@ -121,5 +125,6 @@ public partial class IndexWorkshop
         if (await Responses.HandleErrorAsync(response)) return;
 
         await LoadAsync(CurrentPage);
+        await Notifier.NotifyAsync();
     }
 }

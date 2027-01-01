@@ -260,6 +260,7 @@ public class WorkOrderDetailPartService : IWorkOrderDetailPartService
             var order = await GetEditableOrderAsync(workOrderId, user.CorporationId!.Value);
             var product = await _context.Products
                 .AsNoTracking()
+                .Include(item => item.Tax)
                 .FirstOrDefaultAsync(item => item.ProductId == productId && item.CorporationId == user.CorporationId);
             if (order == null || product == null) return Fail<PartAvailabilityDTO>(nameof(Resource.Generic_IdNotFound));
 
@@ -288,7 +289,8 @@ public class WorkOrderDetailPartService : IWorkOrderDetailPartService
                 Storages = here
                     .Select(item => new PartStorageDTO { Value = item.ProductStorageId, Name = $"{item.StorageName} · {item.Stock:0.##}", Stock = item.Stock })
                     .ToList(),
-                Prices = PriceList(product)
+                Prices = PriceList(product),
+                UnitTotals = UnitTotals(product)
             };
 
             if (here.Count == 0)
@@ -381,6 +383,13 @@ public class WorkOrderDetailPartService : IWorkOrderDetailPartService
         new IntItemModel { Value = 2, Name = $"2 · {product.Price2:N2}" },
         new IntItemModel { Value = 3, Name = $"3 · {product.Price3:N2}" }
     ];
+
+    private static List<decimal> UnitTotals(Product product)
+    {
+        decimal factor = 1 + (product.Tax?.Rate ?? 0) / 100;
+
+        return [product.Price * factor, product.Price2 * factor, product.Price3 * factor];
+    }
 
     private async Task<bool> IsValidAsync(WorkOrderDetailPart model, int corporationId)
     {

@@ -277,6 +277,87 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Closed.
+        /// </summary>
+        public static string Agenda_Closed {
+            get {
+                return ResourceManager.GetString("Agenda_Closed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Free bays and your own cars.
+        /// </summary>
+        public static string Agenda_Desc {
+            get {
+                return ResourceManager.GetString("Agenda_Desc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Done.
+        /// </summary>
+        public static string Agenda_Done {
+            get {
+                return ResourceManager.GetString("Agenda_Done", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} free.
+        /// </summary>
+        public static string Agenda_Free {
+            get {
+                return ResourceManager.GetString("Agenda_Free", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Full.
+        /// </summary>
+        public static string Agenda_Full {
+            get {
+                return ResourceManager.GetString("Agenda_Full", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In progress.
+        /// </summary>
+        public static string Agenda_InProgress {
+            get {
+                return ResourceManager.GetString("Agenda_InProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Few bays left.
+        /// </summary>
+        public static string Agenda_LegendFew {
+            get {
+                return ResourceManager.GetString("Agenda_LegendFew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Free.
+        /// </summary>
+        public static string Agenda_LegendFree {
+            get {
+                return ResourceManager.GetString("Agenda_LegendFree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Workshop availability.
+        /// </summary>
+        public static string Agenda_Title {
+            get {
+                return ResourceManager.GetString("Agenda_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Api Port.
         /// </summary>
         public static string ApiPort {
@@ -376,7 +457,7 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Camara.
+        ///   Looks up a localized string similar to Camera.
         /// </summary>
         public static string Button_Camara {
             get {
@@ -390,6 +471,15 @@ namespace Tamx.xLanguage.Resources {
         public static string Button_Capture {
             get {
                 return ResourceManager.GetString("Button_Capture", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change photo.
+        /// </summary>
+        public static string Button_ChangePhoto {
+            get {
+                return ResourceManager.GetString("Button_ChangePhoto", resourceCulture);
             }
         }
         
@@ -561,6 +651,15 @@ namespace Tamx.xLanguage.Resources {
         public static string ButtonSending {
             get {
                 return ResourceManager.GetString("ButtonSending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Orders by day. Click one to see the detail.
+        /// </summary>
+        public static string Calendar_WorkshopDesc {
+            get {
+                return ResourceManager.GetString("Calendar_WorkshopDesc", resourceCulture);
             }
         }
         
@@ -808,6 +907,15 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Activation email sent..
+        /// </summary>
+        public static string Client_ActivationSent {
+            get {
+                return ResourceManager.GetString("Client_ActivationSent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Company.
         /// </summary>
         public static string Client_Business {
@@ -826,11 +934,110 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Edit client.
+        /// </summary>
+        public static string Client_Edit {
+            get {
+                return ResourceManager.GetString("Client_Edit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to New client.
+        /// </summary>
+        public static string Client_New {
+            get {
+                return ResourceManager.GetString("Client_New", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Client AP.
         /// </summary>
         public static string ClientAP {
             get {
                 return ResourceManager.GetString("ClientAP", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payments and balance.
+        /// </summary>
+        public static string ClientDash_Balance {
+            get {
+                return ResourceManager.GetString("ClientDash_Balance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check pending accounts, payments made and their history..
+        /// </summary>
+        public static string ClientDash_BalanceDesc {
+            get {
+                return ResourceManager.GetString("ClientDash_BalanceDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Information.
+        /// </summary>
+        public static string ClientDash_Info {
+            get {
+                return ResourceManager.GetString("ClientDash_Info", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Jobs.
+        /// </summary>
+        public static string ClientDash_Jobs {
+            get {
+                return ResourceManager.GetString("ClientDash_Jobs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to My orders.
+        /// </summary>
+        public static string ClientDash_Orders {
+            get {
+                return ResourceManager.GetString("ClientDash_Orders", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the status, vehicle and progress of your services..
+        /// </summary>
+        public static string ClientDash_OrdersDesc {
+            get {
+                return ResourceManager.GetString("ClientDash_OrdersDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Workshop availability.
+        /// </summary>
+        public static string ClientDash_Schedule {
+            get {
+                return ResourceManager.GetString("ClientDash_Schedule", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See the free spaces in each workshop and your scheduled jobs..
+        /// </summary>
+        public static string ClientDash_ScheduleDesc {
+            get {
+                return ResourceManager.GetString("ClientDash_ScheduleDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to My service.
+        /// </summary>
+        public static string ClientDash_Title {
+            get {
+                return ResourceManager.GetString("ClientDash_Title", resourceCulture);
             }
         }
         
@@ -1623,6 +1830,474 @@ namespace Tamx.xLanguage.Resources {
         public static string CxPBill_Title {
             get {
                 return ResourceManager.GetString("CxPBill_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Workshop active.
+        /// </summary>
+        public static string Dash_Active {
+            get {
+                return ResourceManager.GetString("Dash_Active", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check the schedule and workload of the technical team..
+        /// </summary>
+        public static string Dash_AvailabilityDesc {
+            get {
+                return ResourceManager.GetString("Dash_AvailabilityDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Technicians.
+        /// </summary>
+        public static string Dash_AvailabilityLabel {
+            get {
+                return ResourceManager.GetString("Dash_AvailabilityLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Availability.
+        /// </summary>
+        public static string Dash_AvailabilityTitle {
+            get {
+                return ResourceManager.GetString("Dash_AvailabilityTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See the schedule and the service orders..
+        /// </summary>
+        public static string Dash_CalendarDesc {
+            get {
+                return ResourceManager.GetString("Dash_CalendarDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Schedule.
+        /// </summary>
+        public static string Dash_CalendarLabel {
+            get {
+                return ResourceManager.GetString("Dash_CalendarLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Workshop calendar.
+        /// </summary>
+        public static string Dash_CalendarTitle {
+            get {
+                return ResourceManager.GetString("Dash_CalendarTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contact data, documents and client portal access..
+        /// </summary>
+        public static string Dash_ClientsDesc {
+            get {
+                return ResourceManager.GetString("Dash_ClientsDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clients.
+        /// </summary>
+        public static string Dash_ClientsLabel {
+            get {
+                return ResourceManager.GetString("Dash_ClientsLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Owners.
+        /// </summary>
+        public static string Dash_ClientsTitle {
+            get {
+                return ResourceManager.GetString("Dash_ClientsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control balances, payments and client commitments..
+        /// </summary>
+        public static string Dash_CollectionsDesc {
+            get {
+                return ResourceManager.GetString("Dash_CollectionsDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Collections.
+        /// </summary>
+        public static string Dash_CollectionsLabel {
+            get {
+                return ResourceManager.GetString("Dash_CollectionsLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accounts receivable.
+        /// </summary>
+        public static string Dash_CollectionsTitle {
+            get {
+                return ResourceManager.GetString("Dash_CollectionsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Workshop operations.
+        /// </summary>
+        public static string Dash_Eyebrow {
+            get {
+                return ResourceManager.GetString("Dash_Eyebrow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Jobs and movements of each vehicle..
+        /// </summary>
+        public static string Dash_HistoryDesc {
+            get {
+                return ResourceManager.GetString("Dash_HistoryDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to History.
+        /// </summary>
+        public static string Dash_HistoryLabel {
+            get {
+                return ResourceManager.GetString("Dash_HistoryLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Services performed.
+        /// </summary>
+        public static string Dash_HistoryTitle {
+            get {
+                return ResourceManager.GetString("Dash_HistoryTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control stock, transfers, removals and the origin of each movement..
+        /// </summary>
+        public static string Dash_InventoryDesc {
+            get {
+                return ResourceManager.GetString("Dash_InventoryDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inventory.
+        /// </summary>
+        public static string Dash_InventoryLabel {
+            get {
+                return ResourceManager.GetString("Dash_InventoryLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stock and audit.
+        /// </summary>
+        public static string Dash_InventoryTitle {
+            get {
+                return ResourceManager.GetString("Dash_InventoryTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Review the charges created from finished orders..
+        /// </summary>
+        public static string Dash_InvoicingDesc {
+            get {
+                return ResourceManager.GetString("Dash_InvoicingDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invoicing.
+        /// </summary>
+        public static string Dash_InvoicingLabel {
+            get {
+                return ResourceManager.GetString("Dash_InvoicingLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invoices.
+        /// </summary>
+        public static string Dash_InvoicingTitle {
+            get {
+                return ResourceManager.GetString("Dash_InvoicingTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create, review and follow each vehicle in the workshop..
+        /// </summary>
+        public static string Dash_OrdersDesc {
+            get {
+                return ResourceManager.GetString("Dash_OrdersDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Work orders.
+        /// </summary>
+        public static string Dash_OrdersLabel {
+            get {
+                return ResourceManager.GetString("Dash_OrdersLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reception and service.
+        /// </summary>
+        public static string Dash_OrdersTitle {
+            get {
+                return ResourceManager.GetString("Dash_OrdersTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Register the workshop obligations and payments..
+        /// </summary>
+        public static string Dash_PaymentsDesc {
+            get {
+                return ResourceManager.GetString("Dash_PaymentsDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payments.
+        /// </summary>
+        public static string Dash_PaymentsLabel {
+            get {
+                return ResourceManager.GetString("Dash_PaymentsLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accounts payable.
+        /// </summary>
+        public static string Dash_PaymentsTitle {
+            get {
+                return ResourceManager.GetString("Dash_PaymentsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Organize the parts and inventory products..
+        /// </summary>
+        public static string Dash_ProductsDesc {
+            get {
+                return ResourceManager.GetString("Dash_ProductsDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Catalog.
+        /// </summary>
+        public static string Dash_ProductsLabel {
+            get {
+                return ResourceManager.GetString("Dash_ProductsLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Products.
+        /// </summary>
+        public static string Dash_ProductsTitle {
+            get {
+                return ResourceManager.GetString("Dash_ProductsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Register purchases and add stock by warehouse..
+        /// </summary>
+        public static string Dash_PurchasesDesc {
+            get {
+                return ResourceManager.GetString("Dash_PurchasesDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purchases.
+        /// </summary>
+        public static string Dash_PurchasesLabel {
+            get {
+                return ResourceManager.GetString("Dash_PurchasesLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Parts intake.
+        /// </summary>
+        public static string Dash_PurchasesTitle {
+            get {
+                return ResourceManager.GetString("Dash_PurchasesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clients and vehicles.
+        /// </summary>
+        public static string Dash_SecClients {
+            get {
+                return ResourceManager.GetString("Dash_SecClients", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inventory and purchases.
+        /// </summary>
+        public static string Dash_SecInventory {
+            get {
+                return ResourceManager.GetString("Dash_SecInventory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service and operations.
+        /// </summary>
+        public static string Dash_SecService {
+            get {
+                return ResourceManager.GetString("Dash_SecService", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Setup.
+        /// </summary>
+        public static string Dash_SecSetup {
+            get {
+                return ResourceManager.GetString("Dash_SecSetup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Define the jobs and rates the workshop offers..
+        /// </summary>
+        public static string Dash_ServicesDesc {
+            get {
+                return ResourceManager.GetString("Dash_ServicesDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Catalog.
+        /// </summary>
+        public static string Dash_ServicesLabel {
+            get {
+                return ResourceManager.GetString("Dash_ServicesLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Services.
+        /// </summary>
+        public static string Dash_ServicesTitle {
+            get {
+                return ResourceManager.GetString("Dash_ServicesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Set profiles, payments and access of the technical staff..
+        /// </summary>
+        public static string Dash_TeamDesc {
+            get {
+                return ResourceManager.GetString("Dash_TeamDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Team.
+        /// </summary>
+        public static string Dash_TeamLabel {
+            get {
+                return ResourceManager.GetString("Dash_TeamLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Technicians.
+        /// </summary>
+        public static string Dash_TeamTitle {
+            get {
+                return ResourceManager.GetString("Dash_TeamTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dashboard.
+        /// </summary>
+        public static string Dash_Title {
+            get {
+                return ResourceManager.GetString("Dash_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plate, VIN, make, model and vehicle features..
+        /// </summary>
+        public static string Dash_VehiclesDesc {
+            get {
+                return ResourceManager.GetString("Dash_VehiclesDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vehicles.
+        /// </summary>
+        public static string Dash_VehiclesLabel {
+            get {
+                return ResourceManager.GetString("Dash_VehiclesLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fleet.
+        /// </summary>
+        public static string Dash_VehiclesTitle {
+            get {
+                return ResourceManager.GetString("Dash_VehiclesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Manage the warehouses where parts and products are kept..
+        /// </summary>
+        public static string Dash_WarehousesDesc {
+            get {
+                return ResourceManager.GetString("Dash_WarehousesDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Warehouses.
+        /// </summary>
+        public static string Dash_WarehousesLabel {
+            get {
+                return ResourceManager.GetString("Dash_WarehousesLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Locations.
+        /// </summary>
+        public static string Dash_WarehousesTitle {
+            get {
+                return ResourceManager.GetString("Dash_WarehousesTitle", resourceCulture);
             }
         }
         
@@ -5182,6 +5857,915 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to All modules included.
+        /// </summary>
+        public static string Lp_AllModules {
+            get {
+                return ResourceManager.GetString("Lp_AllModules", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I already have an account.
+        /// </summary>
+        public static string Lp_AlreadyAccount {
+            get {
+                return ResourceManager.GetString("Lp_AlreadyAccount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Yearly: 2 months free.
+        /// </summary>
+        public static string Lp_Annual {
+            get {
+                return ResourceManager.GetString("Lp_Annual", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back to the home page.
+        /// </summary>
+        public static string Lp_BackHome {
+            get {
+                return ResourceManager.GetString("Lp_BackHome", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to by.
+        /// </summary>
+        public static string Lp_By {
+            get {
+                return ResourceManager.GetString("Lp_By", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Computer, tablet or phone.
+        /// </summary>
+        public static string Lp_CheckAnywhere {
+            get {
+                return ResourceManager.GetString("Lp_CheckAnywhere", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 3 months free.
+        /// </summary>
+        public static string Lp_CheckFree {
+            get {
+                return ResourceManager.GetString("Lp_CheckFree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No credit card.
+        /// </summary>
+        public static string Lp_CheckNoCard {
+            get {
+                return ResourceManager.GetString("Lp_CheckNoCard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service finished.
+        /// </summary>
+        public static string Lp_ChipDone {
+            get {
+                return ResourceManager.GetString("Lp_ChipDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment recorded.
+        /// </summary>
+        public static string Lp_ChipPaid {
+            get {
+                return ResourceManager.GetString("Lp_ChipPaid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vehicle received.
+        /// </summary>
+        public static string Lp_ChipReception {
+            get {
+                return ResourceManager.GetString("Lp_ChipReception", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create free account.
+        /// </summary>
+        public static string Lp_CreateFree {
+            get {
+                return ResourceManager.GetString("Lp_CreateFree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create your account in two steps. If you prefer, talk to us..
+        /// </summary>
+        public static string Lp_CtaText {
+            get {
+                return ResourceManager.GetString("Lp_CtaText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start today, free for 3 months.
+        /// </summary>
+        public static string Lp_CtaTitle {
+            get {
+                return ResourceManager.GetString("Lp_CtaTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Write to us.
+        /// </summary>
+        public static string Lp_Email {
+            get {
+                return ResourceManager.GetString("Lp_Email", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Billing and cash.
+        /// </summary>
+        public static string Lp_F_Billing {
+            get {
+                return ResourceManager.GetString("Lp_F_Billing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Receivables, payables and the daily cash report..
+        /// </summary>
+        public static string Lp_F_Billing_Text {
+            get {
+                return ResourceManager.GetString("Lp_F_Billing_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shop calendar.
+        /// </summary>
+        public static string Lp_F_Calendar {
+            get {
+                return ResourceManager.GetString("Lp_F_Calendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Free bays and scheduled jobs at a glance..
+        /// </summary>
+        public static string Lp_F_Calendar_Text {
+            get {
+                return ResourceManager.GetString("Lp_F_Calendar_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inventory and purchases.
+        /// </summary>
+        public static string Lp_F_Inventory {
+            get {
+                return ResourceManager.GetString("Lp_F_Inventory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Warehouses, stock, transfers and suppliers..
+        /// </summary>
+        public static string Lp_F_Inventory_Text {
+            get {
+                return ResourceManager.GetString("Lp_F_Inventory_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Work orders.
+        /// </summary>
+        public static string Lp_F_Orders {
+            get {
+                return ResourceManager.GetString("Lp_F_Orders", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reception with photos, fuel level, mileage and visible damage..
+        /// </summary>
+        public static string Lp_F_Orders_Text {
+            get {
+                return ResourceManager.GetString("Lp_F_Orders_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payroll.
+        /// </summary>
+        public static string Lp_F_Payroll {
+            get {
+                return ResourceManager.GetString("Lp_F_Payroll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Weekly, biweekly or monthly, with its receipt by email..
+        /// </summary>
+        public static string Lp_F_Payroll_Text {
+            get {
+                return ResourceManager.GetString("Lp_F_Payroll_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Secure access.
+        /// </summary>
+        public static string Lp_F_Security {
+            get {
+                return ResourceManager.GetString("Lp_F_Security", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Roles per person and two step verification..
+        /// </summary>
+        public static string Lp_F_Security_Text {
+            get {
+                return ResourceManager.GetString("Lp_F_Security_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Technicians.
+        /// </summary>
+        public static string Lp_F_Technicians {
+            get {
+                return ResourceManager.GetString("Lp_F_Technicians", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Each one sees their jobs and reports progress with photos..
+        /// </summary>
+        public static string Lp_F_Technicians_Text {
+            get {
+                return ResourceManager.GetString("Lp_F_Technicians_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clients and vehicles.
+        /// </summary>
+        public static string Lp_F_Vehicles {
+            get {
+                return ResourceManager.GetString("Lp_F_Vehicles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The full history of every car by plate..
+        /// </summary>
+        public static string Lp_F_Vehicles_Text {
+            get {
+                return ResourceManager.GetString("Lp_F_Vehicles_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Features.
+        /// </summary>
+        public static string Lp_FeaturesKicker {
+            get {
+                return ResourceManager.GetString("Lp_FeaturesKicker", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Everything your shop needs.
+        /// </summary>
+        public static string Lp_FeaturesTitle {
+            get {
+                return ResourceManager.GetString("Lp_FeaturesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Assign.
+        /// </summary>
+        public static string Lp_FlowAssign {
+            get {
+                return ResourceManager.GetString("Lp_FlowAssign", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add services and parts and pick the technician..
+        /// </summary>
+        public static string Lp_FlowAssign_Text {
+            get {
+                return ResourceManager.GetString("Lp_FlowAssign_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Charge.
+        /// </summary>
+        public static string Lp_FlowCharge {
+            get {
+                return ResourceManager.GetString("Lp_FlowCharge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close the order, invoice and record the payment..
+        /// </summary>
+        public static string Lp_FlowCharge_Text {
+            get {
+                return ResourceManager.GetString("Lp_FlowCharge_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to How it works.
+        /// </summary>
+        public static string Lp_FlowKicker {
+            get {
+                return ResourceManager.GetString("Lp_FlowKicker", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Receive.
+        /// </summary>
+        public static string Lp_FlowReceive {
+            get {
+                return ResourceManager.GetString("Lp_FlowReceive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create the order with photos of the vehicle..
+        /// </summary>
+        public static string Lp_FlowReceive_Text {
+            get {
+                return ResourceManager.GetString("Lp_FlowReceive_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Repair.
+        /// </summary>
+        public static string Lp_FlowRepair {
+            get {
+                return ResourceManager.GetString("Lp_FlowRepair", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Follow the progress of each job..
+        /// </summary>
+        public static string Lp_FlowRepair_Text {
+            get {
+                return ResourceManager.GetString("Lp_FlowRepair_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Four steps, no paper.
+        /// </summary>
+        public static string Lp_FlowTitle {
+            get {
+                return ResourceManager.GetString("Lp_FlowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to for {0} months.
+        /// </summary>
+        public static string Lp_ForMonths {
+            get {
+                return ResourceManager.GetString("Lp_ForMonths", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Made for auto repair shops.
+        /// </summary>
+        public static string Lp_HeroKicker {
+            get {
+                return ResourceManager.GetString("Lp_HeroKicker", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Work orders, vehicles, parts, technicians, payments and cash, all connected. From the moment the car arrives until you get paid..
+        /// </summary>
+        public static string Lp_HeroText {
+            get {
+                return ResourceManager.GetString("Lp_HeroText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your whole shop,.
+        /// </summary>
+        public static string Lp_HeroTitle {
+            get {
+                return ResourceManager.GetString("Lp_HeroTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to under control.
+        /// </summary>
+        public static string Lp_HeroTitleAccent {
+            get {
+                return ResourceManager.GetString("Lp_HeroTitleAccent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prices are in US dollars. Write to us and we tell you how to pay in your country..
+        /// </summary>
+        public static string Lp_LocalText {
+            get {
+                return ResourceManager.GetString("Lp_LocalText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ask to pay in your local currency.
+        /// </summary>
+        public static string Lp_LocalTitle {
+            get {
+                return ResourceManager.GetString("Lp_LocalTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Monthly.
+        /// </summary>
+        public static string Lp_Monthly {
+            get {
+                return ResourceManager.GetString("Lp_Monthly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Recommended.
+        /// </summary>
+        public static string Lp_MostChosen {
+            get {
+                return ResourceManager.GetString("Lp_MostChosen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contact.
+        /// </summary>
+        public static string Lp_NavContact {
+            get {
+                return ResourceManager.GetString("Lp_NavContact", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Features.
+        /// </summary>
+        public static string Lp_NavFeatures {
+            get {
+                return ResourceManager.GetString("Lp_NavFeatures", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plans.
+        /// </summary>
+        public static string Lp_NavPlans {
+            get {
+                return ResourceManager.GetString("Lp_NavPlans", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tour.
+        /// </summary>
+        public static string Lp_NavTour {
+            get {
+                return ResourceManager.GetString("Lp_NavTour", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tutorials.
+        /// </summary>
+        public static string Lp_NavTutorial {
+            get {
+                return ResourceManager.GetString("Lp_NavTutorial", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No credit card.
+        /// </summary>
+        public static string Lp_NoCard {
+            get {
+                return ResourceManager.GetString("Lp_NoCard", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Software for auto repair shops.
+        /// </summary>
+        public static string Lp_PageTitle {
+            get {
+                return ResourceManager.GetString("Lp_PageTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to per month.
+        /// </summary>
+        public static string Lp_PerMonth {
+            get {
+                return ResourceManager.GetString("Lp_PerMonth", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to per year.
+        /// </summary>
+        public static string Lp_PerYear {
+            get {
+                return ResourceManager.GetString("Lp_PerYear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plans.
+        /// </summary>
+        public static string Lp_PlansKicker {
+            get {
+                return ResourceManager.GetString("Lp_PlansKicker", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start free and move up only when you need it..
+        /// </summary>
+        public static string Lp_PlansText {
+            get {
+                return ResourceManager.GetString("Lp_PlansText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pay for the size of your shop.
+        /// </summary>
+        public static string Lp_PlansTitle {
+            get {
+                return ResourceManager.GetString("Lp_PlansTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your shop.
+        /// </summary>
+        public static string Lp_PortalAdmin {
+            get {
+                return ResourceManager.GetString("Lp_PortalAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Control operation, inventory and money..
+        /// </summary>
+        public static string Lp_PortalAdmin_Text {
+            get {
+                return ResourceManager.GetString("Lp_PortalAdmin_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your clients.
+        /// </summary>
+        public static string Lp_PortalClient {
+            get {
+                return ResourceManager.GetString("Lp_PortalClient", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Their orders, their balance and your availability..
+        /// </summary>
+        public static string Lp_PortalClient_Text {
+            get {
+                return ResourceManager.GetString("Lp_PortalClient_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your technicians.
+        /// </summary>
+        public static string Lp_PortalTechnician {
+            get {
+                return ResourceManager.GetString("Lp_PortalTechnician", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Their jobs, their calendar and their payments..
+        /// </summary>
+        public static string Lp_PortalTechnician_Text {
+            get {
+                return ResourceManager.GetString("Lp_PortalTechnician_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to See it inside.
+        /// </summary>
+        public static string Lp_SeeInside {
+            get {
+                return ResourceManager.GetString("Lp_SeeInside", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sign in.
+        /// </summary>
+        public static string Lp_SignIn {
+            get {
+                return ResourceManager.GetString("Lp_SignIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Start free.
+        /// </summary>
+        public static string Lp_StartFree {
+            get {
+                return ResourceManager.GetString("Lp_StartFree", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cash.
+        /// </summary>
+        public static string Lp_TourCash {
+            get {
+                return ResourceManager.GetString("Lp_TourCash", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Money in and out by date and payment method..
+        /// </summary>
+        public static string Lp_TourCash_Text {
+            get {
+                return ResourceManager.GetString("Lp_TourCash_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Client portal.
+        /// </summary>
+        public static string Lp_TourClient {
+            get {
+                return ResourceManager.GetString("Lp_TourClient", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your client follows the repair without calling you..
+        /// </summary>
+        public static string Lp_TourClient_Text {
+            get {
+                return ResourceManager.GetString("Lp_TourClient_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tour.
+        /// </summary>
+        public static string Lp_TourKicker {
+            get {
+                return ResourceManager.GetString("Lp_TourKicker", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Order.
+        /// </summary>
+        public static string Lp_TourOrder {
+            get {
+                return ResourceManager.GetString("Lp_TourOrder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Services and parts with their total, ready to invoice..
+        /// </summary>
+        public static string Lp_TourOrder_Text {
+            get {
+                return ResourceManager.GetString("Lp_TourOrder_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Dashboard.
+        /// </summary>
+        public static string Lp_TourPanel {
+            get {
+                return ResourceManager.GetString("Lp_TourPanel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The whole operation one click away..
+        /// </summary>
+        public static string Lp_TourPanel_Text {
+            get {
+                return ResourceManager.GetString("Lp_TourPanel_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Receivables.
+        /// </summary>
+        public static string Lp_TourReceivables {
+            get {
+                return ResourceManager.GetString("Lp_TourReceivables", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Who owes you, how much and what has been paid..
+        /// </summary>
+        public static string Lp_TourReceivables_Text {
+            get {
+                return ResourceManager.GetString("Lp_TourReceivables_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reception.
+        /// </summary>
+        public static string Lp_TourReception {
+            get {
+                return ResourceManager.GetString("Lp_TourReception", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Receive the vehicle by plate and write down what the client reports..
+        /// </summary>
+        public static string Lp_TourReception_Text {
+            get {
+                return ResourceManager.GetString("Lp_TourReception_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inventory.
+        /// </summary>
+        public static string Lp_TourStock {
+            get {
+                return ResourceManager.GetString("Lp_TourStock", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stock per warehouse, always up to date..
+        /// </summary>
+        public static string Lp_TourStock_Text {
+            get {
+                return ResourceManager.GetString("Lp_TourStock_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Technician.
+        /// </summary>
+        public static string Lp_TourTech {
+            get {
+                return ResourceManager.GetString("Lp_TourTech", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The technician moves the job to in progress and done..
+        /// </summary>
+        public static string Lp_TourTech_Text {
+            get {
+                return ResourceManager.GetString("Lp_TourTech_Text", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Look at Tamx inside.
+        /// </summary>
+        public static string Lp_TourTitle {
+            get {
+                return ResourceManager.GetString("Lp_TourTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Learn to use it step by step.
+        /// </summary>
+        public static string Lp_TutorialTitle {
+            get {
+                return ResourceManager.GetString("Lp_TutorialTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Technician and client portals.
+        /// </summary>
+        public static string Lp_UsersIncluded {
+            get {
+                return ResourceManager.GetString("Lp_UsersIncluded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlimited vehicles.
+        /// </summary>
+        public static string Lp_VehiclesAll {
+            get {
+                return ResourceManager.GetString("Lp_VehiclesAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Up to {0} active vehicles.
+        /// </summary>
+        public static string Lp_VehiclesMany {
+            get {
+                return ResourceManager.GetString("Lp_VehiclesMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Videos on YouTube.
+        /// </summary>
+        public static string Lp_Videos {
+            get {
+                return ResourceManager.GetString("Lp_Videos", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to WhatsApp.
+        /// </summary>
+        public static string Lp_Whatsapp {
+            get {
+                return ResourceManager.GetString("Lp_Whatsapp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hello, I want information about Tamx.
+        /// </summary>
+        public static string Lp_WhatsappText {
+            get {
+                return ResourceManager.GetString("Lp_WhatsappText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 1 shop.
+        /// </summary>
+        public static string Lp_WorkshopOne {
+            get {
+                return ResourceManager.GetString("Lp_WorkshopOne", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unlimited shops.
+        /// </summary>
+        public static string Lp_WorkshopsAll {
+            get {
+                return ResourceManager.GetString("Lp_WorkshopsAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Up to {0} shops.
+        /// </summary>
+        public static string Lp_WorkshopsMany {
+            get {
+                return ResourceManager.GetString("Lp_WorkshopsMany", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to MAC.
         /// </summary>
         public static string MAC {
@@ -5659,7 +7243,7 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The record was successfully removed.
+        ///   Looks up a localized string similar to It will be permanently deleted. Do you want to continue?.
         /// </summary>
         public static string msg_DeleteMessage {
             get {
@@ -5668,7 +7252,7 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Deleted.
+        ///   Looks up a localized string similar to Delete record.
         /// </summary>
         public static string msg_DeleteTitle {
             get {
@@ -5776,6 +7360,222 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Client portal.
+        /// </summary>
+        public static string Nav_ClientPortal {
+            get {
+                return ResourceManager.GetString("Nav_ClientPortal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Clients.
+        /// </summary>
+        public static string Nav_Clients {
+            get {
+                return ResourceManager.GetString("Nav_Clients", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Corporations.
+        /// </summary>
+        public static string Nav_Corporations {
+            get {
+                return ResourceManager.GetString("Nav_Corporations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Document types.
+        /// </summary>
+        public static string Nav_DocumentTypes {
+            get {
+                return ResourceManager.GetString("Nav_DocumentTypes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email setup.
+        /// </summary>
+        public static string Nav_EmailSetup {
+            get {
+                return ResourceManager.GetString("Nav_EmailSetup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Employees.
+        /// </summary>
+        public static string Nav_Employees {
+            get {
+                return ResourceManager.GetString("Nav_Employees", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finance.
+        /// </summary>
+        public static string Nav_Finance {
+            get {
+                return ResourceManager.GetString("Nav_Finance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Home.
+        /// </summary>
+        public static string Nav_Home {
+            get {
+                return ResourceManager.GetString("Nav_Home", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invoices.
+        /// </summary>
+        public static string Nav_Invoices {
+            get {
+                return ResourceManager.GetString("Nav_Invoices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Managers.
+        /// </summary>
+        public static string Nav_Managers {
+            get {
+                return ResourceManager.GetString("Nav_Managers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accounts payable.
+        /// </summary>
+        public static string Nav_Payables {
+            get {
+                return ResourceManager.GetString("Nav_Payables", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payroll.
+        /// </summary>
+        public static string Nav_Payroll {
+            get {
+                return ResourceManager.GetString("Nav_Payroll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Categories/Products.
+        /// </summary>
+        public static string Nav_ProductCategories {
+            get {
+                return ResourceManager.GetString("Nav_ProductCategories", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accounts receivable.
+        /// </summary>
+        public static string Nav_Receivables {
+            get {
+                return ResourceManager.GetString("Nav_Receivables", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Categories/Services.
+        /// </summary>
+        public static string Nav_ServiceCategories {
+            get {
+                return ResourceManager.GetString("Nav_ServiceCategories", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Software plans.
+        /// </summary>
+        public static string Nav_SoftPlans {
+            get {
+                return ResourceManager.GetString("Nav_SoftPlans", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to System settings.
+        /// </summary>
+        public static string Nav_SystemSettings {
+            get {
+                return ResourceManager.GetString("Nav_SystemSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Taxes.
+        /// </summary>
+        public static string Nav_Taxes {
+            get {
+                return ResourceManager.GetString("Nav_Taxes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Technicians.
+        /// </summary>
+        public static string Nav_Technicians {
+            get {
+                return ResourceManager.GetString("Nav_Technicians", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Technician portal.
+        /// </summary>
+        public static string Nav_TechPortal {
+            get {
+                return ResourceManager.GetString("Nav_TechPortal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Users.
+        /// </summary>
+        public static string Nav_Users {
+            get {
+                return ResourceManager.GetString("Nav_Users", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vehicle history.
+        /// </summary>
+        public static string Nav_VehicleHistory {
+            get {
+                return ResourceManager.GetString("Nav_VehicleHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vehicles.
+        /// </summary>
+        public static string Nav_Vehicles {
+            get {
+                return ResourceManager.GetString("Nav_Vehicles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zones.
+        /// </summary>
+        public static string Nav_Zones {
+            get {
+                return ResourceManager.GetString("Nav_Zones", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to New.
         /// </summary>
         public static string New {
@@ -5821,7 +7621,7 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Nro Docuement.
+        ///   Looks up a localized string similar to Document No..
         /// </summary>
         public static string NroDocuement {
             get {
@@ -5997,6 +7797,15 @@ namespace Tamx.xLanguage.Resources {
         public static string Part_Search {
             get {
                 return ResourceManager.GetString("Part_Search", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Available.
+        /// </summary>
+        public static string Part_Stock {
+            get {
+                return ResourceManager.GetString("Part_Stock", resourceCulture);
             }
         }
         
@@ -6982,6 +8791,33 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Area.
+        /// </summary>
+        public static string Phone_AreaHint {
+            get {
+                return ResourceManager.GetString("Phone_AreaHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Code.
+        /// </summary>
+        public static string Phone_CountryHint {
+            get {
+                return ResourceManager.GetString("Phone_CountryHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Number.
+        /// </summary>
+        public static string Phone_NumberHint {
+            get {
+                return ResourceManager.GetString("Phone_NumberHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Phone 2.
         /// </summary>
         public static string Phone2 {
@@ -7225,6 +9061,87 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Valid until {0} · {1} days left.
+        /// </summary>
+        public static string Plan_Expires {
+            get {
+                return ResourceManager.GetString("Plan_Expires", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hello, I am {0}, on the {1} plan. I want to pay in my local currency..
+        /// </summary>
+        public static string Plan_PaymentMessage {
+            get {
+                return ResourceManager.GetString("Plan_PaymentMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Request payment.
+        /// </summary>
+        public static string Plan_RequestPayment {
+            get {
+                return ResourceManager.GetString("Plan_RequestPayment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1}.
+        /// </summary>
+        public static string Plan_UsedOf {
+            get {
+                return ResourceManager.GetString("Plan_UsedOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You reached the active vehicle limit of your plan. Upgrade your plan or deactivate a vehicle..
+        /// </summary>
+        public static string Plan_VehicleLimitReached {
+            get {
+                return ResourceManager.GetString("Plan_VehicleLimitReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Active vehicles.
+        /// </summary>
+        public static string Plan_Vehicles {
+            get {
+                return ResourceManager.GetString("Plan_Vehicles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You reached the shop limit of your plan. Upgrade your plan to add another one..
+        /// </summary>
+        public static string Plan_WorkshopLimitReached {
+            get {
+                return ResourceManager.GetString("Plan_WorkshopLimitReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shops.
+        /// </summary>
+        public static string Plan_Workshops {
+            get {
+                return ResourceManager.GetString("Plan_Workshops", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your plan.
+        /// </summary>
+        public static string Plan_Yours {
+            get {
+                return ResourceManager.GetString("Plan_Yours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Plan Category.
         /// </summary>
         public static string PlanCategory {
@@ -7243,11 +9160,236 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Sales email.
+        /// </summary>
+        public static string Platform_SalesEmail {
+            get {
+                return ResourceManager.GetString("Platform_SalesEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sales WhatsApp (with country code).
+        /// </summary>
+        public static string Platform_SalesPhone {
+            get {
+                return ResourceManager.GetString("Platform_SalesPhone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Platform Setup.
         /// </summary>
         public static string PlatForm_Setup {
             get {
                 return ResourceManager.GetString("PlatForm_Setup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Billing settings.
+        /// </summary>
+        public static string Platform_Title {
+            get {
+                return ResourceManager.GetString("Platform_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pesos (COP) per dollar.
+        /// </summary>
+        public static string Platform_UsdToCop {
+            get {
+                return ResourceManager.GetString("Platform_UsdToCop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to After.
+        /// </summary>
+        public static string Portal_After {
+            get {
+                return ResourceManager.GetString("Portal_After", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Balance to pay.
+        /// </summary>
+        public static string Portal_BalanceDue {
+            get {
+                return ResourceManager.GetString("Portal_BalanceDue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Before.
+        /// </summary>
+        public static string Portal_Before {
+            get {
+                return ResourceManager.GetString("Portal_Before", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Estimated time.
+        /// </summary>
+        public static string Portal_EstimatedTime {
+            get {
+                return ResourceManager.GetString("Portal_EstimatedTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Finished.
+        /// </summary>
+        public static string Portal_Finished {
+            get {
+                return ResourceManager.GetString("Portal_Finished", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In the workshop.
+        /// </summary>
+        public static string Portal_InWorkshop {
+            get {
+                return ResourceManager.GetString("Portal_InWorkshop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to My accounts.
+        /// </summary>
+        public static string Portal_MyAccounts {
+            get {
+                return ResourceManager.GetString("Portal_MyAccounts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your balance, payments and receipts.
+        /// </summary>
+        public static string Portal_MyAccountsDesc {
+            get {
+                return ResourceManager.GetString("Portal_MyAccountsDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to My work orders.
+        /// </summary>
+        public static string Portal_MyOrders {
+            get {
+                return ResourceManager.GetString("Portal_MyOrders", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Follow the progress of your vehicles.
+        /// </summary>
+        public static string Portal_MyOrdersDesc {
+            get {
+                return ResourceManager.GetString("Portal_MyOrdersDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Part.
+        /// </summary>
+        public static string Portal_Part {
+            get {
+                return ResourceManager.GetString("Portal_Part", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Photos of the work.
+        /// </summary>
+        public static string Portal_Photos {
+            get {
+                return ResourceManager.GetString("Portal_Photos", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plate.
+        /// </summary>
+        public static string Portal_Plate {
+            get {
+                return ResourceManager.GetString("Portal_Plate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Price.
+        /// </summary>
+        public static string Portal_Price {
+            get {
+                return ResourceManager.GetString("Portal_Price", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Progress.
+        /// </summary>
+        public static string Portal_Progress {
+            get {
+                return ResourceManager.GetString("Portal_Progress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Received.
+        /// </summary>
+        public static string Portal_Received {
+            get {
+                return ResourceManager.GetString("Portal_Received", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service / Part.
+        /// </summary>
+        public static string Portal_ServicePart {
+            get {
+                return ResourceManager.GetString("Portal_ServicePart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sub total.
+        /// </summary>
+        public static string Portal_SubTotal {
+            get {
+                return ResourceManager.GetString("Portal_SubTotal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Total billed.
+        /// </summary>
+        public static string Portal_TotalBilled {
+            get {
+                return ResourceManager.GetString("Portal_TotalBilled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Total paid.
+        /// </summary>
+        public static string Portal_TotalPaid {
+            get {
+                return ResourceManager.GetString("Portal_TotalPaid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vehicle.
+        /// </summary>
+        public static string Portal_Vehicle {
+            get {
+                return ResourceManager.GetString("Portal_Vehicle", resourceCulture);
             }
         }
         
@@ -7284,6 +9426,33 @@ namespace Tamx.xLanguage.Resources {
         public static string Product {
             get {
                 return ResourceManager.GetString("Product", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Profit.
+        /// </summary>
+        public static string Product_Gain {
+            get {
+                return ResourceManager.GetString("Product_Gain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sale prices.
+        /// </summary>
+        public static string Product_SalePrices {
+            get {
+                return ResourceManager.GetString("Product_SalePrices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Total price.
+        /// </summary>
+        public static string Product_TotalPrice {
+            get {
+                return ResourceManager.GetString("Product_TotalPrice", resourceCulture);
             }
         }
         
@@ -7666,6 +9835,24 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Search category....
+        /// </summary>
+        public static string Search_Category {
+            get {
+                return ResourceManager.GetString("Search_Category", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search service....
+        /// </summary>
+        public static string Search_Service {
+            get {
+                return ResourceManager.GetString("Search_Service", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Security.
         /// </summary>
         public static string Security {
@@ -7869,6 +10056,15 @@ namespace Tamx.xLanguage.Resources {
         public static string Select_Country {
             get {
                 return ResourceManager.GetString("Select_Country", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [Select document type].
+        /// </summary>
+        public static string Select_DocumentType {
+            get {
+                return ResourceManager.GetString("Select_DocumentType", resourceCulture);
             }
         }
         
@@ -8161,11 +10357,218 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to I have read and accept the Terms of Use and Data Processing.
+        /// </summary>
+        public static string Signup_Accept {
+            get {
+                return ResourceManager.GetString("Signup_Accept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accept and create account.
+        /// </summary>
+        public static string Signup_Create {
+            get {
+                return ResourceManager.GetString("Signup_Create", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account was created but we could not send the email to {0}. Write to soporte@nexxtplanet.net to activate it..
+        /// </summary>
+        public static string Signup_DoneNoEmail {
+            get {
+                return ResourceManager.GetString("Signup_DoneNoEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to We sent to {0} the link to activate your account and your temporary password..
+        /// </summary>
+        public static string Signup_DoneText {
+            get {
+                return ResourceManager.GetString("Signup_DoneText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Check your email.
+        /// </summary>
+        public static string Signup_DoneTitle {
+            get {
+                return ResourceManager.GetString("Signup_DoneTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Administrator.
+        /// </summary>
+        public static string Signup_Job {
+            get {
+                return ResourceManager.GetString("Signup_Job", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You must accept the terms to create the account..
+        /// </summary>
+        public static string Signup_MustAccept {
+            get {
+                return ResourceManager.GetString("Signup_MustAccept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next.
+        /// </summary>
+        public static string Signup_Next {
+            get {
+                return ResourceManager.GetString("Signup_Next", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Registration is not available right now. Write to us..
+        /// </summary>
+        public static string Signup_NoFreePlan {
+            get {
+                return ResourceManager.GetString("Signup_NoFreePlan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Administrator.
+        /// </summary>
+        public static string Signup_Owner {
+            get {
+                return ResourceManager.GetString("Signup_Owner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [Select Country].
+        /// </summary>
+        public static string Signup_SelectCountry {
+            get {
+                return ResourceManager.GetString("Signup_SelectCountry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Step 1 of 2.
+        /// </summary>
+        public static string Signup_Step1 {
+            get {
+                return ResourceManager.GetString("Signup_Step1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Step 2 of 2.
+        /// </summary>
+        public static string Signup_Step2 {
+            get {
+                return ResourceManager.GetString("Signup_Step2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Terms of Use and Data Processing.
+        /// </summary>
+        public static string Signup_TermsTitle {
+            get {
+                return ResourceManager.GetString("Signup_TermsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create your shop account.
+        /// </summary>
+        public static string Signup_Title {
+            get {
+                return ResourceManager.GetString("Signup_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Valid until.
+        /// </summary>
+        public static string Signup_ValidUntil {
+            get {
+                return ResourceManager.GetString("Signup_ValidUntil", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Tax ID.
+        /// </summary>
+        public static string Signup_WorkshopDocument {
+            get {
+                return ResourceManager.GetString("Signup_WorkshopDocument", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is already an account with that shop name or tax ID..
+        /// </summary>
+        public static string Signup_WorkshopExists {
+            get {
+                return ResourceManager.GetString("Signup_WorkshopExists", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shop name.
+        /// </summary>
+        public static string Signup_WorkshopName {
+            get {
+                return ResourceManager.GetString("Signup_WorkshopName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Software Plan.
         /// </summary>
         public static string SoftPlan {
             get {
                 return ResourceManager.GetString("SoftPlan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 0 means unlimited. Plans shown on the website use a monthly price in USD; the free one has price 0..
+        /// </summary>
+        public static string SoftPlan_Hint {
+            get {
+                return ResourceManager.GetString("SoftPlan_Hint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to On website.
+        /// </summary>
+        public static string SoftPlan_ShowOnPage {
+            get {
+                return ResourceManager.GetString("SoftPlan_ShowOnPage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Vehicles.
+        /// </summary>
+        public static string SoftPlan_VehicleLimit {
+            get {
+                return ResourceManager.GetString("SoftPlan_VehicleLimit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shops.
+        /// </summary>
+        public static string SoftPlan_WorkshopLimit {
+            get {
+                return ResourceManager.GetString("SoftPlan_WorkshopLimit", resourceCulture);
             }
         }
         
@@ -8661,6 +11064,132 @@ namespace Tamx.xLanguage.Resources {
         public static string TaxRate {
             get {
                 return ResourceManager.GetString("TaxRate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Jobs by day. Click one to see the detail.
+        /// </summary>
+        public static string Tech_CalendarDesc {
+            get {
+                return ResourceManager.GetString("Tech_CalendarDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your jobs by day.
+        /// </summary>
+        public static string Tech_GoCalendar {
+            get {
+                return ResourceManager.GetString("Tech_GoCalendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What you have finished.
+        /// </summary>
+        public static string Tech_GoHistory {
+            get {
+                return ResourceManager.GetString("Tech_GoHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Change status and add photos.
+        /// </summary>
+        public static string Tech_GoJobs {
+            get {
+                return ResourceManager.GetString("Tech_GoJobs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Earned, paid and pending.
+        /// </summary>
+        public static string Tech_GoPayments {
+            get {
+                return ResourceManager.GetString("Tech_GoPayments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hello, {0}.
+        /// </summary>
+        public static string Tech_Hello {
+            get {
+                return ResourceManager.GetString("Tech_Hello", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Job history.
+        /// </summary>
+        public static string Tech_History {
+            get {
+                return ResourceManager.GetString("Tech_History", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The services assigned to you that are not finished.
+        /// </summary>
+        public static string Tech_JobsDesc {
+            get {
+                return ResourceManager.GetString("Tech_JobsDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to My calendar.
+        /// </summary>
+        public static string Tech_MyCalendar {
+            get {
+                return ResourceManager.GetString("Tech_MyCalendar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to My payments.
+        /// </summary>
+        public static string Tech_MyPayments {
+            get {
+                return ResourceManager.GetString("Tech_MyPayments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What the workshop has paid you and what is pending.
+        /// </summary>
+        public static string Tech_MyPaymentsDesc {
+            get {
+                return ResourceManager.GetString("Tech_MyPaymentsDesc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next jobs.
+        /// </summary>
+        public static string Tech_NextJobs {
+            get {
+                return ResourceManager.GetString("Tech_NextJobs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Technician portal.
+        /// </summary>
+        public static string Tech_Portal {
+            get {
+                return ResourceManager.GetString("Tech_Portal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To be paid to you.
+        /// </summary>
+        public static string Tech_ToBePaid {
+            get {
+                return ResourceManager.GetString("Tech_ToBePaid", resourceCulture);
             }
         }
         
@@ -9327,6 +11856,69 @@ namespace Tamx.xLanguage.Resources {
         public static string UserType {
             get {
                 return ResourceManager.GetString("UserType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to SaaS admin.
+        /// </summary>
+        public static string UserType_Admin {
+            get {
+                return ResourceManager.GetString("UserType_Admin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Administrator.
+        /// </summary>
+        public static string UserType_Administrator {
+            get {
+                return ResourceManager.GetString("UserType_Administrator", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Assistant.
+        /// </summary>
+        public static string UserType_Auxiliar {
+            get {
+                return ResourceManager.GetString("UserType_Auxiliar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cashier.
+        /// </summary>
+        public static string UserType_Cachier {
+            get {
+                return ResourceManager.GetString("UserType_Cachier", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Client.
+        /// </summary>
+        public static string UserType_Client {
+            get {
+                return ResourceManager.GetString("UserType_Client", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Collector.
+        /// </summary>
+        public static string UserType_Collector {
+            get {
+                return ResourceManager.GetString("UserType_Collector", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Technician.
+        /// </summary>
+        public static string UserType_Technician {
+            get {
+                return ResourceManager.GetString("UserType_Technician", resourceCulture);
             }
         }
         
@@ -10006,6 +12598,24 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Empty: the sum of the services.
+        /// </summary>
+        public static string WorkOrder_EstimatedHint {
+            get {
+                return ResourceManager.GetString("WorkOrder_EstimatedHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Estimated hours.
+        /// </summary>
+        public static string WorkOrder_EstimatedHours {
+            get {
+                return ResourceManager.GetString("WorkOrder_EstimatedHours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No previous visits.
         /// </summary>
         public static string WorkOrder_FirstVisit {
@@ -10645,6 +13255,60 @@ namespace Tamx.xLanguage.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The workshop needs at least one bay.
+        /// </summary>
+        public static string Workshop_BadBays {
+            get {
+                return ResourceManager.GetString("Workshop_BadBays", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Closing time must be after opening time.
+        /// </summary>
+        public static string Workshop_BadHours {
+            get {
+                return ResourceManager.GetString("Workshop_BadHours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bays.
+        /// </summary>
+        public static string Workshop_Bays {
+            get {
+                return ResourceManager.GetString("Workshop_Bays", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Closes.
+        /// </summary>
+        public static string Workshop_Closes {
+            get {
+                return ResourceManager.GetString("Workshop_Closes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From.
+        /// </summary>
+        public static string Workshop_DayFrom {
+            get {
+                return ResourceManager.GetString("Workshop_DayFrom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To.
+        /// </summary>
+        public static string Workshop_DayTo {
+            get {
+                return ResourceManager.GetString("Workshop_DayTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Delete workshop.
         /// </summary>
         public static string Workshop_Delete {
@@ -10695,6 +13359,15 @@ namespace Tamx.xLanguage.Resources {
         public static string Workshop_New {
             get {
                 return ResourceManager.GetString("Workshop_New", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Opens.
+        /// </summary>
+        public static string Workshop_Opens {
+            get {
+                return ResourceManager.GetString("Workshop_Opens", resourceCulture);
             }
         }
         

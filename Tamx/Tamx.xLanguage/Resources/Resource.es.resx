@@ -404,10 +404,10 @@
     <value>Si, Borralo</value>
   </data>
   <data name="msg_DeleteMessage" xml:space="preserve">
-    <value>El registro borrado con exito</value>
+    <value>Se borrará de forma permanente. ¿Deseas continuar?</value>
   </data>
   <data name="msg_DeleteTitle" xml:space="preserve">
-    <value>Borrado</value>
+    <value>Eliminar registro</value>
   </data>
   <data name="msg_LoginSuccessTitle" xml:space="preserve">
     <value>Bienvenido</value>
@@ -603,7 +603,7 @@
     <value>Desea Salir del Sistema?</value>
   </data>
   <data name="Button_Camara" xml:space="preserve">
-    <value>Camara</value>
+    <value>Cámara</value>
   </data>
   <data name="Button_Capture" xml:space="preserve">
     <value>Capturar</value>
@@ -645,7 +645,7 @@
     <value>Puesto</value>
   </data>
   <data name="NroDocuement" xml:space="preserve">
-    <value>#  Document</value>
+    <value>Nro. Documento</value>
   </data>
   <data name="Edit_SoftPlan" xml:space="preserve">
     <value>Editar SoftPlan</value>
@@ -2800,4 +2800,895 @@
   <data name="CashReport_Kind_Deposit" xml:space="preserve"><value>Abono</value></data>
   <data name="CashReport_Kind_Technician" xml:space="preserve"><value>Tecnico</value></data>
   <data name="CashReport_Kind_Payroll" xml:space="preserve"><value>Nomina</value></data>
+  <data name="Portal_MyOrders" xml:space="preserve">
+    <value>Mis ordenes de trabajo</value>
+  </data>
+  <data name="Portal_MyOrdersDesc" xml:space="preserve">
+    <value>Sigue el avance de tus vehiculos</value>
+  </data>
+  <data name="Portal_InWorkshop" xml:space="preserve">
+    <value>En el taller</value>
+  </data>
+  <data name="Portal_Finished" xml:space="preserve">
+    <value>Terminadas</value>
+  </data>
+  <data name="Portal_BalanceDue" xml:space="preserve">
+    <value>Saldo por pagar</value>
+  </data>
+  <data name="Portal_Plate" xml:space="preserve">
+    <value>Placa</value>
+  </data>
+  <data name="Portal_Vehicle" xml:space="preserve">
+    <value>Vehiculo</value>
+  </data>
+  <data name="Portal_Received" xml:space="preserve">
+    <value>Recibido</value>
+  </data>
+  <data name="Portal_EstimatedTime" xml:space="preserve">
+    <value>Tiempo estimado</value>
+  </data>
+  <data name="Portal_ServicePart" xml:space="preserve">
+    <value>Servicio / Repuesto</value>
+  </data>
+  <data name="Portal_Part" xml:space="preserve">
+    <value>Repuesto</value>
+  </data>
+  <data name="Portal_Price" xml:space="preserve">
+    <value>Precio</value>
+  </data>
+  <data name="Portal_SubTotal" xml:space="preserve">
+    <value>Sub total</value>
+  </data>
+  <data name="Portal_Photos" xml:space="preserve">
+    <value>Fotos del trabajo</value>
+  </data>
+  <data name="Portal_Progress" xml:space="preserve">
+    <value>Avance</value>
+  </data>
+  <data name="Portal_Before" xml:space="preserve">
+    <value>Antes</value>
+  </data>
+  <data name="Portal_After" xml:space="preserve">
+    <value>Despues</value>
+  </data>
+  <data name="Portal_MyAccounts" xml:space="preserve">
+    <value>Mis cuentas</value>
+  </data>
+  <data name="Portal_MyAccountsDesc" xml:space="preserve">
+    <value>Tu saldo, pagos y recibos</value>
+  </data>
+  <data name="Portal_TotalBilled" xml:space="preserve">
+    <value>Total facturado</value>
+  </data>
+  <data name="Portal_TotalPaid" xml:space="preserve">
+    <value>Total pagado</value>
+  </data>
+  <data name="Workshop_Bays" xml:space="preserve">
+    <value>Puestos</value>
+  </data>
+  <data name="Workshop_DayFrom" xml:space="preserve">
+    <value>Desde</value>
+  </data>
+  <data name="Workshop_DayTo" xml:space="preserve">
+    <value>Hasta</value>
+  </data>
+  <data name="Workshop_Opens" xml:space="preserve">
+    <value>Abre</value>
+  </data>
+  <data name="Workshop_Closes" xml:space="preserve">
+    <value>Cierra</value>
+  </data>
+  <data name="Workshop_BadBays" xml:space="preserve">
+    <value>El taller necesita al menos un puesto</value>
+  </data>
+  <data name="Workshop_BadHours" xml:space="preserve">
+    <value>La hora de cierre debe ser posterior a la de apertura</value>
+  </data>
+  <data name="WorkOrder_EstimatedHours" xml:space="preserve">
+    <value>Horas estimadas</value>
+  </data>
+  <data name="WorkOrder_EstimatedHint" xml:space="preserve">
+    <value>Vacio: la suma de los servicios</value>
+  </data>
+  <data name="Agenda_Title" xml:space="preserve">
+    <value>Disponibilidad del taller</value>
+  </data>
+  <data name="Agenda_Desc" xml:space="preserve">
+    <value>Puestos libres y tus carros</value>
+  </data>
+  <data name="Agenda_Free" xml:space="preserve">
+    <value>{0} de {1} libres</value>
+  </data>
+  <data name="Agenda_Full" xml:space="preserve">
+    <value>Lleno</value>
+  </data>
+  <data name="Agenda_Closed" xml:space="preserve">
+    <value>Cerrado</value>
+  </data>
+  <data name="Agenda_InProgress" xml:space="preserve">
+    <value>En proceso</value>
+  </data>
+  <data name="Agenda_Done" xml:space="preserve">
+    <value>Terminado</value>
+  </data>
+  <data name="Agenda_LegendFree" xml:space="preserve">
+    <value>Libre</value>
+  </data>
+  <data name="Agenda_LegendFew" xml:space="preserve">
+    <value>Quedan pocos puestos</value>
+  </data>
+  <data name="Tech_JobsDesc" xml:space="preserve">
+    <value>Los servicios asignados a ti que no estan terminados</value>
+  </data>
+  <data name="Tech_CalendarDesc" xml:space="preserve">
+    <value>Trabajos por dia. Haz clic en uno para ver el detalle</value>
+  </data>
+  <data name="Tech_MyCalendar" xml:space="preserve">
+    <value>Mi calendario</value>
+  </data>
+  <data name="Tech_MyPayments" xml:space="preserve">
+    <value>Mis pagos</value>
+  </data>
+  <data name="Tech_MyPaymentsDesc" xml:space="preserve">
+    <value>Lo que el taller te ha pagado y lo pendiente</value>
+  </data>
+  <data name="Tech_Portal" xml:space="preserve">
+    <value>Portal tecnico</value>
+  </data>
+  <data name="Tech_Hello" xml:space="preserve">
+    <value>Hola, {0}</value>
+  </data>
+  <data name="Tech_ToBePaid" xml:space="preserve">
+    <value>Por pagarte</value>
+  </data>
+  <data name="Tech_History" xml:space="preserve">
+    <value>Historial de trabajos</value>
+  </data>
+  <data name="Tech_GoJobs" xml:space="preserve">
+    <value>Cambia el estado y sube fotos</value>
+  </data>
+  <data name="Tech_GoCalendar" xml:space="preserve">
+    <value>Tus trabajos por dia</value>
+  </data>
+  <data name="Tech_GoHistory" xml:space="preserve">
+    <value>Lo que has terminado</value>
+  </data>
+  <data name="Tech_GoPayments" xml:space="preserve">
+    <value>Generado, pagado y pendiente</value>
+  </data>
+  <data name="Tech_NextJobs" xml:space="preserve">
+    <value>Proximos trabajos</value>
+  </data>
+  <data name="Nav_Home" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="Nav_ClientPortal" xml:space="preserve">
+    <value>Portal Cliente</value>
+  </data>
+  <data name="Nav_TechPortal" xml:space="preserve">
+    <value>Portal Técnico</value>
+  </data>
+  <data name="Nav_SoftPlans" xml:space="preserve">
+    <value>Planes</value>
+  </data>
+  <data name="Nav_Corporations" xml:space="preserve">
+    <value>Corporaciones</value>
+  </data>
+  <data name="Nav_Managers" xml:space="preserve">
+    <value>Gerentes</value>
+  </data>
+  <data name="Nav_Zones" xml:space="preserve">
+    <value>Zonas</value>
+  </data>
+  <data name="Nav_DocumentTypes" xml:space="preserve">
+    <value>Tipos de documento</value>
+  </data>
+  <data name="Nav_Taxes" xml:space="preserve">
+    <value>Impuestos</value>
+  </data>
+  <data name="Nav_EmailSetup" xml:space="preserve">
+    <value>Configurar correos</value>
+  </data>
+  <data name="Nav_ServiceCategories" xml:space="preserve">
+    <value>Categorías/Servicios</value>
+  </data>
+  <data name="Nav_ProductCategories" xml:space="preserve">
+    <value>Categorías/Productos</value>
+  </data>
+  <data name="Nav_Clients" xml:space="preserve">
+    <value>Clientes</value>
+  </data>
+  <data name="Nav_Vehicles" xml:space="preserve">
+    <value>Vehículos</value>
+  </data>
+  <data name="Nav_VehicleHistory" xml:space="preserve">
+    <value>Historial de vehículo</value>
+  </data>
+  <data name="Nav_Invoices" xml:space="preserve">
+    <value>Facturas</value>
+  </data>
+  <data name="Nav_Receivables" xml:space="preserve">
+    <value>Cuentas por cobrar</value>
+  </data>
+  <data name="Nav_Payables" xml:space="preserve">
+    <value>Cuentas por pagar</value>
+  </data>
+  <data name="Nav_Employees" xml:space="preserve">
+    <value>Empleados</value>
+  </data>
+  <data name="Nav_Payroll" xml:space="preserve">
+    <value>Nómina</value>
+  </data>
+  <data name="Nav_Users" xml:space="preserve">
+    <value>Usuarios</value>
+  </data>
+  <data name="Nav_Technicians" xml:space="preserve">
+    <value>Técnicos</value>
+  </data>
+  <data name="Nav_Finance" xml:space="preserve">
+    <value>Finanzas</value>
+  </data>
+  <data name="Nav_SystemSettings" xml:space="preserve">
+    <value>Ajustes del sistema</value>
+  </data>
+  <data name="Dash_Eyebrow" xml:space="preserve">
+    <value>Operación del taller</value>
+  </data>
+  <data name="Dash_Active" xml:space="preserve">
+    <value>Taller activo</value>
+  </data>
+  <data name="Dash_Title" xml:space="preserve">
+    <value>Panel</value>
+  </data>
+  <data name="Dash_SecService" xml:space="preserve">
+    <value>Servicio y operación</value>
+  </data>
+  <data name="Dash_SecClients" xml:space="preserve">
+    <value>Clientes y vehículos</value>
+  </data>
+  <data name="Dash_SecInventory" xml:space="preserve">
+    <value>Inventario y compras</value>
+  </data>
+  <data name="Dash_SecSetup" xml:space="preserve">
+    <value>Configuración</value>
+  </data>
+  <data name="Dash_OrdersLabel" xml:space="preserve">
+    <value>Órdenes de trabajo</value>
+  </data>
+  <data name="Dash_OrdersTitle" xml:space="preserve">
+    <value>Recepción y servicio</value>
+  </data>
+  <data name="Dash_OrdersDesc" xml:space="preserve">
+    <value>Cree, consulte y controle el avance de cada vehículo en el taller.</value>
+  </data>
+  <data name="Dash_CalendarLabel" xml:space="preserve">
+    <value>Agenda</value>
+  </data>
+  <data name="Dash_CalendarTitle" xml:space="preserve">
+    <value>Calendario del taller</value>
+  </data>
+  <data name="Dash_CalendarDesc" xml:space="preserve">
+    <value>Visualice la programación y las órdenes de servicio.</value>
+  </data>
+  <data name="Dash_AvailabilityLabel" xml:space="preserve">
+    <value>Técnicos</value>
+  </data>
+  <data name="Dash_AvailabilityTitle" xml:space="preserve">
+    <value>Disponibilidad</value>
+  </data>
+  <data name="Dash_AvailabilityDesc" xml:space="preserve">
+    <value>Consulte la agenda y la carga de trabajo del equipo técnico.</value>
+  </data>
+  <data name="Dash_ClientsLabel" xml:space="preserve">
+    <value>Clientes</value>
+  </data>
+  <data name="Dash_ClientsTitle" xml:space="preserve">
+    <value>Propietarios</value>
+  </data>
+  <data name="Dash_ClientsDesc" xml:space="preserve">
+    <value>Datos de contacto, documentos y acceso al portal del cliente.</value>
+  </data>
+  <data name="Dash_VehiclesLabel" xml:space="preserve">
+    <value>Vehículos</value>
+  </data>
+  <data name="Dash_VehiclesTitle" xml:space="preserve">
+    <value>Parque automotor</value>
+  </data>
+  <data name="Dash_VehiclesDesc" xml:space="preserve">
+    <value>Placa, VIN, marca, modelo y características del vehículo.</value>
+  </data>
+  <data name="Dash_HistoryLabel" xml:space="preserve">
+    <value>Historial</value>
+  </data>
+  <data name="Dash_HistoryTitle" xml:space="preserve">
+    <value>Servicios realizados</value>
+  </data>
+  <data name="Dash_HistoryDesc" xml:space="preserve">
+    <value>Consulte los trabajos y movimientos asociados a cada vehículo.</value>
+  </data>
+  <data name="Dash_InventoryLabel" xml:space="preserve">
+    <value>Inventario</value>
+  </data>
+  <data name="Dash_InventoryTitle" xml:space="preserve">
+    <value>Existencias y auditoría</value>
+  </data>
+  <data name="Dash_InventoryDesc" xml:space="preserve">
+    <value>Controle stock, traslados, bajas y el origen de cada movimiento.</value>
+  </data>
+  <data name="Dash_WarehousesLabel" xml:space="preserve">
+    <value>Bodegas</value>
+  </data>
+  <data name="Dash_WarehousesTitle" xml:space="preserve">
+    <value>Ubicaciones</value>
+  </data>
+  <data name="Dash_WarehousesDesc" xml:space="preserve">
+    <value>Administre las bodegas donde se guardan repuestos y productos.</value>
+  </data>
+  <data name="Dash_PurchasesLabel" xml:space="preserve">
+    <value>Compras</value>
+  </data>
+  <data name="Dash_PurchasesTitle" xml:space="preserve">
+    <value>Ingreso de repuestos</value>
+  </data>
+  <data name="Dash_PurchasesDesc" xml:space="preserve">
+    <value>Registre compras y aumente las existencias por bodega.</value>
+  </data>
+  <data name="Dash_InvoicingLabel" xml:space="preserve">
+    <value>Facturación</value>
+  </data>
+  <data name="Dash_InvoicingTitle" xml:space="preserve">
+    <value>Facturas</value>
+  </data>
+  <data name="Dash_InvoicingDesc" xml:space="preserve">
+    <value>Revise los cobros generados desde las órdenes terminadas.</value>
+  </data>
+  <data name="Dash_CollectionsLabel" xml:space="preserve">
+    <value>Cobros</value>
+  </data>
+  <data name="Dash_CollectionsTitle" xml:space="preserve">
+    <value>Cuentas por cobrar</value>
+  </data>
+  <data name="Dash_CollectionsDesc" xml:space="preserve">
+    <value>Controle saldos, pagos y compromisos de los clientes.</value>
+  </data>
+  <data name="Dash_PaymentsLabel" xml:space="preserve">
+    <value>Pagos</value>
+  </data>
+  <data name="Dash_PaymentsTitle" xml:space="preserve">
+    <value>Cuentas por pagar</value>
+  </data>
+  <data name="Dash_PaymentsDesc" xml:space="preserve">
+    <value>Registre las obligaciones y pagos del taller.</value>
+  </data>
+  <data name="Dash_ServicesLabel" xml:space="preserve">
+    <value>Catálogo</value>
+  </data>
+  <data name="Dash_ServicesTitle" xml:space="preserve">
+    <value>Servicios</value>
+  </data>
+  <data name="Dash_ServicesDesc" xml:space="preserve">
+    <value>Defina los trabajos y tarifas que ofrece el taller.</value>
+  </data>
+  <data name="Dash_ProductsLabel" xml:space="preserve">
+    <value>Catálogo</value>
+  </data>
+  <data name="Dash_ProductsTitle" xml:space="preserve">
+    <value>Productos</value>
+  </data>
+  <data name="Dash_ProductsDesc" xml:space="preserve">
+    <value>Organice los repuestos y productos de inventario.</value>
+  </data>
+  <data name="Dash_TeamLabel" xml:space="preserve">
+    <value>Equipo</value>
+  </data>
+  <data name="Dash_TeamTitle" xml:space="preserve">
+    <value>Técnicos</value>
+  </data>
+  <data name="Dash_TeamDesc" xml:space="preserve">
+    <value>Configure perfiles, pagos y acceso del personal técnico.</value>
+  </data>
+  <data name="ClientDash_Title" xml:space="preserve">
+    <value>Mi Servicio</value>
+  </data>
+  <data name="ClientDash_Jobs" xml:space="preserve">
+    <value>Trabajos</value>
+  </data>
+  <data name="ClientDash_Info" xml:space="preserve">
+    <value>Información</value>
+  </data>
+  <data name="ClientDash_Orders" xml:space="preserve">
+    <value>Mis órdenes</value>
+  </data>
+  <data name="ClientDash_Balance" xml:space="preserve">
+    <value>Pagos y saldo</value>
+  </data>
+  <data name="ClientDash_Schedule" xml:space="preserve">
+    <value>Disponibilidad del taller</value>
+  </data>
+  <data name="ClientDash_OrdersDesc" xml:space="preserve">
+    <value>Consulta el estado, vehículo y avance de tus servicios.</value>
+  </data>
+  <data name="ClientDash_BalanceDesc" xml:space="preserve">
+    <value>Consulta cuentas pendientes, pagos realizados y su historial.</value>
+  </data>
+  <data name="ClientDash_ScheduleDesc" xml:space="preserve">
+    <value>Consulta los puestos libres de cada taller y tus trabajos agendados.</value>
+  </data>
+  <data name="Part_Stock" xml:space="preserve">
+    <value>Disponible</value>
+  </data>
+  <data name="Calendar_WorkshopDesc" xml:space="preserve">
+    <value>Órdenes por día. Haga clic en una para ver el detalle</value>
+  </data>
+  <data name="Client_New" xml:space="preserve">
+    <value>Nuevo cliente</value>
+  </data>
+  <data name="Client_Edit" xml:space="preserve">
+    <value>Editar cliente</value>
+  </data>
+  <data name="Client_ActivationSent" xml:space="preserve">
+    <value>Correo de activación enviado correctamente.</value>
+  </data>
+  <data name="UserType_Admin" xml:space="preserve">
+    <value>Admin SaaS</value>
+  </data>
+  <data name="UserType_Administrator" xml:space="preserve">
+    <value>Administrador</value>
+  </data>
+  <data name="UserType_Auxiliar" xml:space="preserve">
+    <value>Auxiliar</value>
+  </data>
+  <data name="UserType_Cachier" xml:space="preserve">
+    <value>Cajero</value>
+  </data>
+  <data name="UserType_Collector" xml:space="preserve">
+    <value>Cobrador</value>
+  </data>
+  <data name="UserType_Technician" xml:space="preserve">
+    <value>Técnico</value>
+  </data>
+  <data name="UserType_Client" xml:space="preserve">
+    <value>Cliente</value>
+  </data>
+  <data name="Product_SalePrices" xml:space="preserve">
+    <value>Precios de venta</value>
+  </data>
+  <data name="Product_Gain" xml:space="preserve">
+    <value>Ganancia</value>
+  </data>
+  <data name="Product_TotalPrice" xml:space="preserve">
+    <value>Precio total</value>
+  </data>
+  <data name="Search_Category" xml:space="preserve">
+    <value>Buscar categoría...</value>
+  </data>
+  <data name="Search_Service" xml:space="preserve">
+    <value>Buscar servicio...</value>
+  </data>
+  <data name="Select_DocumentType" xml:space="preserve">
+    <value>[Seleccione tipo de documento]</value>
+  </data>
+  <data name="Button_ChangePhoto" xml:space="preserve">
+    <value>Cambiar foto</value>
+  </data>
+  <data name="Phone_CountryHint" xml:space="preserve">
+    <value>País</value>
+  </data>
+  <data name="Phone_AreaHint" xml:space="preserve">
+    <value>Área</value>
+  </data>
+  <data name="Phone_NumberHint" xml:space="preserve">
+    <value>Número</value>
+  </data>
+  <data name="Lp_PageTitle" xml:space="preserve">
+    <value>Software para talleres mecánicos</value>
+  </data>
+  <data name="Lp_By" xml:space="preserve">
+    <value>por</value>
+  </data>
+  <data name="Lp_NavFeatures" xml:space="preserve">
+    <value>Funciones</value>
+  </data>
+  <data name="Lp_NavTour" xml:space="preserve">
+    <value>Recorrido</value>
+  </data>
+  <data name="Lp_NavPlans" xml:space="preserve">
+    <value>Planes</value>
+  </data>
+  <data name="Lp_NavTutorial" xml:space="preserve">
+    <value>Tutoriales</value>
+  </data>
+  <data name="Lp_NavContact" xml:space="preserve">
+    <value>Contacto</value>
+  </data>
+  <data name="Lp_SignIn" xml:space="preserve">
+    <value>Ingresar</value>
+  </data>
+  <data name="Lp_CreateFree" xml:space="preserve">
+    <value>Crear cuenta gratis</value>
+  </data>
+  <data name="Lp_BackHome" xml:space="preserve">
+    <value>Volver a la página de inicio</value>
+  </data>
+  <data name="Lp_AlreadyAccount" xml:space="preserve">
+    <value>Ya tengo cuenta</value>
+  </data>
+  <data name="Lp_HeroKicker" xml:space="preserve">
+    <value>Hecho para talleres mecánicos</value>
+  </data>
+  <data name="Lp_HeroTitle" xml:space="preserve">
+    <value>Todo tu taller,</value>
+  </data>
+  <data name="Lp_HeroTitleAccent" xml:space="preserve">
+    <value>bajo control</value>
+  </data>
+  <data name="Lp_HeroText" xml:space="preserve">
+    <value>Órdenes de trabajo, vehículos, repuestos, técnicos, cobros y caja, todo conectado. Desde que el carro llega hasta que te pagan.</value>
+  </data>
+  <data name="Lp_SeeInside" xml:space="preserve">
+    <value>Verlo por dentro</value>
+  </data>
+  <data name="Lp_CheckFree" xml:space="preserve">
+    <value>3 meses gratis</value>
+  </data>
+  <data name="Lp_CheckNoCard" xml:space="preserve">
+    <value>Sin tarjeta de crédito</value>
+  </data>
+  <data name="Lp_CheckAnywhere" xml:space="preserve">
+    <value>Computador, tableta o celular</value>
+  </data>
+  <data name="Lp_ChipReception" xml:space="preserve">
+    <value>Vehículo recibido</value>
+  </data>
+  <data name="Lp_ChipDone" xml:space="preserve">
+    <value>Servicio terminado</value>
+  </data>
+  <data name="Lp_ChipPaid" xml:space="preserve">
+    <value>Cobro registrado</value>
+  </data>
+  <data name="Lp_FeaturesKicker" xml:space="preserve">
+    <value>Funciones</value>
+  </data>
+  <data name="Lp_FeaturesTitle" xml:space="preserve">
+    <value>Todo lo que tu taller necesita</value>
+  </data>
+  <data name="Lp_F_Orders" xml:space="preserve">
+    <value>Órdenes de trabajo</value>
+  </data>
+  <data name="Lp_F_Orders_Text" xml:space="preserve">
+    <value>Recepción con fotos, combustible, kilometraje y golpes visibles.</value>
+  </data>
+  <data name="Lp_F_Vehicles" xml:space="preserve">
+    <value>Clientes y vehículos</value>
+  </data>
+  <data name="Lp_F_Vehicles_Text" xml:space="preserve">
+    <value>La historia completa de cada carro por su placa.</value>
+  </data>
+  <data name="Lp_F_Inventory" xml:space="preserve">
+    <value>Inventario y compras</value>
+  </data>
+  <data name="Lp_F_Inventory_Text" xml:space="preserve">
+    <value>Bodegas, existencias, traslados y proveedores.</value>
+  </data>
+  <data name="Lp_F_Billing" xml:space="preserve">
+    <value>Cobros y caja</value>
+  </data>
+  <data name="Lp_F_Billing_Text" xml:space="preserve">
+    <value>Cuentas por cobrar, por pagar y reporte de caja.</value>
+  </data>
+  <data name="Lp_F_Technicians" xml:space="preserve">
+    <value>Técnicos</value>
+  </data>
+  <data name="Lp_F_Technicians_Text" xml:space="preserve">
+    <value>Cada uno ve sus trabajos y reporta el avance con fotos.</value>
+  </data>
+  <data name="Lp_F_Payroll" xml:space="preserve">
+    <value>Nómina</value>
+  </data>
+  <data name="Lp_F_Payroll_Text" xml:space="preserve">
+    <value>Semanal, quincenal o mensual, con su comprobante al correo.</value>
+  </data>
+  <data name="Lp_F_Calendar" xml:space="preserve">
+    <value>Agenda del taller</value>
+  </data>
+  <data name="Lp_F_Calendar_Text" xml:space="preserve">
+    <value>Puestos libres y trabajos agendados de un vistazo.</value>
+  </data>
+  <data name="Lp_F_Security" xml:space="preserve">
+    <value>Acceso seguro</value>
+  </data>
+  <data name="Lp_F_Security_Text" xml:space="preserve">
+    <value>Roles por persona y verificación en dos pasos.</value>
+  </data>
+  <data name="Lp_TourKicker" xml:space="preserve">
+    <value>Recorrido</value>
+  </data>
+  <data name="Lp_TourTitle" xml:space="preserve">
+    <value>Mira Tamx por dentro</value>
+  </data>
+  <data name="Lp_TourPanel" xml:space="preserve">
+    <value>Panel</value>
+  </data>
+  <data name="Lp_TourPanel_Text" xml:space="preserve">
+    <value>Toda la operación a un clic.</value>
+  </data>
+  <data name="Lp_TourReception" xml:space="preserve">
+    <value>Recepción</value>
+  </data>
+  <data name="Lp_TourReception_Text" xml:space="preserve">
+    <value>Recibe el vehículo por la placa y anota lo que reporta el cliente.</value>
+  </data>
+  <data name="Lp_TourOrder" xml:space="preserve">
+    <value>Orden</value>
+  </data>
+  <data name="Lp_TourOrder_Text" xml:space="preserve">
+    <value>Servicios y repuestos con su total, listos para facturar.</value>
+  </data>
+  <data name="Lp_TourTech" xml:space="preserve">
+    <value>Técnico</value>
+  </data>
+  <data name="Lp_TourTech_Text" xml:space="preserve">
+    <value>El técnico pasa el trabajo a en proceso y terminado.</value>
+  </data>
+  <data name="Lp_TourStock" xml:space="preserve">
+    <value>Inventario</value>
+  </data>
+  <data name="Lp_TourStock_Text" xml:space="preserve">
+    <value>Existencias por bodega, siempre al día.</value>
+  </data>
+  <data name="Lp_TourReceivables" xml:space="preserve">
+    <value>Cobros</value>
+  </data>
+  <data name="Lp_TourReceivables_Text" xml:space="preserve">
+    <value>Quién te debe, cuánto y qué se ha abonado.</value>
+  </data>
+  <data name="Lp_TourCash" xml:space="preserve">
+    <value>Caja</value>
+  </data>
+  <data name="Lp_TourCash_Text" xml:space="preserve">
+    <value>Entradas y salidas por fecha y forma de pago.</value>
+  </data>
+  <data name="Lp_TourClient" xml:space="preserve">
+    <value>Portal del cliente</value>
+  </data>
+  <data name="Lp_TourClient_Text" xml:space="preserve">
+    <value>Tu cliente sigue el arreglo sin tener que llamarte.</value>
+  </data>
+  <data name="Lp_FlowKicker" xml:space="preserve">
+    <value>Cómo funciona</value>
+  </data>
+  <data name="Lp_FlowTitle" xml:space="preserve">
+    <value>Cuatro pasos, sin papeles</value>
+  </data>
+  <data name="Lp_FlowReceive" xml:space="preserve">
+    <value>Recibe</value>
+  </data>
+  <data name="Lp_FlowReceive_Text" xml:space="preserve">
+    <value>Crea la orden con las fotos del vehículo.</value>
+  </data>
+  <data name="Lp_FlowAssign" xml:space="preserve">
+    <value>Asigna</value>
+  </data>
+  <data name="Lp_FlowAssign_Text" xml:space="preserve">
+    <value>Agrega servicios y repuestos y elige el técnico.</value>
+  </data>
+  <data name="Lp_FlowRepair" xml:space="preserve">
+    <value>Repara</value>
+  </data>
+  <data name="Lp_FlowRepair_Text" xml:space="preserve">
+    <value>Sigue el avance de cada trabajo.</value>
+  </data>
+  <data name="Lp_FlowCharge" xml:space="preserve">
+    <value>Cobra</value>
+  </data>
+  <data name="Lp_FlowCharge_Text" xml:space="preserve">
+    <value>Cierra la orden, factura y registra el pago.</value>
+  </data>
+  <data name="Lp_PortalAdmin" xml:space="preserve">
+    <value>Tu taller</value>
+  </data>
+  <data name="Lp_PortalAdmin_Text" xml:space="preserve">
+    <value>Controla la operación, el inventario y la plata.</value>
+  </data>
+  <data name="Lp_PortalTechnician" xml:space="preserve">
+    <value>Tus técnicos</value>
+  </data>
+  <data name="Lp_PortalTechnician_Text" xml:space="preserve">
+    <value>Sus trabajos, su agenda y sus pagos.</value>
+  </data>
+  <data name="Lp_PortalClient" xml:space="preserve">
+    <value>Tus clientes</value>
+  </data>
+  <data name="Lp_PortalClient_Text" xml:space="preserve">
+    <value>Sus órdenes, su saldo y tu disponibilidad.</value>
+  </data>
+  <data name="Lp_PlansKicker" xml:space="preserve">
+    <value>Planes</value>
+  </data>
+  <data name="Lp_PlansTitle" xml:space="preserve">
+    <value>Pagas según el tamaño de tu taller</value>
+  </data>
+  <data name="Lp_PlansText" xml:space="preserve">
+    <value>Empieza gratis y sube de plan solo cuando lo necesites.</value>
+  </data>
+  <data name="Lp_Monthly" xml:space="preserve">
+    <value>Mensual</value>
+  </data>
+  <data name="Lp_Annual" xml:space="preserve">
+    <value>Anual: 2 meses gratis</value>
+  </data>
+  <data name="Lp_MostChosen" xml:space="preserve">
+    <value>Recomendado</value>
+  </data>
+  <data name="Lp_ForMonths" xml:space="preserve">
+    <value>por {0} meses</value>
+  </data>
+  <data name="Lp_PerMonth" xml:space="preserve">
+    <value>al mes</value>
+  </data>
+  <data name="Lp_PerYear" xml:space="preserve">
+    <value>al año</value>
+  </data>
+  <data name="Lp_NoCard" xml:space="preserve">
+    <value>Sin tarjeta de crédito</value>
+  </data>
+  <data name="Lp_WorkshopOne" xml:space="preserve">
+    <value>1 taller</value>
+  </data>
+  <data name="Lp_WorkshopsMany" xml:space="preserve">
+    <value>Hasta {0} talleres</value>
+  </data>
+  <data name="Lp_WorkshopsAll" xml:space="preserve">
+    <value>Talleres ilimitados</value>
+  </data>
+  <data name="Lp_VehiclesMany" xml:space="preserve">
+    <value>Hasta {0} vehículos activos</value>
+  </data>
+  <data name="Lp_VehiclesAll" xml:space="preserve">
+    <value>Vehículos ilimitados</value>
+  </data>
+  <data name="Lp_UsersIncluded" xml:space="preserve">
+    <value>Portales de técnicos y clientes</value>
+  </data>
+  <data name="Lp_AllModules" xml:space="preserve">
+    <value>Todos los módulos incluidos</value>
+  </data>
+  <data name="Lp_StartFree" xml:space="preserve">
+    <value>Empezar gratis</value>
+  </data>
+  <data name="Lp_LocalTitle" xml:space="preserve">
+    <value>Solicita tu pago en tu moneda local</value>
+  </data>
+  <data name="Lp_LocalText" xml:space="preserve">
+    <value>Los precios son en dólares. Escríbenos y te indicamos cómo pagar en tu país.</value>
+  </data>
+  <data name="Lp_CtaTitle" xml:space="preserve">
+    <value>Empieza hoy, gratis por 3 meses</value>
+  </data>
+  <data name="Lp_CtaText" xml:space="preserve">
+    <value>Crea tu cuenta en dos pasos. Si prefieres, hablemos.</value>
+  </data>
+  <data name="Lp_Whatsapp" xml:space="preserve">
+    <value>WhatsApp</value>
+  </data>
+  <data name="Lp_WhatsappText" xml:space="preserve">
+    <value>Hola, quiero información sobre Tamx</value>
+  </data>
+  <data name="Lp_Email" xml:space="preserve">
+    <value>Escríbenos</value>
+  </data>
+  <data name="Lp_Videos" xml:space="preserve">
+    <value>Videos en YouTube</value>
+  </data>
+  <data name="Lp_TutorialTitle" xml:space="preserve">
+    <value>Aprende a usarlo paso a paso</value>
+  </data>
+  <data name="Signup_Step1" xml:space="preserve">
+    <value>Paso 1 de 2</value>
+  </data>
+  <data name="Signup_Step2" xml:space="preserve">
+    <value>Paso 2 de 2</value>
+  </data>
+  <data name="Signup_Title" xml:space="preserve">
+    <value>Crea la cuenta de tu taller</value>
+  </data>
+  <data name="Signup_TermsTitle" xml:space="preserve">
+    <value>Términos de Uso y Tratamiento de Datos</value>
+  </data>
+  <data name="Signup_WorkshopName" xml:space="preserve">
+    <value>Nombre del taller</value>
+  </data>
+  <data name="Signup_WorkshopDocument" xml:space="preserve">
+    <value>NIT o documento</value>
+  </data>
+  <data name="Signup_Owner" xml:space="preserve">
+    <value>Datos del administrador</value>
+  </data>
+  <data name="Signup_Accept" xml:space="preserve">
+    <value>He leído y acepto los Términos de Uso y Tratamiento de Datos</value>
+  </data>
+  <data name="Signup_Next" xml:space="preserve">
+    <value>Siguiente</value>
+  </data>
+  <data name="Signup_Create" xml:space="preserve">
+    <value>Aceptar y crear cuenta</value>
+  </data>
+  <data name="Signup_DoneTitle" xml:space="preserve">
+    <value>Revisa tu correo</value>
+  </data>
+  <data name="Signup_DoneText" xml:space="preserve">
+    <value>Enviamos a {0} el enlace para activar tu cuenta y tu clave temporal.</value>
+  </data>
+  <data name="Signup_DoneNoEmail" xml:space="preserve">
+    <value>Tu cuenta quedó creada pero no pudimos enviar el correo a {0}. Escribe a soporte@nexxtplanet.net para activarla.</value>
+  </data>
+  <data name="Signup_ValidUntil" xml:space="preserve">
+    <value>Vigente hasta</value>
+  </data>
+  <data name="Signup_SelectCountry" xml:space="preserve">
+    <value>[Seleccione País]</value>
+  </data>
+  <data name="Signup_Job" xml:space="preserve">
+    <value>Administrador</value>
+  </data>
+  <data name="Signup_MustAccept" xml:space="preserve">
+    <value>Debes aceptar los términos para crear la cuenta.</value>
+  </data>
+  <data name="Signup_NoFreePlan" xml:space="preserve">
+    <value>El registro no está disponible en este momento. Escríbenos.</value>
+  </data>
+  <data name="Signup_WorkshopExists" xml:space="preserve">
+    <value>Ya existe una cuenta con ese nombre de taller o ese documento.</value>
+  </data>
+  <data name="Plan_Yours" xml:space="preserve">
+    <value>Tu plan</value>
+  </data>
+  <data name="Plan_Expires" xml:space="preserve">
+    <value>Vence el {0} · quedan {1} días</value>
+  </data>
+  <data name="Plan_Vehicles" xml:space="preserve">
+    <value>Vehículos activos</value>
+  </data>
+  <data name="Plan_Workshops" xml:space="preserve">
+    <value>Talleres</value>
+  </data>
+  <data name="Plan_UsedOf" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Plan_RequestPayment" xml:space="preserve">
+    <value>Solicitar pago</value>
+  </data>
+  <data name="Plan_PaymentMessage" xml:space="preserve">
+    <value>Hola, soy {0}, con el plan {1}. Quiero hacer el pago en mi moneda local.</value>
+  </data>
+  <data name="Plan_VehicleLimitReached" xml:space="preserve">
+    <value>Llegaste al límite de vehículos activos de tu plan. Sube de plan o desactiva un vehículo.</value>
+  </data>
+  <data name="Plan_WorkshopLimitReached" xml:space="preserve">
+    <value>Llegaste al límite de talleres de tu plan. Sube de plan para agregar otro.</value>
+  </data>
+  <data name="Platform_Title" xml:space="preserve">
+    <value>Ajustes de cobro</value>
+  </data>
+  <data name="Platform_UsdToCop" xml:space="preserve">
+    <value>Pesos (COP) por dólar</value>
+  </data>
+  <data name="Platform_SalesPhone" xml:space="preserve">
+    <value>WhatsApp de ventas (con indicativo)</value>
+  </data>
+  <data name="Platform_SalesEmail" xml:space="preserve">
+    <value>Correo de ventas</value>
+  </data>
+  <data name="SoftPlan_WorkshopLimit" xml:space="preserve">
+    <value>Talleres</value>
+  </data>
+  <data name="SoftPlan_VehicleLimit" xml:space="preserve">
+    <value>Vehículos</value>
+  </data>
+  <data name="SoftPlan_ShowOnPage" xml:space="preserve">
+    <value>En la página</value>
+  </data>
+  <data name="SoftPlan_Hint" xml:space="preserve">
+    <value>0 significa sin límite. Los planes de la página usan precio mensual en USD; el gratis va con precio 0.</value>
+  </data>
 </root>

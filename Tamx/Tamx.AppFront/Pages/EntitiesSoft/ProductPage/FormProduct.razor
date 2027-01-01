@@ -10,7 +10,7 @@
         <div class="product-data">
             <div class="name-row">
                 <div class="name-field">
-                    <label class="field-label mb-0">Producto</label>
+                    <label class="field-label mb-0">@Localizer[nameof(Resource.Product)]</label>
                     <div class="name-line">
                         <InputText class="name-input" @bind-Value="Product.Name" />
                         <i class="fa fa-pencil-alt" aria-hidden="true"></i>
@@ -18,7 +18,7 @@
                     <ValidationMessage For="@(() => Product.Name)" />
                 </div>
                 <div class="active-box">
-                    <label class="field-label mb-0" for="productActive">Activo</label>
+                    <label class="field-label mb-0" for="productActive">@Localizer[nameof(Resource.Active)]</label>
                     <div class="form-check form-switch mb-0">
                         <InputCheckbox id="productActive" class="form-check-input" role="switch" @bind-Value="Product.Active" />
                     </div>
@@ -26,19 +26,19 @@
             </div>
 
             <div class="mb-3">
-                <label class="field-label">Descripción</label>
+                <label class="field-label">@Localizer[nameof(Resource.Description)]</label>
                 <InputTextArea class="form-control field" rows="2" @bind-Value="Product.Description" />
                 <ValidationMessage For="@(() => Product.Description)" />
             </div>
 
             <div class="two-fields">
                 <div>
-                    <label class="field-label">Costo</label>
+                    <label class="field-label">@Localizer[nameof(Resource.Inv_Cost)]</label>
                     <InputDecimal CssClass="form-control field" @bind-Value="Product.Cost" />
                     <ValidationMessage For="@(() => Product.Cost)" />
                 </div>
                 <div>
-                    <label class="field-label">Impuesto</label>
+                    <label class="field-label">@Localizer[nameof(Resource.Inv_Tax)]</label>
                     <GenericSelectWrapper Tmodel="GuidItemModel" Items="Taxes">
                         <Body>
                             <select class="form-select field"
@@ -54,30 +54,30 @@
                 </div>
             </div>
 
-            <h5 class="prices-title">Precios de venta</h5>
+            <h5 class="prices-title">@Localizer[nameof(Resource.Product_SalePrices)]</h5>
             <div class="price-tabs">
                 <ul class="nav nav-tabs">
-                    <TabItem Text="Precio 1" IsActive="@(SelectedTab == 1)" OnClick="() => SelectTab(1)" />
-                    <TabItem Text="Precio 2" IsActive="@(SelectedTab == 2)" OnClick="() => SelectTab(2)" />
-                    <TabItem Text="Precio 3" IsActive="@(SelectedTab == 3)" OnClick="() => SelectTab(3)" />
+                    <TabItem Text="@($"{Localizer[nameof(Resource.Price)]} 1")" IsActive="@(SelectedTab == 1)" OnClick="() => SelectTab(1)" />
+                    <TabItem Text="@($"{Localizer[nameof(Resource.Price)]} 2")" IsActive="@(SelectedTab == 2)" OnClick="() => SelectTab(2)" />
+                    <TabItem Text="@($"{Localizer[nameof(Resource.Price)]} 3")" IsActive="@(SelectedTab == 3)" OnClick="() => SelectTab(3)" />
                 </ul>
             </div>
 
             <div class="price-area">
                 <div class="price-fields">
-                    <span>Ganancia</span>
+                    <span>@Localizer[nameof(Resource.Product_Gain)]</span>
                     <InputDecimal CssClass="form-control field" Format="#,##0.##" Suffix=" %"
                                   Disabled="@(Product.Cost <= 0)"
                                   Value="Gain" ValueChanged="SetGain" />
 
-                    <span>Precio unitario</span>
+                    <span>@Localizer[nameof(Resource.UnitPrice)]</span>
                     <InputDecimal CssClass="form-control field" Value="UnitPrice" ValueChanged="SetUnitPrice" />
 
-                    <span>Impuesto</span>
+                    <span>@Localizer[nameof(Resource.Inv_Tax)]</span>
                     <InputDecimal CssClass="form-control field" ReadOnly="true" Value="TaxValue" />
                 </div>
                 <div class="total-side">
-                    <span>Precio total</span>
+                    <span>@Localizer[nameof(Resource.Product_TotalPrice)]</span>
                     <InputDecimal CssClass="total-input" Value="Total" ValueChanged="SetTotal" />
                 </div>
             </div>

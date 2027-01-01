@@ -3,7 +3,7 @@
     <div class="photos__main">
         @if (Source(Selected) is { } source)
         {
-            <img src="@source" alt="Foto @Selected" class="photos__image" @ondblclick="OpenZoom" />
+            <img src="@source" alt="@($"{Localizer[nameof(Resource.Photo)]} {Selected}")" class="photos__image" @ondblclick="OpenZoom" />
         }
         else
         {
@@ -16,12 +16,12 @@
         {
             int number = i;
 
-            <div role="button" title="Foto @number"
+            <div role="button" title="@($"{Localizer[nameof(Resource.Photo)]} {number}")"
                  class="photos__thumb @(Selected == number ? "photos__thumb--active" : null)"
                  @onclick="() => Select(number)">
                 @if (Source(number) is { } thumb)
                 {
-                    <img src="@thumb" alt="Foto @number" />
+                    <img src="@thumb" alt="@($"{Localizer[nameof(Resource.Photo)]} {number}")" />
                 }
                 else
                 {
@@ -40,8 +40,8 @@
     <div class="photo-zoom" @onclick="CloseZoom">
         <div class="photo-zoom__box" @onclick:stopPropagation="true">
             <ButtonModalClose OnClick="CloseZoom" />
-            <h6 class="photo-zoom__title">Foto @Selected</h6>
-            <img src="@Source(Selected)" alt="Foto @Selected" class="photo-zoom__image" />
+            <h6 class="photo-zoom__title">@Localizer[nameof(Resource.Photo)] @Selected</h6>
+            <img src="@Source(Selected)" alt="@($"{Localizer[nameof(Resource.Photo)]} {Selected}")" class="photo-zoom__image" />
         </div>
     </div>
 }

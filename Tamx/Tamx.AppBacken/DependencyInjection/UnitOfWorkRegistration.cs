@@ -1,4 +1,8 @@
 ﻿using Tamx.AppServiceX.InterfacesSecure;
+using Tamx.AppService.InterfaceSaaS;
+using Tamx.AppService.ImplementSaaS;
+using Tamx.AppServiceX.InterfaceSaaS;
+using Tamx.AppServiceX.ImplementSaaS;
 using Tamx.UnitOfWork.ImplementSecure;
 using Tamx.AppServiceX.InterfaceEntities;
 using Tamx.Services.ImplementSecure;
@@ -85,6 +89,14 @@ namespace Tamx.AppBack.DependencyInjection
             services.AddScoped<IManagerService, ManagerService>();
             services.AddScoped<ISoftPlanServiceX, SoftPlanServiceX>();
             services.AddScoped<ISoftPlanService, SoftPlanService>();
+
+            //Planes, cobro y registro publico
+            services.AddScoped<IPlanLimitServiceX, PlanLimitServiceX>();
+            services.AddScoped<IPlanLimitService, PlanLimitService>();
+            services.AddScoped<IPlatformSettingServiceX, PlatformSettingServiceX>();
+            services.AddScoped<IPlatformSettingService, PlatformSettingService>();
+            services.AddScoped<IPublicSignupServiceX, PublicSignupServiceX>();
+            services.AddScoped<IPublicSignupService, PublicSignupService>();
             services.AddScoped<ITaxServiceX, TaxServiceX>();
             services.AddScoped<ITaxService, TaxService>();
             services.AddScoped<IDocumentTypeServiceX, DocumentTypeServiceX>();

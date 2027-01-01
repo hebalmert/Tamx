@@ -1,7 +1,8 @@
 using Tamx.AppFront.Helper;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper.EnumMultilLanguage;
-using Tamx.Domain.EntitiesSoft;
+using Tamx.Domain.EntitiesPayment;
+using Tamx.DomainLogic.EntitiesPortalDTO;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
@@ -32,14 +33,29 @@ public partial class ClientWorkOrders
     private string Filter = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
-    private List<WorkOrder>? WorkOrders;
+    private int TotalRecords;
+    private List<PortalOrderDTO>? WorkOrders;
+    private ClientPortalSummaryDTO? Summary;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
+            await LoadSummaryAsync();
             await LoadAsync();
         }
+    }
+
+    private async Task LoadSummaryAsync()
+    {
+        var response = await Repository.GetAsync<ClientPortalSummaryDTO>("api/v1/clientportal/summary");
+
+        if (await Responses.HandleErrorAsync(response))
+        {
+            return;
+        }
+
+        Summary = response.Response;
     }
 
     private Task SelectedPage(int page)
@@ -59,8 +75,8 @@ public partial class ClientWorkOrders
         string url = $"{BaseUrl}?page={page}&recordsnumber={PageSize}"
             + (string.IsNullOrWhiteSpace(Filter)
                 ? string.Empty
-                : $"&filter={Filter}");
-        var response = await Repository.GetAsync<List<WorkOrder>>(url);
+                : $"&filter={Uri.EscapeDataString(Filter)}");
+        var response = await Repository.GetAsync<List<PortalOrderDTO>>(url);
 
         if (await Responses.HandleErrorAsync(response))
         {
@@ -72,6 +88,9 @@ public partial class ClientWorkOrders
             response.HttpResponseMessage.Headers
                 .GetValues("Totalpages")
                 .FirstOrDefault()!);
+        TotalRecords = response.HttpResponseMessage.Headers.TryGetValues("Counting", out var counting)
+            ? int.Parse(counting.First())
+            : WorkOrders?.Count ?? 0;
         await InvokeAsync(StateHasChanged);
     }
 
@@ -80,9 +99,14 @@ public partial class ClientWorkOrders
         return EnumMultilLanguage.GetLocalizedName(status);
     }
 
-    private static string GetVehicleName(WorkOrder order)
+    private static string GetStatusCss(WorkOrderStatus status)
     {
-        return order.VehicleLabel ?? string.Empty;
+        return status switch
+        {
+            WorkOrderStatus.Done => "is-on",
+            WorkOrderStatus.Cancelled => "is-off",
+            _ => "is-pending"
+        };
     }
 
     private Task ShowWorkOrderSummaryAsync(Guid workOrderId)

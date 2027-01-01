@@ -1,0 +1,135 @@
+<div class="lp-modal">
+    <div class="lp-modal__backdrop" @onclick="Close"></div>
+
+    <div class="lp-modal__box" role="dialog" aria-modal="true">
+        <LandingButton Text="" Icon="fa fa-xmark" CssClass="lp-btn--close" OnClick="Close" />
+
+        @if (Done is not null)
+        {
+            <div class="lp-done">
+                <span class="lp-done__icon"><i class="fa fa-envelope-circle-check"></i></span>
+                <h2>@Localizer["Signup_DoneTitle"]</h2>
+                <p>@string.Format(Localizer[Done.EmailSent ? "Signup_DoneText" : "Signup_DoneNoEmail"], Done.Email)</p>
+                <dl>
+                    <div><dt>@Localizer["Signup_WorkshopName"]</dt><dd>@Done.CorporationName</dd></div>
+                    <div><dt>@Localizer["UserName"]</dt><dd>@Done.UserName</dd></div>
+                    <div><dt>@Localizer["Plan"]</dt><dd>@Done.PlanName</dd></div>
+                    <div><dt>@Localizer["Signup_ValidUntil"]</dt><dd>@Done.ValidUntil.ToString("dd/MM/yyyy")</dd></div>
+                </dl>
+                <LandingButton Text="@Localizer["Lp_SignIn"]" Icon="fa fa-right-to-bracket" CssClass="lp-btn--primary lp-btn--block" OnClick="OnLogin" />
+            </div>
+        }
+        else
+        {
+            <span class="lp-kicker">@Localizer[Step == 1 ? "Signup_Step1" : "Signup_Step2"]</span>
+            <h2>@Localizer[Step == 1 ? "Signup_Title" : "Signup_TermsTitle"]</h2>
+
+            <EditForm Model="Model" OnValidSubmit="SubmitAsync">
+                <DataAnnotationsValidator />
+
+                @* En el paso 2 los campos se ocultan pero no se quitan: la validacion sigue sobre todo el modelo *@
+                <div class="row g-2 @(Step == 1 ? "" : "d-none")">
+                <div class="col-md-8">
+                    <label>@Localizer["Signup_WorkshopName"]</label>
+                    <InputText class="form-control" @bind-Value="Model.CorporationName" />
+                    <ValidationMessage For="@(() => Model.CorporationName)" />
+                </div>
+                <div class="col-md-4">
+                    <label>@Localizer["Signup_WorkshopDocument"]</label>
+                    <InputText class="form-control" @bind-Value="Model.CorporationDocument" />
+                    <ValidationMessage For="@(() => Model.CorporationDocument)" />
+                </div>
+                <div class="col-md-8">
+                    <label>@Localizer["Address"]</label>
+                    <InputText class="form-control" @bind-Value="Model.Address" />
+                    <ValidationMessage For="@(() => Model.Address)" />
+                </div>
+                <div class="col-md-4">
+                    <label>@Localizer["Country"]</label>
+                    <GenericSelectWrapper Tmodel="Country" Items="Countries">
+                        <Body>
+                            <select class="form-select" value="@Model.CountryId" @onchange="CountryChanged">
+                                @foreach (var item in Countries!)
+                                {
+                                    <option value="@item.CountryId">@item.Name</option>
+                                }
+                            </select>
+                        </Body>
+                    </GenericSelectWrapper>
+                    <ValidationMessage For="@(() => Model.CountryId)" />
+                </div>
+
+                <div class="col-12"><span class="lp-sep">@Localizer["Signup_Owner"]</span></div>
+                <div class="col-md-4">
+                    <label>@Localizer["FirstName"]</label>
+                    <InputText class="form-control" @bind-Value="Model.FirstName" />
+                    <ValidationMessage For="@(() => Model.FirstName)" />
+                </div>
+                <div class="col-md-4">
+                    <label>@Localizer["LastName"]</label>
+                    <InputText class="form-control" @bind-Value="Model.LastName" />
+                    <ValidationMessage For="@(() => Model.LastName)" />
+                </div>
+                <div class="col-md-4">
+                    <label>@Localizer["Document"]</label>
+                    <InputText class="form-control" @bind-Value="Model.Document" />
+                    <ValidationMessage For="@(() => Model.Document)" />
+                </div>
+                <div class="col-12">
+                    <label>@Localizer["Phone"]</label>
+                    <div class="lp-phone">
+                        <InputText class="form-control" placeholder="@Localizer["Phone_CountryHint"]" maxlength="6" @bind-Value="Model.CodeCountry" />
+                        <InputText class="form-control" placeholder="@Localizer["Phone_AreaHint"]" maxlength="6" @bind-Value="Model.CodeNumber" />
+                        <InputText class="form-control" placeholder="@Localizer["Phone_NumberHint"]" @bind-Value="Model.PhoneNumber" />
+                    </div>
+                    <ValidationMessage For="@(() => Model.CodeCountry)" />
+                    <ValidationMessage For="@(() => Model.CodeNumber)" />
+                    <ValidationMessage For="@(() => Model.PhoneNumber)" />
+                </div>
+                <div class="col-md-6">
+                    <label>@Localizer["Email"]</label>
+                    <InputText type="email" class="form-control" @bind-Value="Model.Email" @onblur="CheckEmailAsync" />
+                    <ValidationMessage For="@(() => Model.Email)" />
+                    @if (EmailFree is not null)
+                    {
+                        <div class="small mt-1 @(EmailFree.Value ? "text-success" : "text-danger")">
+                            @Localizer[EmailFree.Value ? "Account_Available" : "Account_InUse"]
+                        </div>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <InputUserName @bind-Value="Model.UserName"
+                                   FirstName="@Model.FirstName"
+                                   LastName="@Model.LastName"
+                                   BaseUrl="api/v1/public-signup/usernames">
+                        <Label><label>@Localizer["UserName"]</label></Label>
+                    </InputUserName>
+                </div>
+                </div>
+
+                @if (Step == 2)
+                {
+                    <div class="lp-terms">@(Terms?.Text)</div>
+                    <label class="lp-terms__check">
+                        <InputCheckbox class="form-check-input" @bind-Value="Model.AcceptedTerms" />
+                        <span>@Localizer["Signup_Accept"] (v@(Terms?.Version))</span>
+                    </label>
+                }
+
+                <div class="lp-modal__actions">
+                    @if (Step == 1)
+                    {
+                        <LandingButton Text="@Localizer["Lp_AlreadyAccount"]" CssClass="lp-btn--link" OnClick="OnLogin" />
+                        <LandingButton Type="submit" Text="@Localizer["Signup_Next"]" Icon="fa fa-arrow-right" />
+                    }
+                    else
+                    {
+                        <LandingButton Text="@Localizer["ButtonBack"]" Icon="fa fa-arrow-left" CssClass="lp-btn--outline" OnClick="() => Step = 1" />
+                        <LandingButton Type="submit" Text="@Localizer["Signup_Create"]" Icon="fa fa-check"
+                                       IsBusy="IsSaving" Disabled="@(!Model.AcceptedTerms)" />
+                    }
+                </div>
+            </EditForm>
+        }
+    </div>
+</div>

@@ -171,7 +171,7 @@ public partial class TamxCalendar : IAsyncDisposable
                     .AddDays(1),
                 allDay = item.IsAllDay,
                 color = item.Color,
-                textColor = "#FFFFFF"
+                textColor = item.TextColor
             })
             .ToList() ?? [];
     }

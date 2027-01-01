@@ -29,6 +29,19 @@ public class Workshop
     [Display(Name = nameof(Resource.Phone), ResourceType = typeof(Resource))]
     public string? PhoneNumber { get; set; }
 
+    //Puestos para atender carros al mismo tiempo y horario de atencion
+    [Range(1, 100, ErrorMessageResourceName = nameof(Resource.Workshop_BadBays), ErrorMessageResourceType = typeof(Resource))]
+    public int Bays { get; set; } = 1;
+
+    public DayOfWeek DayFrom { get; set; } = DayOfWeek.Monday;
+    public DayOfWeek DayTo { get; set; } = DayOfWeek.Saturday;
+    public TimeOnly OpenTime { get; set; } = new(8, 0);
+    public TimeOnly CloseTime { get; set; } = new(18, 0);
+
+    //Zona horaria del equipo que configuro el taller, para calcular el horario
+    [MaxLength(60)]
+    public string? TimeZoneId { get; set; }
+
     public bool Active { get; set; }
     public DateTime DateCreated { get; set; }
     public int CorporationId { get; set; }

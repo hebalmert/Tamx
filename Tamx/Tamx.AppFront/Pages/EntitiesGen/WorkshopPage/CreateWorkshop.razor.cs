@@ -3,11 +3,15 @@ using Tamx.AppFront.Helper;
 using Tamx.Domain.EntitiesGen;
 using Tamx.HttpService;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Tamx.AppFront.Pages.EntitiesGen.WorkshopPage;
 
 public partial class CreateWorkshop
 {
+    [Inject]
+    private IJSRuntime JS { get; set; } = null!;
+
     [Inject]
     private IRepository Repository { get; set; } = null!;
 
@@ -35,6 +39,8 @@ public partial class CreateWorkshop
 
         try
         {
+            Model.TimeZoneId = await JS.InvokeAsync<string>("zonaHoraria");
+
             var response = await Repository.PostAsync(BaseUrl, Model);
 
             if (await Responses.HandleErrorAsync(response))

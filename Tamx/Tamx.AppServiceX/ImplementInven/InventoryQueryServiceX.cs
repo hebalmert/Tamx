@@ -22,6 +22,7 @@ public class InventoryQueryServiceX : IInventoryQueryServiceX
     public Task<ActionResponse<InventorySummaryDTO>> GetSummaryAsync(InventoryFilterDTO filter, string username) => _service.GetSummaryAsync(filter, username);
     public Task<ActionResponse<IEnumerable<GuidItemModel>>> StoragesComboAsync(string username) => _service.StoragesComboAsync(username);
     public Task<ActionResponse<IEnumerable<GuidItemModel>>> TargetStoragesComboAsync(Guid sourceId, string username) => _service.TargetStoragesComboAsync(sourceId, username);
+    public Task<ActionResponse<IEnumerable<GuidItemModel>>> RemovalStoragesComboAsync(string username) => _service.RemovalStoragesComboAsync(username);
     public Task<ActionResponse<byte[]>> GetVoucherAsync(Guid movementId, int offsetMinutes, string username) => _service.GetVoucherAsync(movementId, offsetMinutes, username);
     public Task<ActionResponse<IEnumerable<InventoryDocumentDTO>>> GetTransfersAsync(InventoryFilterDTO pagination, string username) => _service.GetTransfersAsync(pagination, username);
     public Task<ActionResponse<IEnumerable<InventoryDocumentDTO>>> GetRemovalsAsync(InventoryFilterDTO pagination, string username) => _service.GetRemovalsAsync(pagination, username);

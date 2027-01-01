@@ -5,8 +5,14 @@
 </label>
 
 @code {
+    [Inject] private IStringLocalizer<Resource> Localizer { get; set; } = default!;
     [Parameter] public EventCallback<InputFileChangeEventArgs> OnChange { get; set; }
     [Parameter] public string Icon { get; set; } = "fa fa-camera";
     [Parameter] public string CssClass { get; set; } = "btn-gradient-dark";
-    [Parameter] public string TooTip { get; set; } = "Cambiar foto";
+    [Parameter] public string? TooTip { get; set; }
+
+    protected override void OnInitialized()
+    {
+        TooTip ??= Localizer[nameof(Resource.Button_ChangePhoto)];
+    }
 }

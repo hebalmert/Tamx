@@ -1,45 +1,56 @@
 ﻿<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
-    <div class="modal-dialog modal-dialog-centered tamx-modal-wide">
+    <div class="modal-dialog modal-dialog-centered modal-lg tamx-modal-wide">
         <div class="modal-content tamx-modal-content position-relative">
             <StandardModalHeader Title="@Title"
                                  OnClose="Return" />
 
-            <div class="parts-body">
-                <p class="text-muted mb-3">@Subtitle</p>
+            <div class="product-grid">
+                <div class="product-side">
+                    <i class="fa fa-box-open product-side__icon transfer-icon" aria-hidden="true"></i>
+                    <div class="transfer-name">@Subtitle</div>
 
-                <div class="parts-add">
-                    <div class="row g-3">
+                    <div class="side-box text-center">
+                        <label>@Localizer[nameof(Resource.Part_Stock)]</label>
+                        <div class="status-current">@(SelectedStock?.Stock.ToString("0.##") ?? "-")</div>
+                    </div>
+                    <div class="side-box text-center">
+                        <label>@Localizer[nameof(Resource.Total)]</label>
+                        <div class="status-current side-total">@LineTotal.ToString("N2")</div>
+                    </div>
+                </div>
+
+                <div class="product-data">
+                    <label class="field-label">@Localizer[nameof(Resource.Part)]</label>
+                    <AutoCompleteGuidSelect @key="SearchKey"
+                                            ApiUrl="api/v1/workorderdetailparts/products"
+                                            Icon="fa fa-search"
+                                            MinLength="2"
+                                            Placeholder="@Localizer[nameof(Resource.Part_Search)].Value"
+                                            OnSelected="ProductSelectedAsync"
+                                            OnCleared="Clear" />
+
+                    <div class="row g-3 mt-0">
                         <div class="col-md-5">
-                            <label class="field-label">@Localizer[nameof(Resource.Part)]</label>
-                            <AutoCompleteGuidSelect @key="SearchKey"
-                                                    ApiUrl="api/v1/workorderdetailparts/products"
-                                                    Icon="fa fa-search"
-                                                    MinLength="2"
-                                                    Placeholder="@Localizer[nameof(Resource.Part_Search)].Value"
-                                                    OnSelected="ProductSelectedAsync"
-                                                    OnCleared="Clear" />
-                        </div>
-                        <div class="col-md-3">
                             <label class="field-label">@Localizer[nameof(Resource.Inv_Storage)]</label>
-                            <select class="form-select" value="@Model.ProductStorageId" @onchange="StorageChanged">
+                            <select class="form-select field" value="@Model.ProductStorageId" @onchange="StorageChanged">
                                 @foreach (var storage in Availability?.Storages ?? [])
                                 {
                                     <option value="@storage.Value">@storage.Name</option>
                                 }
                             </select>
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-md-4">
                             <label class="field-label">@Localizer[nameof(Resource.Price)]</label>
-                            <select class="form-select" value="@Model.PriceLevel" @onchange="PriceChanged">
+                            <select class="form-select field" value="@Model.PriceLevel" @onchange="PriceChanged">
                                 @foreach (var price in Availability?.Prices ?? [])
                                 {
                                     <option value="@price.Value">@price.Name</option>
                                 }
                             </select>
                         </div>
-                        <div class="col-md-2">
+                        <div class="col-md-3">
                             <label class="field-label">@Localizer[nameof(Resource.WorkOrder_Quantity)]</label>
-                            <InputNumber TValue="decimal" class="form-control" @bind-Value="Model.Quantity" />
+                            <InputNumber TValue="decimal" class="form-control field" @bind-Value="Model.Quantity" />
                         </div>
                     </div>
 
@@ -47,31 +58,25 @@
                     {
                         <div class="wo-note wo-note--damage">@Availability.Warning</div>
                     }
-                    else if (SelectedStock is not null)
+
+                    @if (AddedName is not null)
                     {
-                        <div class="d-flex justify-content-between align-items-center mt-3">
-                            <span class="parts-ok">
-                                <i class="fa fa-check" aria-hidden="true"></i>
-                                @string.Format(Localizer[nameof(Resource.Part_Available)], SelectedStock.Stock.ToString("0.##"))
-                            </span>
-                            <ButtonFormNew TooTip="@Localizer[nameof(Resource.Part_Add)]"
-                                           Style="width:170px; white-space:nowrap;"
-                                           OnClick="AddAsync" />
+                        <div class="parts-added">
+                            <i class="fa fa-check-circle" aria-hidden="true"></i>
+                            @string.Format(Localizer[nameof(Resource.Part_Added)], AddedName)
                         </div>
                     }
                 </div>
-
-                @if (AddedName is not null)
-                {
-                    <div class="parts-added">
-                        <i class="fa fa-check-circle" aria-hidden="true"></i>
-                        @string.Format(Localizer[nameof(Resource.Part_Added)], AddedName)
-                    </div>
-                }
             </div>
 
             <div class="product-footer">
                 <ButtonFormBack OnClick="Return" />
+                @if (SelectedStock is not null)
+                {
+                    <ButtonFormNew TooTip="@Localizer[nameof(Resource.Part_Add)]"
+                                   Style="width:170px; white-space:nowrap;"
+                                   OnClick="AddAsync" />
+                }
             </div>
         </div>
     </div>

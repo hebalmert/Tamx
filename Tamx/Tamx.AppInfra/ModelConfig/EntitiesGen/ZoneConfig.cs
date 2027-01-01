@@ -30,5 +30,10 @@ public class ZoneConfig : IEntityTypeConfiguration<Zone>
             .WithMany()
             .HasForeignKey(x => x.StateId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Corporation)
+            .WithMany()
+            .HasForeignKey(x => x.CorporationId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

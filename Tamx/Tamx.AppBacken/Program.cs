@@ -8,6 +8,8 @@ using Tamx.DomainLogic.SettingModels;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
@@ -45,7 +47,7 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
 });
 
 // Controllers
-builder.Services.AddControllers()
+builder.Services.AddControllers(options => options.Filters.Add<Tamx.AppBack.Helper.CleanNavigationsFilter>())
     .AddJsonOptions(x => x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 
 // API Versioning
@@ -199,6 +201,22 @@ builder.Services.AddCors(options =>
     });
 });
 
+//Lo que es publico tiene tope de intentos por direccion IP
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    static void AddByIp(RateLimiterOptions limiter, string policy, int permits)
+    {
+        limiter.AddPolicy(policy, context => RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = permits, Window = TimeSpan.FromMinutes(10) }));
+    }
+
+    AddByIp(options, "signup", 10);
+    AddByIp(options, "lookup", 120);
+});
+
 var app = builder.Build();
 
 // Localización
@@ -282,6 +300,7 @@ app.MapStaticAssets();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 
 // Cualquier ruta que no sea /api ni un archivo -> el front Blazor

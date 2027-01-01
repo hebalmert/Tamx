@@ -34,7 +34,7 @@ public partial class RecoverPassword
                 return;
 
             _modalService.Close();
-            _navigation.NavigateTo("/");
+            _navigation.NavigateTo("/login");
             await _sweetAlert.FireAsync(Localizer[nameof(Resource.EmailSentTitle)], Localizer[nameof(Resource.EmailSentMsg)], SweetAlertIcon.Success);
         }
         finally

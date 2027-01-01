@@ -167,6 +167,7 @@ namespace Tamx.AppBack.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> DeleteAsync(Guid id)
         {
             try

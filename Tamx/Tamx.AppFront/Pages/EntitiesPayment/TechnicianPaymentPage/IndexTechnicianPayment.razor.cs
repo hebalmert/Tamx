@@ -28,6 +28,7 @@ public partial class IndexTechnicianPayment
     private string Filter = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
+    private int TotalRecords;
     private List<CxPBill>? Bills;
     private TechnicianPaymentSummaryDTO? Summary;
 
@@ -81,6 +82,10 @@ public partial class IndexTechnicianPayment
             response.HttpResponseMessage.Headers
                 .GetValues("Totalpages")
                 .FirstOrDefault()!);
+        TotalRecords = response.HttpResponseMessage.Headers.TryGetValues("Counting", out var values)
+            && int.TryParse(values.FirstOrDefault(), out int number)
+                ? number
+                : 0;
         await InvokeAsync(StateHasChanged);
     }
 
@@ -90,6 +95,7 @@ public partial class IndexTechnicianPayment
         {
             { "CxPBillId", bill.CxPBillId },
             { "ApiBaseUrl", "/api/v1/technicianpayments" },
+            { "CanPrint", true },
             { "Title", Localizer[nameof(Resource.PaymentHistory)].Value }
         };
 
@@ -110,15 +116,22 @@ public partial class IndexTechnicianPayment
                 : Localizer[nameof(Resource.Pending)];
     }
 
+    private static int GetPaidPercent(CxPBill bill)
+    {
+        if (bill.Total <= 0) return 0;
+
+        return (int)Math.Clamp(GetPaidAmount(bill) * 100 / bill.Total, 0, 100);
+    }
+
     private static string GetStatusCss(CxPBill bill)
     {
         if (bill.Paid)
         {
-            return "badge bg-success";
+            return "is-on";
         }
 
         return bill.Balance < bill.Total
-            ? "badge bg-warning text-dark"
-            : "badge bg-secondary";
+            ? "is-pending"
+            : "is-off";
     }
 }

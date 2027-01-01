@@ -27,6 +27,16 @@ public partial class FormWorkOrderDetail
     [Parameter]
     public bool IsSaving { get; set; }
 
+    //Numero de la orden, para el panel lateral
+    [Parameter]
+    public string? OrderInfo { get; set; }
+
+    private ServiceClient? SelectedService => FormData?.Services.FirstOrDefault(item => item.ServiceClientId == Detail.ServiceClientId);
+
+    private decimal Subtotal => decimal.Round(Detail.Quantity * (SelectedService?.Price ?? 0), 2);
+
+    private decimal TaxAmount => decimal.Round(Subtotal * (SelectedService?.Tax?.Rate ?? 0) / 100, 2);
+
     private void ServiceChanged(ChangeEventArgs eventArgs)
     {
         Detail.ServiceClientId = Guid.TryParse(

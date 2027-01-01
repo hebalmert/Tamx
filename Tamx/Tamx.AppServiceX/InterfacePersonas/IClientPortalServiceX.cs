@@ -1,3 +1,4 @@
+using Tamx.DomainLogic.EntitiesPortalDTO;
 using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.EntitiesPayment;
 using Tamx.DomainLogic.EnumTypes;
@@ -8,22 +9,24 @@ namespace Tamx.AppServiceX.InterfacePersonas;
 
 public interface IClientPortalServiceX
 {
-    Task<ActionResponse<IEnumerable<WorkOrderDetailImage>>> GetDetailImagesAsync(
+    Task<ActionResponse<IEnumerable<PortalImageDTO>>> GetDetailImagesAsync(
         Guid workOrderDetailId,
         WorkOrderImageType imageType,
         string username);
 
-    Task<ActionResponse<IEnumerable<CxCBill>>> GetBillsAsync(
+    Task<ActionResponse<IEnumerable<PortalBillDTO>>> GetBillsAsync(
         PaginationDTO pagination,
         string username);
 
-    Task<ActionResponse<CxCBill>> GetBillAsync(Guid id, string username);
+    Task<ActionResponse<PortalBillDTO>> GetBillAsync(Guid id, string username);
 
     Task<ActionResponse<ClientPortalSummaryDTO>> GetSummaryAsync(string username);
 
-    Task<ActionResponse<IEnumerable<WorkOrder>>> GetWorkOrdersAsync(
+    Task<ActionResponse<IEnumerable<PortalOrderDTO>>> GetWorkOrdersAsync(
         PaginationDTO pagination,
         string username);
 
-    Task<ActionResponse<WorkOrder>> GetWorkOrderAsync(Guid id, string username);
+    Task<ActionResponse<PortalOrderDetailDTO>> GetWorkOrderAsync(Guid id, string username);
+
+    Task<ActionResponse<byte[]>> GetTicketAsync(Guid id, Guid? paymentId, int offsetMinutes, string username);
 }

@@ -3,11 +3,12 @@
 @attribute [Authorize(Roles = "Administrator,Auxiliar")]
 
 <div class="container pt-4">
-    <div class="card p-4 mb-5 tamx-index-card">
-        <StandardIndexHeader Icon="fa fa-users"
-                             Title="@Localizer[nameof(Resource.Control_Client)]"
-                             Description="@Localizer["Idx_Client_Subtitle"]" />
+    <IndexBanner Icon="fa fa-users"
+                 Title="@Localizer[nameof(Resource.Control_Client)]"
+                 Description="@Localizer["Idx_Client_Subtitle"]"
+                 Count="TotalRecords" />
 
+    <div class="card p-4 mb-5 tamx-index-card">
         <div class="row align-items-center mb-3">
             <div class="col-md-3 d-flex justify-content-start">
                 <ButtonFormNew Style="width:130px" OnClick="() => ShowModalAsync()" />
@@ -17,69 +18,77 @@
             </div>
         </div>
 
-        <hr />
-
-        <GenericList MyList="Clients">
-            <Body>
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>@Localizer[nameof(Resource.Photo)]</th>
-                                <th>@Localizer[nameof(Resource.Name)]</th>
-                                <th>@Localizer[nameof(Resource.Phone)]</th>
-                                <th>@Localizer[nameof(Resource.Email)]</th>
-                                <th>@Localizer[nameof(Resource.Active)]</th>
-                                <th></th>
-                                <th></th>
-                                <th></th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Clients!)
-                            {
-                                <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.ClientId, true)">
-                                    <td>
-                                        <AvatarImage Url="@item.ImageFullPath" Icon="fa fa-user" Size="70" />
-                                    </td>
-                                    <td>@GetDisplayName(item)</td>
-                                    <td>@item.FullPhone</td>
-                                    <td>@item.Email</td>
-                                    <td>
-                                        <input type="checkbox" class="form-check-input" checked="@item.Active" disabled />
-                                    </td>
-                                    <td @ondblclick:stopPropagation style="width:1px">
-                                        @if (item.Active && item.CreateAccount)
-                                        {
-                                            <ButtonGeneric OnClick="() => ResendActivationEmailAsync(item.ClientId)" TooTip="Re-Email" Icon="fa fa-envelope" />
-                                        }
-                                    </td>
-                                    <td @ondblclick:stopPropagation style="width:1px">
-                                        <AuthorizeView Roles="Administrator">
-                                            @if (item.TwoFactorEnabled)
-                                            {
-                                                <ButtonGeneric OnClick="() => ShowModalDosPasosAsync(item.UserName, item.FirstName, item.LastName)"
-                                                               TooTip="@Localizer[nameof(Resource.TwoFa_ResetTitle)]"
-                                                               Icon="fa fa-shield-halved" />
-                                            }
-                                        </AuthorizeView>
-                                    </td>
-                                    <td @ondblclick:stopPropagation style="width:1px">
-                                        <ButtonEdit OnClick="() => ShowModalAsync(item.ClientId, true)" />
-                                    </td>
-                                    <td @ondblclick:stopPropagation style="width:1px">
-                                        <ButtonDelete OnClick="() => DeleteAsync(item.ClientId)" />
-                                    </td>
+        <div class="tamx-grid">
+            <GenericList MyList="Clients">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>@Localizer[nameof(Resource.Client)]</th>
+                                    <th>@Localizer[nameof(Resource.Phone)]</th>
+                                    <th>@Localizer[nameof(Resource.Email)]</th>
+                                    <th>@Localizer[nameof(Resource.Status)]</th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </Body>
-        </GenericList>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Clients!)
+                                {
+                                    <tr class="row-dbl" @ondblclick="() => ShowModalAsync(item.ClientId, true)">
+                                        <td>
+                                            <div class="d-flex align-items-center gap-3">
+                                                <AvatarImage Url="@item.ImageFullPath" Icon="fa fa-user" Size="56" />
+                                                <span class="tamx-grid__name">@GetDisplayName(item)</span>
+                                            </div>
+                                        </td>
+                                        <td>@item.FullPhone</td>
+                                        <td>@item.Email</td>
+                                        <td>
+                                            <span class="acc-pill @(item.Active ? "is-on" : "is-off")">
+                                                @Localizer[item.Active ? nameof(Resource.Active) : nameof(Resource.Inactive)]
+                                            </span>
+                                        </td>
+                                        <td @ondblclick:stopPropagation style="width:1px">
+                                            @if (item.Active && item.CreateAccount)
+                                            {
+                                                <ButtonGeneric OnClick="() => ResendActivationEmailAsync(item.ClientId)"
+                                                               TooTip="@Localizer[nameof(Resource.ButtonResendEmail)]"
+                                                               Icon="fa fa-envelope" />
+                                            }
+                                        </td>
+                                        <td @ondblclick:stopPropagation style="width:1px">
+                                            <AuthorizeView Roles="Administrator">
+                                                @if (item.TwoFactorEnabled)
+                                                {
+                                                    <ButtonGeneric OnClick="() => ShowModalDosPasosAsync(item.UserName, item.FirstName, item.LastName)"
+                                                                   TooTip="@Localizer[nameof(Resource.TwoFa_ResetTitle)]"
+                                                                   Icon="fa fa-shield-halved" />
+                                                }
+                                            </AuthorizeView>
+                                        </td>
+                                        <td @ondblclick:stopPropagation style="width:1px">
+                                            <ButtonEdit OnClick="() => ShowModalAsync(item.ClientId, true)" />
+                                        </td>
+                                        <td @ondblclick:stopPropagation style="width:1px">
+                                            <ButtonDelete OnClick="() => DeleteAsync(item.ClientId)" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
 
-        <hr />
-        <Pagination CurrentPage="CurrentPage" SelectedPage="SelectedPage" TotalPages="TotalPages" />
+            <div class="tamx-grid__foot">
+                <Pagination CurrentPage="CurrentPage"
+                            SelectedPage="SelectedPage"
+                            TotalPages="TotalPages" />
+            </div>
+        </div>
     </div>
 </div>

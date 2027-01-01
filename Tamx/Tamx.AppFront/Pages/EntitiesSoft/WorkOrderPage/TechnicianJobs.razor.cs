@@ -39,6 +39,9 @@ public partial class TechnicianJobs
     private string Filter = string.Empty;
     private int CurrentPage = 1;
     private int TotalPages;
+    private int TotalRecords;
+    private int PendingCount;
+    private int InProgressCount;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -82,14 +85,26 @@ public partial class TechnicianJobs
             response.HttpResponseMessage.Headers
                 .GetValues("Totalpages")
                 .FirstOrDefault()!);
+        TotalRecords = ReadHeader(response.HttpResponseMessage, "Counting");
+        PendingCount = ReadHeader(response.HttpResponseMessage, "PendingCount");
+        InProgressCount = ReadHeader(response.HttpResponseMessage, "InProgressCount");
         await InvokeAsync(StateHasChanged);
     }
 
-    private async Task ShowStatusModalAsync(WorkOrderDetail detail)
+    private static int ReadHeader(HttpResponseMessage message, string name)
+    {
+        return message.Headers.TryGetValues(name, out var values)
+            && int.TryParse(values.FirstOrDefault(), out int number)
+                ? number
+                : 0;
+    }
+
+    private async Task ShowStatusModalAsync(WorkOrderDetail detail, int tab)
     {
         var parameters = new Dictionary<string, object>
         {
             { "WorkOrderDetailId", detail.WorkOrderDetailId },
+            { "InitialTab", tab },
             { "CurrentStatus", detail.Status },
             { "ApiBaseUrl", "/api/v1/technicianjobs" },
             { "ServiceName", detail.ServiceClient?.ServiceName ?? string.Empty },
@@ -110,18 +125,6 @@ public partial class TechnicianJobs
         });
     }
 
-    private Task ShowHistoryAsync(Guid id)
-    {
-        var parameters = new Dictionary<string, object>
-        {
-            { "WorkOrderDetailId", id },
-            { "ApiBaseUrl", "/api/v1/technicianjobs" },
-            { "Title", Localizer[nameof(Resource.WorkOrderDetail_History)].Value }
-        };
-
-        return Modal.ShowAsync<WorkOrderHistoryViewer>(parameters);
-    }
-
     private string GetStatusName(WorkOrderDetailStatus status)
     {
         return EnumMultilLanguage.GetLocalizedName(status);
@@ -131,19 +134,10 @@ public partial class TechnicianJobs
     {
         return status switch
         {
-            WorkOrderDetailStatus.Pending => "badge bg-warning text-dark border-0",
-            WorkOrderDetailStatus.InProgress => "badge bg-primary border-0",
-            WorkOrderDetailStatus.Testing => "badge bg-info text-dark border-0",
-            WorkOrderDetailStatus.Done => "badge bg-success border-0",
-            _ => "badge bg-secondary border-0"
+            WorkOrderDetailStatus.Pending => "is-pending",
+            WorkOrderDetailStatus.Done => "is-off",
+            _ => "is-on"
         };
-    }
-
-    private static string GetClientName(WorkOrderDetail detail)
-    {
-        return string.IsNullOrWhiteSpace(detail.WorkOrder?.Client?.BusinessName)
-            ? $"{detail.WorkOrder?.Client?.FirstName} {detail.WorkOrder?.Client?.LastName}".Trim()
-            : detail.WorkOrder.Client.BusinessName;
     }
 
     private static string GetVehicleName(WorkOrderDetail detail)

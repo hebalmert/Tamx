@@ -32,6 +32,11 @@ public partial class WorkOrderDetailParts
 
     private PartStorageDTO? SelectedStock => Availability?.Storages.FirstOrDefault(item => item.Value == Model.ProductStorageId);
 
+    //Precio con impuesto del nivel escogido por la cantidad
+    private decimal LineTotal => Availability is not null && Model.PriceLevel >= 1 && Model.PriceLevel <= Availability.UnitTotals.Count
+        ? decimal.Round(Availability.UnitTotals[Model.PriceLevel - 1] * Model.Quantity, 2)
+        : 0;
+
     private async Task ProductSelectedAsync(GuidItemModel product)
     {
         AddedName = null;

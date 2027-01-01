@@ -113,6 +113,11 @@
                     <InputDate class="form-control field" @bind-Value="WorkOrder.DueDate" />
                 </div>
                 <div class="col-sm-6">
+                    <label class="field-label">@Localizer[nameof(Resource.WorkOrder_EstimatedHours)]</label>
+                    <InputNumber class="form-control field" min="1" @bind-Value="WorkOrder.EstimatedHours" />
+                    <small class="text-muted">@Localizer[nameof(Resource.WorkOrder_EstimatedHint)]</small>
+                </div>
+                <div class="col-sm-6">
                     <label class="field-label">@Localizer[nameof(Resource.WorkOrder_Priority)]</label>
                     <div class="segmented">
                         @foreach (var item in Enum.GetValues<WorkOrderPriority>())

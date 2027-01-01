@@ -2,70 +2,44 @@
 @layout MainLayout
 @attribute [Authorize(Roles = "Technician")]
 
-<div class="container-fluid pt-4">
-    <div class="card p-4 mb-5 tamx-index-card">
-        <StandardIndexHeader Icon="fa fa-hand-holding-dollar"
-                             Title="@Localizer[nameof(Resource.CxPBill_Title)]"
-                             Description="@Localizer["Idx_TechPayment_Subtitle"]" />
+<div class="container pt-4">
+    <IndexBanner Icon="fa fa-hand-holding-dollar"
+                 Title="@Localizer[nameof(Resource.Tech_MyPayments)]"
+                 Description="@Localizer[nameof(Resource.Tech_MyPaymentsDesc)]"
+                 Count="TotalRecords" />
 
+    <div class="card p-4 mb-5 tamx-index-card">
         @if (Summary is null)
         {
             <Loading />
         }
         else
         {
-            <div class="row g-3 mt-2 mb-4">
-                <div class="col-md-4">
-                    <div class="card border-primary h-100">
-                        <div class="card-body">
-                            <div class="text-muted">@Localizer[nameof(Resource.Total)]</div>
-                            <div class="fs-3 fw-bold text-primary">
-                                @Summary.TotalGenerated.ToString("N2")
-                            </div>
-                        </div>
-                    </div>
+            <div class="history-stats">
+                <div>
+                    <small>@Localizer[nameof(Resource.Total)]</small>
+                    <b>@Summary.TotalGenerated.ToString("N2")</b>
                 </div>
-
-                <div class="col-md-4">
-                    <div class="card border-success h-100">
-                        <div class="card-body">
-                            <div class="text-muted">@Localizer[nameof(Resource.Paid)]</div>
-                            <div class="fs-3 fw-bold text-success">
-                                @Summary.TotalPaid.ToString("N2")
-                            </div>
-                        </div>
-                    </div>
+                <div class="history-stats__ok">
+                    <small>@Localizer[nameof(Resource.Paid)]</small>
+                    <b>@Summary.TotalPaid.ToString("N2")</b>
                 </div>
-
-                <div class="col-md-4">
-                    <div class="card border-warning h-100">
-                        <div class="card-body">
-                            <div class="text-muted">@Localizer[nameof(Resource.Pending)]</div>
-                            <div class="fs-3 fw-bold text-warning-emphasis">
-                                @Summary.PendingBalance.ToString("N2")
-                            </div>
-                            <small class="text-muted">
-                                @Summary.PendingCount @Localizer[nameof(Resource.Pending)]
-                            </small>
-                        </div>
-                    </div>
+                <div class="history-stats__due">
+                    <small>@Localizer[nameof(Resource.Pending)] (@Summary.PendingCount)</small>
+                    <b>@Summary.PendingBalance.ToString("N2")</b>
                 </div>
             </div>
         }
 
-        <div class="row align-items-center mb-3">
-            <div class="col-md-12 d-flex justify-content-end">
-                <FilterComponent ApplyFilter="SetFilterValue" />
-            </div>
+        <div class="d-flex justify-content-end mb-3">
+            <FilterComponent ApplyFilter="SetFilterValue" />
         </div>
-
-        <hr />
 
         <GenericList MyList="Bills">
             <Body>
                 <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
+                    <table class="table tamx-grid align-middle">
+                        <thead>
                             <tr>
                                 <th>@Localizer[nameof(Resource.Date)]</th>
                                 <th>@Localizer[nameof(Resource.CxPBill_Number)]</th>
@@ -81,23 +55,24 @@
                         <tbody>
                             @foreach (var item in Bills ?? [])
                             {
-                                <tr>
-                                    <td>@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</td>
-                                    <td>@item.PaymentOrderNumber</td>
-                                    <td>@item.WorkOrderNumber</td>
+                                <tr @ondblclick="() => ShowHistoryAsync(item)">
+                                    <td>@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy")</td>
+                                    <td><strong>@item.PaymentOrderNumber</strong></td>
+                                    <td>#@item.WorkOrderNumber</td>
                                     <td>@item.ServiceName</td>
                                     <td class="text-end">@item.Total.ToString("N2")</td>
-                                    <td class="text-end">@GetPaidAmount(item).ToString("N2")</td>
-                                    <td class="text-end fw-bold">@item.Balance.ToString("N2")</td>
-                                    <td>
-                                        <span class="@GetStatusCss(item)">
-                                            @GetStatusText(item)
-                                        </span>
+                                    <td class="text-end paid-cell">
+                                        @GetPaidAmount(item).ToString("N2")
+                                        <div class="paid-bar"><span style="width:@GetPaidPercent(item)%"></span></div>
                                     </td>
-                                    <td style="width:1px;">
-                                        <ButtonGeneric Icon="fa fa-clock-rotate-left"
-                                                       TooTip="@Localizer[nameof(Resource.PaymentHistory)]"
-                                                       OnClick="() => ShowHistoryAsync(item)" />
+                                    <td class="text-end"><strong class="@(item.Balance > 0 ? "amount-due" : null)">@item.Balance.ToString("N2")</strong></td>
+                                    <td><span class="acc-pill @GetStatusCss(item)">@GetStatusText(item)</span></td>
+                                    <td>
+                                        <div class="row-actions">
+                                            <ButtonGeneric Icon="fa fa-clock-rotate-left"
+                                                           TooTip="@Localizer[nameof(Resource.PaymentHistory)]"
+                                                           OnClick="() => ShowHistoryAsync(item)" />
+                                        </div>
                                     </td>
                                 </tr>
                             }
@@ -106,8 +81,6 @@
                 </div>
             </Body>
         </GenericList>
-
-        <hr />
 
         @if (Bills is not null)
         {

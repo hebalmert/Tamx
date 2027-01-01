@@ -34,14 +34,35 @@
     <div class="mb-0">
         <div class="input-group">
             <span class="input-group-text" style="width: 150px">
-                @Localizer[nameof(Resource.Max_Clients)]
+                @Localizer[nameof(Resource.SoftPlan_WorkshopLimit)]
             </span>
-            <InputNumber class="form-control" placeholder="Trial clients..." @bind-Value="SoftPlan.ClientsCount" />
+            <InputNumber class="form-control" @bind-Value="SoftPlan.WorkshopLimit" />
         </div>
-        <ValidationMessage For="@(() => SoftPlan.ClientsCount)" />
+        <ValidationMessage For="@(() => SoftPlan.WorkshopLimit)" />
     </div>
 
-    <div class="mb-3">
+    <div class="mb-0">
+        <div class="input-group">
+            <span class="input-group-text" style="width: 150px">
+                @Localizer[nameof(Resource.SoftPlan_VehicleLimit)]
+            </span>
+            <InputNumber class="form-control" @bind-Value="SoftPlan.VehicleLimit" />
+        </div>
+        <ValidationMessage For="@(() => SoftPlan.VehicleLimit)" />
+    </div>
+
+    <div class="mb-1">
+        <div class="input-group">
+            <span class="input-group-text" style="width: 150px">
+                @Localizer[nameof(Resource.SoftPlan_ShowOnPage)]
+            </span>
+            <div class="d-flex align-items-center ps-3">
+                <InputCheckbox @bind-Value="SoftPlan.ShowOnPage" class="form-check-input me-2" />
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-1">
         <div class="input-group">
             <span class="input-group-text" style="width: 150px">
                 @Localizer[nameof(Resource.Active)]
@@ -51,6 +72,8 @@
             </div>
         </div>
     </div>
+
+    <div class="small text-muted">@Localizer[nameof(Resource.SoftPlan_Hint)]</div>
 
     <!-- Botones -->
     <div class="d-flex justify-content-center gap-3 mt-5">

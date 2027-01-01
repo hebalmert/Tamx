@@ -5,6 +5,7 @@ using Tamx.AppInfra.Mappings;
 using Tamx.AppInfra.Transactions;
 using Tamx.AppInfra.UserHelper;
 using Tamx.AppService.InterfacePersonas;
+using Tamx.AppService.InterfaceSaaS;
 using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesPersonas;
 using Tamx.DomainLogic.EntitiesSoftDTO;
@@ -26,6 +27,7 @@ public class VehicleService : IVehicleService
     private readonly ITransactionManager _transaction;
     private readonly HttpErrorHandler _errors;
     private readonly IUserHelper _users;
+    private readonly IPlanLimitService _limits;
     private readonly IStringLocalizer _localizer;
 
     public VehicleService(
@@ -35,6 +37,7 @@ public class VehicleService : IVehicleService
         ITransactionManager transaction,
         HttpErrorHandler errors,
         IUserHelper users,
+        IPlanLimitService limits,
         IStringLocalizer localizer)
     {
         _context = context;
@@ -43,6 +46,7 @@ public class VehicleService : IVehicleService
         _transaction = transaction;
         _errors = errors;
         _users = users;
+        _limits = limits;
         _localizer = localizer;
     }
 
@@ -193,6 +197,11 @@ public class VehicleService : IVehicleService
             var error = await ValidateAsync(model, corporationId);
             if (error != null) return error;
 
+            if (model.Active && await _limits.VehiclesFullAsync(corporationId))
+            {
+                return Fail<Vehicle>(nameof(Resource.Plan_VehicleLimitReached));
+            }
+
             model.CorporationId = corporationId;
             model.DateCreated = DateTime.Today;
 
@@ -233,6 +242,12 @@ public class VehicleService : IVehicleService
 
             var error = await ValidateAsync(updated, corporationId);
             if (error != null) return error;
+
+            //Reactivar tambien ocupa cupo
+            if (updated.Active && !current.Active && await _limits.VehiclesFullAsync(corporationId))
+            {
+                return Fail<Vehicle>(nameof(Resource.Plan_VehicleLimitReached));
+            }
 
             updated.CorporationId = corporationId;
             updated.DateCreated = current.DateCreated;

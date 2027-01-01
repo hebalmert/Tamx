@@ -1,75 +1,69 @@
 @using Tamx.Domain.EntitiesInven
 
-<EditForm Model="Detail" OnValidSubmit="OnSubmit">
+<EditForm Model="Detail" OnValidSubmit="OnSubmit" class="product-form">
     <DataAnnotationsValidator />
-    <ValidationSummary />
 
-    <div class="row g-3">
-        <div class="col-md-8">
+    <div class="product-grid">
+        <div class="product-side">
+            <i class="fa fa-screwdriver-wrench product-side__icon transfer-icon" aria-hidden="true"></i>
+            <div class="transfer-name">@OrderInfo</div>
+
+            <div class="side-box text-center">
+                <label>@Localizer[nameof(Resource.Price)]</label>
+                <div class="status-current">@Subtotal.ToString("N2")</div>
+            </div>
+            <div class="side-box text-center">
+                <label>@Localizer[nameof(Resource.Tax)]</label>
+                <div class="status-current">@TaxAmount.ToString("N2")</div>
+            </div>
+            <div class="side-box text-center">
+                <label>@Localizer[nameof(Resource.Total)]</label>
+                <div class="status-current side-total">@((Subtotal + TaxAmount).ToString("N2"))</div>
+            </div>
+        </div>
+
+        <div class="product-data">
+            <ValidationSummary />
+
+            <label class="field-label">@Localizer[nameof(Resource.WorkOrder_Service)]</label>
             <GenericSelectWrapper Tmodel="ServiceClient" Items="FormData?.Services">
                 <Body>
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:120px">
-                            @Localizer[nameof(Resource.WorkOrder_Service)]
-                        </span>
-                        <select class="form-select"
-                                value="@Detail.ServiceClientId"
-                                @onchange="ServiceChanged">
-                            @foreach (var service in FormData!.Services)
-                            {
-                                <option value="@service.ServiceClientId">
-                                    @service.ServiceName
-                                </option>
-                            }
-                        </select>
-                    </div>
+                    <select class="form-select field" value="@Detail.ServiceClientId" @onchange="ServiceChanged">
+                        @foreach (var service in FormData!.Services)
+                        {
+                            <option value="@service.ServiceClientId">@service.ServiceName</option>
+                        }
+                    </select>
                 </Body>
             </GenericSelectWrapper>
-        </div>
 
-        <div class="col-md-4">
-            <div class="input-group">
-                <span class="input-group-text">
-                    @Localizer[nameof(Resource.WorkOrder_Quantity)]
-                </span>
-                <InputNumber class="form-control" @bind-Value="Detail.Quantity" />
+            <div class="row g-3 mt-0">
+                <div class="col-md-8">
+                    <label class="field-label">@Localizer[nameof(Resource.WorkOrder_Technician)]</label>
+                    <GenericSelectWrapper Tmodel="GuidItemModel" Items="FormData?.Technicians">
+                        <Body>
+                            <select class="form-select field" value="@(Detail.TechnicianId ?? Guid.Empty)" @onchange="TechnicianChanged">
+                                @foreach (var technician in FormData!.Technicians)
+                                {
+                                    <option value="@technician.Value">@technician.Name</option>
+                                }
+                            </select>
+                        </Body>
+                    </GenericSelectWrapper>
+                </div>
+                <div class="col-md-4">
+                    <label class="field-label">@Localizer[nameof(Resource.WorkOrder_Quantity)]</label>
+                    <InputNumber class="form-control field" @bind-Value="Detail.Quantity" />
+                </div>
             </div>
-        </div>
 
-        <div class="col-md-6">
-            <GenericSelectWrapper Tmodel="GuidItemModel" Items="FormData?.Technicians">
-                <Body>
-                    <div class="input-group">
-                        <span class="input-group-text" style="width:120px">
-                            @Localizer[nameof(Resource.WorkOrder_Technician)]
-                        </span>
-                        <select class="form-select"
-                                value="@(Detail.TechnicianId ?? Guid.Empty)"
-                                @onchange="TechnicianChanged">
-                            @foreach (var technician in FormData!.Technicians)
-                            {
-                                <option value="@technician.Value">
-                                    @technician.Name
-                                </option>
-                            }
-                        </select>
-                    </div>
-                </Body>
-            </GenericSelectWrapper>
-        </div>
-
-        <div class="col-12">
-            <div class="input-group">
-                <span class="input-group-text" style="width:120px">
-                    @Localizer[nameof(Resource.WorkOrder_Instructions)]
-                </span>
-                <InputTextArea class="form-control" @bind-Value="Detail.Instructions" />
-            </div>
+            <label class="field-label mt-3">@Localizer[nameof(Resource.WorkOrder_Instructions)]</label>
+            <InputTextArea class="form-control field" rows="5" @bind-Value="Detail.Instructions" />
         </div>
     </div>
 
-    <div class="d-flex justify-content-center gap-3 mt-4">
-        <ButtonFormSave IsSaving="IsSaving" />
+    <div class="product-footer">
         <ButtonFormBack OnClick="ReturnAction" />
+        <ButtonFormSave IsSaving="IsSaving" />
     </div>
 </EditForm>

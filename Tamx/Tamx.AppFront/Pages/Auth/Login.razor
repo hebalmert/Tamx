@@ -74,6 +74,10 @@
             <span>@Localizer[nameof(Resource.ButtonLogin)]</span>
         </button>
 
+        <div class="text-center mt-3 small">
+            <a href="/" class="link-primary text-decoration-none">@Localizer["Lp_BackHome"]</a>
+        </div>
+
         @if (requiereCodigo)
         {
             <ButtonFormBack OnClick="VolverAlUsuario"

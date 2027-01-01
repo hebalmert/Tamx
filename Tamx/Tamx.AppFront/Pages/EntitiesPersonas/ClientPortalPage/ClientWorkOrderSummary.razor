@@ -1,10 +1,10 @@
-@inherits ComponentBase
+﻿@inherits ComponentBase
 @using Tamx.DomainLogic.EnumTypes
 
 <div class="modal fade show d-block"
      tabindex="-1"
      style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable tamx-modal-wide">
         <div class="modal-content tamx-modal-content position-relative">
             <StandardModalHeader Title="@(WorkOrder is null ? Title : $"{Title} #{WorkOrder.WorkOrderNumber}")"
                                  OnClose="ReturnAsync" />
@@ -17,131 +17,108 @@
             }
             else
             {
-                <div class="d-flex justify-content-end mb-3">
-                    <span class="@GetWorkOrderStatusCssClass(WorkOrder.Status)">
-                        @GetWorkOrderStatusName(WorkOrder.Status)
-                    </span>
-                </div>
+                <div class="product-grid" style="grid-template-columns: 30% minmax(0, 1fr); overflow-y: auto;">
+                    <div class="product-side">
+                        <span class="plate-tag">@WorkOrder.Plate</span>
 
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <span class="input-group-text" style="width: 150px;">
-                                Vehiculo
-                            </span>
-                            <input class="form-control"
-                                   value="@GetVehicleName()"
-                                   readonly />
+                        <div class="side-box">
+                            <label>@Localizer[nameof(Resource.Portal_Vehicle)]</label>
+                            <div>@WorkOrder.Vehicle</div>
+                        </div>
+                        <div class="side-box">
+                            <label>@Localizer[nameof(Resource.Portal_Received)]</label>
+                            <div>@WorkOrder.DateCreated?.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</div>
+                        </div>
+                        <div class="side-box">
+                            <label>@Localizer[nameof(Resource.WorkOrder_DueDate)]</label>
+                            <div>@WorkOrder.DueDate.ToString("MM/dd/yyyy")</div>
+                        </div>
+                        <div class="side-box">
+                            <label>@Localizer[nameof(Resource.Portal_EstimatedTime)]</label>
+                            <div>@(WorkOrder.TotalEstimatedHours > 0 ? $"{WorkOrder.TotalEstimatedHours} h" : "-")</div>
+                        </div>
+                        <div class="side-box">
+                            <div class="d-flex justify-content-between"><span>@Localizer[nameof(Resource.Portal_SubTotal)]</span><span>@WorkOrder.SubTotal.ToString("N2")</span></div>
+                            <div class="d-flex justify-content-between"><span>@Localizer[nameof(Resource.Tax)]</span><span>@WorkOrder.Tax.ToString("N2")</span></div>
+                            <div class="d-flex justify-content-between fs-4 fw-bold"><span>@Localizer[nameof(Resource.Total)]</span><span>@WorkOrder.Total.ToString("N2")</span></div>
                         </div>
                     </div>
 
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <span class="input-group-text" style="width: 150px;">
-                                @Localizer[nameof(Resource.WorkOrder_DateCreated)]
-                            </span>
-                            <input class="form-control"
-                                   value="@GetDateCreated()"
-                                   readonly />
+                    <div class="product-data">
+                        <div class="d-flex justify-content-end mb-3">
+                            <span class="acc-pill @GetStatusCss(WorkOrder.Status)">@GetWorkOrderStatusName(WorkOrder.Status)</span>
                         </div>
-                    </div>
 
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <span class="input-group-text" style="width: 150px;">
-                                @Localizer[nameof(Resource.WorkOrder_DueDate)]
-                            </span>
-                            <input class="form-control"
-                                   value="@WorkOrder.DueDate.ToString("MM/dd/yyyy")"
-                                   readonly />
+                        <div class="tamx-grid mb-3">
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>@Localizer[nameof(Resource.Portal_ServicePart)]</th>
+                                            <th class="text-end">@Localizer[nameof(Resource.Quantity)]</th>
+                                            <th class="text-end">@Localizer[nameof(Resource.Portal_Price)]</th>
+                                            <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var line in WorkOrder.Lines)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <span class="tamx-grid__name">@line.Name</span>
+                                                    <small class="d-block text-muted">@Localizer[line.IsPart ? nameof(Resource.Portal_Part) : nameof(Resource.Service)]</small>
+                                                </td>
+                                                <td class="text-end">@line.Quantity.ToString("0.##")</td>
+                                                <td class="text-end">@line.UnitPrice.ToString("N2")</td>
+                                                <td>
+                                                    @if (!line.IsPart)
+                                                    {
+                                                        <span class="acc-pill @GetDetailStatusCss(line.Status)">@GetDetailStatusName(line.Status)</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="col-md-4">
-                        <div class="input-group">
-                            <span class="input-group-text" style="width: 150px;">
-                                Tiempo estimado
-                            </span>
-                            <input class="form-control"
-                                   value="@(WorkOrder.TotalEstimatedHours > 0 ? $"{WorkOrder.TotalEstimatedHours} h" : "No definido")"
-                                   readonly />
-                        </div>
-                    </div>
-                </div>
+                        <span class="field-label">@Localizer[nameof(Resource.Portal_Photos)]</span>
 
-                <hr />
+                        @foreach (var line in WorkOrder.Lines.Where(item => item.WorkOrderDetailId.HasValue))
+                        {
+                            <small class="d-block text-muted">@line.Name</small>
+                            <div class="d-flex flex-wrap gap-4 mb-2">
+                                <ImageGallery WorkOrderDetailId="line.WorkOrderDetailId!.Value"
+                                              ImageType="WorkOrderImageType.Before"
+                                              ReadOnly="true"
+                                              Title="@Localizer[nameof(Resource.Portal_Before)]"
+                                              ApiBaseUrl="api/v1/clientportal/detail-images" />
+                                <ImageGallery WorkOrderDetailId="line.WorkOrderDetailId!.Value"
+                                              ImageType="WorkOrderImageType.After"
+                                              ReadOnly="true"
+                                              Title="@Localizer[nameof(Resource.Portal_After)]"
+                                              ApiBaseUrl="api/v1/clientportal/detail-images" />
+                            </div>
+                        }
 
-                <h5>@Localizer[nameof(Resource.Service)]</h5>
+                        @if (WorkOrder.Steps.Count > 0)
+                        {
+                            <span class="field-label mt-3">@Localizer[nameof(Resource.Portal_Progress)]</span>
 
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>@Localizer[nameof(Resource.Service)]</th>
-                                <th>@Localizer[nameof(Resource.Product)]</th>
-                                <th>@Localizer[nameof(Resource.Quantity)]</th>
-                                <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in WorkOrder.Details ?? [])
+                            @foreach (var step in WorkOrder.Steps)
                             {
-                                <tr>
-                                    <td>@item.ServiceClient?.ServiceName</td>
-                                    <td>@item.Product?.Name</td>
-                                    <td>@item.Quantity.ToString("N2")</td>
-                                    <td>
-                                        <span class="@GetDetailStatusCssClass(item.Status)">
-                                            @GetDetailStatusName(item.Status)
-                                        </span>
-                                    </td>
-                                </tr>
-
-                                <tr class="table-light">
-                                    <td colspan="4">
-                                        <div class="d-flex flex-wrap gap-4">
-                                            <div>
-                                                <strong class="d-block mb-1">Antes</strong>
-                                                <ImageGallery WorkOrderDetailId="item.WorkOrderDetailId"
-                                                              ImageType="WorkOrderImageType.Before"
-                                                              ReadOnly="true"
-                                                              Title="Antes"
-                                                              ApiBaseUrl="api/v1/clientportal/detail-images" />
-                                            </div>
-                                            <div>
-                                                <strong class="d-block mb-1">Despues</strong>
-                                                <ImageGallery WorkOrderDetailId="item.WorkOrderDetailId"
-                                                              ImageType="WorkOrderImageType.After"
-                                                              ReadOnly="true"
-                                                              Title="Despues"
-                                                              ApiBaseUrl="api/v1/clientportal/detail-images" />
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-
-                                @foreach (var history in item.History ?? [])
-                                {
-                                    <tr class="table-light">
-                                        <td colspan="6">
-                                            <strong>@ToLocalDate(history.DateCreated)</strong>
-                                            <span class="mx-2">|</span>
-                                            <span class="@GetDetailStatusCssClass(history.Status)">
-                                                @GetDetailStatusName(history.Status)
-                                            </span>
-                                            @if (!string.IsNullOrWhiteSpace(history.Comment))
-                                            {
-                                                <span class="ms-2">@history.Comment</span>
-                                            }
-                                        </td>
-                                    </tr>
-                                }
+                                <div class="d-flex align-items-center gap-3 border-bottom py-1">
+                                    <small>@step.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</small>
+                                    <span class="flex-grow-1">@step.ServiceName</span>
+                                    <span class="acc-pill @GetDetailStatusCss(step.Status)">@GetDetailStatusName(step.Status)</span>
+                                </div>
                             }
-                        </tbody>
-                    </table>
+                        }
+                    </div>
                 </div>
 
-                <div class="d-flex justify-content-center mt-4">
+                <div class="product-footer">
                     <ButtonFormBack OnClick="ReturnAsync" />
                 </div>
             }

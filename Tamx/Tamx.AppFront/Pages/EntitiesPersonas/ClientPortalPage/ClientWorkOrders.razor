@@ -1,58 +1,77 @@
-@page "/client-workorders"
+﻿@page "/client-workorders"
 @layout MainLayout
 @attribute [Authorize(Roles = "Client")]
 
-<div class="container-fluid pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
-        <h3>@Localizer[nameof(Resource.WorkOrder_Title)]</h3>
+<div class="container pt-4">
+    <IndexBanner Icon="fa fa-car-side"
+                 Title="@Localizer[nameof(Resource.Portal_MyOrders)]"
+                 Description="@Localizer[nameof(Resource.Portal_MyOrdersDesc)]"
+                 Count="TotalRecords" />
 
-        <div class="row align-items-center mb-3">
-            <div class="col-md-12 d-flex justify-content-end">
-                <FilterComponent ApplyFilter="SetFilterValue" />
+    <div class="card p-4 mb-5 tamx-index-card">
+        <div class="history-stats">
+            <div>
+                <small>@Localizer[nameof(Resource.Portal_InWorkshop)]</small>
+                <b>@(Summary?.InWorkshopCount ?? 0)</b>
+            </div>
+            <div class="history-stats__ok">
+                <small>@Localizer[nameof(Resource.Portal_Finished)]</small>
+                <b>@(Summary?.FinishedCount ?? 0)</b>
+            </div>
+            <div class="history-stats__due">
+                <small>@Localizer[nameof(Resource.Portal_BalanceDue)]</small>
+                <b>@((Summary?.PendingBalance ?? 0).ToString("N2"))</b>
             </div>
         </div>
 
-        <hr />
+        <div class="d-flex justify-content-end mb-3">
+            <FilterComponent ApplyFilter="SetFilterValue" />
+        </div>
 
-        <GenericList MyList="WorkOrders">
-            <Body>
-                <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
-                            <tr>
-                                <th>@Localizer[nameof(Resource.WorkOrder_Number)]</th>
-                                <th>Vehiculo</th>
-                                <th>@Localizer[nameof(Resource.WorkOrder_DateCreated)]</th>
-                                <th>@Localizer[nameof(Resource.WorkOrder_DueDate)]</th>
-                                <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
-                                <th class="text-end">@Localizer[nameof(Resource.Total)]</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in WorkOrders ?? [])
-                            {
+        <div class="tamx-grid">
+            <GenericList MyList="WorkOrders">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-dark">
                                 <tr>
-                                    <td>@item.WorkOrderNumber</td>
-                                    <td>@GetVehicleName(item)</td>
-                                    <td>@item.DateCreated?.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</td>
-                                    <td>@item.DueDate.ToString("MM/dd/yyyy")</td>
-                                    <td>@GetStatusName(item.Status)</td>
-                                    <td class="text-end fw-bold">@item.Total.ToString("N2")</td>
-                                    <td class="text-end">
-                                        <ButtonGeneric Icon="fa fa-list"
-                                                       TooTip="@Localizer[nameof(Resource.WorkOrder_DetailsTitle)]"
-                                                       OnClick="() => ShowWorkOrderSummaryAsync(item.WorkOrderId)" />
-                                    </td>
+                                    <th>@Localizer[nameof(Resource.WorkOrder_Number)]</th>
+                                    <th>@Localizer[nameof(Resource.Portal_Plate)]</th>
+                                    <th>@Localizer[nameof(Resource.Portal_Vehicle)]</th>
+                                    <th>@Localizer[nameof(Resource.WorkOrder_DueDate)]</th>
+                                    <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Total)]</th>
+                                    <th></th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </Body>
-        </GenericList>
-
-        <hr />
+                            </thead>
+                            <tbody>
+                                @foreach (var item in WorkOrders ?? [])
+                                {
+                                    <tr @ondblclick="() => ShowWorkOrderSummaryAsync(item.WorkOrderId)">
+                                        <td>
+                                            <span class="tamx-grid__name">#@item.WorkOrderNumber</span>
+                                            <small class="d-block text-muted">@item.DateCreated?.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</small>
+                                        </td>
+                                        <td><span class="plate-tag">@item.Plate</span></td>
+                                        <td><span class="tamx-grid__name">@item.Vehicle</span></td>
+                                        <td>@item.DueDate.ToString("MM/dd/yyyy")</td>
+                                        <td><span class="acc-pill @GetStatusCss(item.Status)">@GetStatusName(item.Status)</span></td>
+                                        <td class="text-end fw-bold">@item.Total.ToString("N2")</td>
+                                        <td style="width:1px">
+                                            <div class="row-actions justify-content-end">
+                                                <ButtonGeneric Icon="fa fa-list"
+                                                               TooTip="@Localizer[nameof(Resource.WorkOrder_DetailsTitle)]"
+                                                               OnClick="() => ShowWorkOrderSummaryAsync(item.WorkOrderId)" />
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </Body>
+            </GenericList>
+        </div>
 
         @if (WorkOrders is not null)
         {

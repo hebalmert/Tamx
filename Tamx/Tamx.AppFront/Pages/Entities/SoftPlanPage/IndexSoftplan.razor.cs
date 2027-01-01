@@ -105,6 +105,21 @@ public partial class IndexSoftplan
         });
     }
 
+    private async Task ShowSettingsAsync()
+    {
+        var parameters = new Dictionary<string, object> { { "Title", $"{Localizer[nameof(Resource.Platform_Title)]}" } };
+
+        await _modalService.ShowAsync(typeof(EditPlatformSetting), parameters, async result =>
+        {
+            if (!result.Succeeded) return;
+
+            await _sweetAlert.FireAsync(
+                Localizer[nameof(Resource.msg_UpdateSuccessTitle)],
+                Localizer[nameof(Resource.msg_UpdateSuccessMessage)],
+                SweetAlertIcon.Success);
+        });
+    }
+
     private async Task DeleteAsync(int id)
     {
         var result = await _sweetAlert.FireAsync(new SweetAlertOptions

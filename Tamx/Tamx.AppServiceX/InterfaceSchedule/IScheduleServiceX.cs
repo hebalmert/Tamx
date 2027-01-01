@@ -1,3 +1,4 @@
+using Tamx.DomainLogic.EntitiesPortalDTO;
 using Tamx.Domain.EntitiesSchedule;
 using Tamx.Domain.EntitiesSoft;
 using Tamx.DomainLogic.ModelUtility;
@@ -27,7 +28,7 @@ public interface IScheduleServiceX
         Guid? technicianId,
         string username);
 
-    Task<ActionResponse<WorkOrderDetail>> GetTechnicianTaskAsync(
+    Task<ActionResponse<TechJobDTO>> GetTechnicianTaskAsync(
         Guid workOrderDetailId,
         string username);
 }

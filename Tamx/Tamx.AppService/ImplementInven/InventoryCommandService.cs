@@ -110,7 +110,7 @@ public class InventoryCommandService : IInventoryCommandService
             if (string.IsNullOrWhiteSpace(model.Reason)) return await FailRollbackAsync<Guid>(_localizer[nameof(Resource.Inv_ReasonRequired)]);
             if (!await IsValidAsync(model.ProductId, model.ProductStorageId, user.CorporationId!.Value)) return await FailRollbackAsync<Guid>(_localizer[nameof(Resource.Inv_InvalidProduct)]);
 
-            if (!await IsInWorkshopAsync(model.ProductStorageId, user)) return await FailRollbackAsync<Guid>(_localizer[nameof(Resource.Inv_SelectStorageError)]);
+            if (!await IsInCurrentWorkshopAsync(model.ProductStorageId, user)) return await FailRollbackAsync<Guid>(_localizer[nameof(Resource.Inv_SelectStorageError)]);
 
             // El stock debe existir y ser suficiente
             ProductStock? stock = await _context.ProductStocks.FirstOrDefaultAsync(item => item.CorporationId == user.CorporationId
@@ -180,6 +180,15 @@ public class InventoryCommandService : IInventoryCommandService
     }
 
     private async Task<bool> IsInWorkshopAsync(Guid storageId, User user)
+    {
+        Guid? workshopId = await _workshops.LimitIdAsync(user);
+
+        return workshopId == null
+            || await _context.ProductStorages.AnyAsync(item => item.ProductStorageId == storageId && item.WorkshopId == workshopId);
+    }
+
+    //La baja se hace en el taller sobre el que se trabaja, tambien el administrador
+    private async Task<bool> IsInCurrentWorkshopAsync(Guid storageId, User user)
     {
         Guid? workshopId = await _workshops.CurrentIdAsync(user);
 

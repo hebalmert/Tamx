@@ -2,16 +2,24 @@
 @layout MainLayout
 @attribute [Authorize(Roles = "Administrator,Auxiliar,Technician")]
 
-<PageTitle>@Localizer[nameof(Resource.TechnicianCalendar)]</PageTitle>
+<PageTitle>@PageName</PageTitle>
 
-<div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
-    <h3 class="mb-4">
-        @Localizer[nameof(Resource.TechnicianCalendar)]
-    </h3>
+<div class="container pt-4">
+    <IndexBanner Icon="fa fa-calendar-days"
+                 Title="@PageName"
+                 Description="@Localizer[nameof(Resource.Tech_CalendarDesc)]" />
 
-    <TamxCalendar Endpoint="/api/v1/schedule/technicians"
-                   SourceRoute="/technician-jobs"
-                   AppendSourceId="false"
-                   ShowTechnicianFilter="true"
-                   OnEventSelected="ShowTechnicianTaskSummaryAsync" />
+    <div class="card p-4 mb-5 tamx-index-card">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge rounded-pill px-3 py-2" style="background:#b7791f;color:#fff">@EnumMultilLanguage.GetLocalizedName(WorkOrderDetailStatus.Pending)</span>
+            <span class="badge rounded-pill px-3 py-2" style="background:#1d55b0;color:#fff">@EnumMultilLanguage.GetLocalizedName(WorkOrderDetailStatus.InProgress)</span>
+            <span class="badge rounded-pill px-3 py-2" style="background:#6b3fa0;color:#fff">@EnumMultilLanguage.GetLocalizedName(WorkOrderDetailStatus.Done)</span>
+        </div>
+
+        <TamxCalendar Endpoint="/api/v1/schedule/technicians"
+                       SourceRoute="/technician-jobs"
+                       AppendSourceId="false"
+                       ShowTechnicianFilter="ShowFilter"
+                       OnEventSelected="ShowTechnicianTaskSummaryAsync" />
+    </div>
 </div>

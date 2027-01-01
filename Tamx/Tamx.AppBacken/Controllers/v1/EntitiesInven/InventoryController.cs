@@ -136,6 +136,24 @@ public class InventoryController : ControllerBase
         }
     }
 
+    [HttpGet("removalStoragesCombo")]
+    public async Task<IActionResult> RemovalStoragesComboAsync()
+    {
+        try
+        {
+            ClaimsDTOs context = User.GetSecurityContextOrThrow(_localizer, HttpContext);
+            return ResponseHelper.Format(await _service.RemovalStoragesComboAsync(context.UserName));
+        }
+        catch (ApplicationException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, _localizer["Generic_UnexpectedError"].Value);
+        }
+    }
+
     //El PDF se arma en el momento y no se guarda
     [HttpGet("voucher/{movementId:guid}")]
     public async Task<IActionResult> GetVoucherAsync(Guid movementId, [FromQuery] int offset)

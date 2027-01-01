@@ -65,7 +65,7 @@ public class DocumentTypeService : IDocumentTypeService
             result.Insert(0, new GuidItemModel
             {
                 Value = Guid.Empty,
-                Name = "[Seleccione tipo de documento]"
+                Name = _localizer[nameof(Resource.Select_DocumentType)]
             });
 
             return Success<IEnumerable<GuidItemModel>>(result);

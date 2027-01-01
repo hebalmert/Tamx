@@ -61,7 +61,7 @@ public partial class ResetPassword
                 return;
 
             await _sweetAlert.FireAsync(Localizer[nameof(Resource.PasswordUpdateTitle)], Localizer[nameof(Resource.PasswordUpdateMsg)], SweetAlertIcon.Success);
-            _navigation.NavigateTo("/");
+            _navigation.NavigateTo("/login");
         }
         finally
         {

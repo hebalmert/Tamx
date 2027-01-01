@@ -15,13 +15,13 @@
                            OnClick="() => ShowCategoryModalAsync()" />
             <AutoCompleteGuidSelect @key="@($"category-{categoryBoxVersion}")"
                                     Icon="fa fa-search"
-                                    Placeholder="Buscar categoria..."
+                                    Placeholder="@Localizer[nameof(Resource.Search_Category)]"
                                     ApiUrl="api/v1/servicecategories/search"
                                     MinLength="2"
                                     OnSelected="CategoryFoundAsync" />
             <AutoCompleteGuidSelect @key="@($"service-{serviceBoxVersion}")"
                                     Icon="fa fa-search"
-                                    Placeholder="Buscar servicio..."
+                                    Placeholder="@Localizer[nameof(Resource.Search_Service)]"
                                     ApiUrl="api/v1/serviceclients/search"
                                     MinLength="2"
                                     OnSelected="ServiceFoundAsync"

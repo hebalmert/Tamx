@@ -5,6 +5,7 @@ using Tamx.DomainLogic.ItemsGeneric;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.Localization;
 
@@ -24,7 +25,11 @@ public partial class TechnicianJobHistory
     [Inject]
     private IStringLocalizer<Resource> Localizer { get; set; } = null!;
 
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationStateTask { get; set; } = null!;
+
     private const int PageSize = 15;
+    private bool CanFilterByTechnician;
     private List<JobHistoryDTO>? Jobs;
     private List<GuidItemModel>? Technicians;
     private DateTime? DateStart;
@@ -39,7 +44,14 @@ public partial class TechnicianJobHistory
     {
         if (firstRender)
         {
-            await LoadTechniciansAsync();
+            var user = (await AuthenticationStateTask).User;
+            CanFilterByTechnician = user.IsInRole("Administrator") || user.IsInRole("Auxiliar");
+
+            if (CanFilterByTechnician)
+            {
+                await LoadTechniciansAsync();
+            }
+
             await LoadAsync();
         }
     }

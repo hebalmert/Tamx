@@ -1,77 +1,99 @@
-@page "/client-bills"
+﻿@page "/client-bills"
 @layout MainLayout
 @attribute [Authorize(Roles = "Client")]
 
-<div class="container-fluid pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
-        <h3>@Localizer[nameof(Resource.CxCBill_Title)]</h3>
+<div class="container pt-4">
+    <IndexBanner Icon="fa fa-file-invoice-dollar"
+                 Title="@Localizer[nameof(Resource.Portal_MyAccounts)]"
+                 Description="@Localizer[nameof(Resource.Portal_MyAccountsDesc)]"
+                 Count="TotalRecords" />
 
-        <div class="row align-items-center mb-3">
-            <div class="col-md-12 d-flex justify-content-end">
-                <FilterComponent ApplyFilter="SetFilterValue" />
+    <div class="card p-4 mb-5 tamx-index-card">
+        <div class="history-stats">
+            <div class="history-stats__due">
+                <small>@Localizer[nameof(Resource.Portal_BalanceDue)]</small>
+                <b>@((Summary?.PendingBalance ?? 0).ToString("N2"))</b>
+            </div>
+            <div>
+                <small>@Localizer[nameof(Resource.Portal_TotalBilled)]</small>
+                <b>@((Summary?.TotalBilled ?? 0).ToString("N2"))</b>
+            </div>
+            <div class="history-stats__ok">
+                <small>@Localizer[nameof(Resource.Portal_TotalPaid)]</small>
+                <b>@((Summary?.TotalPaid ?? 0).ToString("N2"))</b>
             </div>
         </div>
 
-        <hr />
+        <div class="d-flex justify-content-end mb-3">
+            <FilterComponent ApplyFilter="SetFilterValue" />
+        </div>
 
-        <GenericList MyList="Bills">
-            <Body>
-                @foreach (var group in (Bills ?? []).GroupBy(b => string.IsNullOrWhiteSpace(b.VehicleName) ? "Sin vehiculo" : b.VehicleName))
-                {
-                    <div class="mb-4">
-                        <h5 class="mb-2"><i class="fa fa-car-side me-2"></i>@group.Key</h5>
-                        <div class="table-responsive">
-                            <table class="table table-hover table-striped align-middle">
-                                <thead class="table-dark">
-                                    <tr>
-                                        <th>@Localizer[nameof(Resource.Date)]</th>
-                                        <th>@Localizer[nameof(Resource.CollectionNumber)]</th>
-                                        <th>@Localizer[nameof(Resource.Description)]</th>
-                                        <th class="text-end">@Localizer[nameof(Resource.Total)]</th>
-                                        <th class="text-end">@Localizer[nameof(Resource.Paid)]</th>
-                                        <th class="text-end">@Localizer[nameof(Resource.Balance)]</th>
-                                        <th>@Localizer[nameof(Resource.Status)]</th>
-                                        <th></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var item in group)
-                                    {
-                                        <tr>
-                                            <td>@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</td>
-                                            <td>@item.CollectionNumber</td>
-                                            <td>@item.Description</td>
-                                            <td class="text-end">@item.Total.ToString("N2")</td>
-                                            <td class="text-end">@GetPaidAmount(item).ToString("N2")</td>
-                                            <td class="text-end fw-bold">@item.Balance.ToString("N2")</td>
-                                            <td>
-                                                <span class="@GetStatusCss(item)">
-                                                    @GetStatusText(item)
-                                                </span>
-                                            </td>
-                                            <td style="width:1px;">
+        <div class="tamx-grid">
+            <GenericList MyList="Bills">
+                <Body>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>@Localizer[nameof(Resource.CxC_Account)]</th>
+                                    <th>@Localizer[nameof(Resource.Portal_Plate)]</th>
+                                    <th>@Localizer[nameof(Resource.Portal_Vehicle)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Total)]</th>
+                                    <th>@Localizer[nameof(Resource.Paid)]</th>
+                                    <th class="text-end">@Localizer[nameof(Resource.Balance)]</th>
+                                    <th>@Localizer[nameof(Resource.Status)]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Bills ?? [])
+                                {
+                                    <tr @ondblclick="() => ShowHistoryAsync(item)">
+                                        <td>
+                                            <span class="tamx-grid__name">@item.CollectionNumber</span>
+                                            <small class="d-block text-muted">@item.DateCreated.ToLocalTime().ToString("MM/dd/yyyy HH:mm")</small>
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrWhiteSpace(item.Plate))
+                                            {
+                                                <span class="plate-tag">@item.Plate</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <span class="tamx-grid__name">@item.VehicleName</span>
+                                            <small class="d-block text-muted">@item.Description</small>
+                                        </td>
+                                        <td class="text-end fw-bold">@item.Total.ToString("N2")</td>
+                                        <td class="paid-cell">
+                                            <div class="d-flex justify-content-between">
+                                                <span class="paid-cell__amount">@GetPaidAmount(item).ToString("N2")</span>
+                                                <small class="text-muted">@Percent(item) %</small>
+                                            </div>
+                                            <div class="paid-bar"><i style="width:@(Percent(item))%"></i></div>
+                                        </td>
+                                        <td class="text-end @(item.Balance > 0 ? "amount-due" : null)">@item.Balance.ToString("N2")</td>
+                                        <td><span class="acc-pill @GetStatusCss(item)">@GetStatusText(item)</span></td>
+                                        <td style="width:1px">
+                                            <div class="row-actions justify-content-end">
                                                 <ButtonGeneric Icon="fa fa-clock-rotate-left"
                                                                TooTip="@Localizer[nameof(Resource.PaymentHistory)]"
                                                                OnClick="() => ShowHistoryAsync(item)" />
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                                <tfoot>
-                                    <tr class="fw-bold">
-                                        <td colspan="5" class="text-end">Saldo del vehiculo</td>
-                                        <td class="text-end">@group.Sum(b => b.Balance).ToString("N2")</td>
-                                        <td colspan="2"></td>
+                                                @if (!item.Cancelled && item.CxCBillDetails.Count > 0)
+                                                {
+                                                    <ButtonGeneric Icon="fa fa-receipt"
+                                                                   TooTip="@Localizer[nameof(Resource.Ticket_Print)]"
+                                                                   OnClick="() => PrintAsync(item.CxCBillId)" />
+                                                }
+                                            </div>
+                                        </td>
                                     </tr>
-                                </tfoot>
-                            </table>
-                        </div>
+                                }
+                            </tbody>
+                        </table>
                     </div>
-                }
-            </Body>
-        </GenericList>
-
-        <hr />
+                </Body>
+            </GenericList>
+        </div>
 
         @if (Bills is not null)
         {

@@ -29,6 +29,9 @@ public partial class InputUserName
     //En edicion el usuario de login no se cambia
     [Parameter] public bool ReadOnly { get; set; }
 
+    //El registro publico usa su propia ruta porque todavia no hay sesion
+    [Parameter] public string BaseUrl { get; set; } = "api/v1/usernames";
+
     [Parameter] public string? FieldCss { get; set; }
     //Label va encima de la casilla; Prefix va dentro, pegado a ella
     [Parameter] public RenderFragment? Label { get; set; }
@@ -37,7 +40,6 @@ public partial class InputUserName
 
     [CascadingParameter] private EditContext? EditContext { get; set; }
 
-    private const string BaseUrl = "api/v1/usernames";
     private const int MinLength = 6;
 
     private bool? IsFree;

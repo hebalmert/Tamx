@@ -31,7 +31,7 @@ public partial class LogoutModal
             await _localStorage.RemoveItemAsync("lastActivity");
             await LoginService.LogoutAsync();
 
-            Navigation.NavigateTo("/", forceLoad: true);
+            Navigation.NavigateTo("/login", forceLoad: true);
             _modalService.Close();
         }
         finally

@@ -2,68 +2,72 @@
 @attribute [Authorize(Roles = "Administrator, Auxiliar, Cachier, Collector")]
 @layout MainLayout
 
-<PageTitle>Dashboard</PageTitle>
+<PageTitle>@Localizer[nameof(Resource.Dash_Title)]</PageTitle>
 
 <section class="general-dashboard">
     <div class="general-dashboard__header">
         <div>
-            <p class="general-dashboard__eyebrow">Operación del taller</p>
-            <h1>Dashboard</h1>
+            <p class="general-dashboard__eyebrow">@Localizer[nameof(Resource.Dash_Eyebrow)]</p>
+            <h1>@Localizer[nameof(Resource.Dash_Title)]</h1>
         </div>
         <span class="general-dashboard__status">
             <i class="fa fa-screwdriver-wrench"></i>
-            Taller activo
+            @Localizer[nameof(Resource.Dash_Active)]
         </span>
     </div>
+
+    <AuthorizeView Roles="Administrator,Auxiliar">
+        <PlanUsageCard />
+    </AuthorizeView>
 
     <div class="general-dashboard__sections">
         <AuthorizeView Roles="Administrator,Auxiliar">
             <div class="general-dashboard__section">
-                <div class="general-dashboard__section-title"><span>Servicio y operación</span></div>
+                <div class="general-dashboard__section-title"><span>@Localizer[nameof(Resource.Dash_SecService)]</span></div>
                 <div class="general-dashboard__grid general-dashboard__grid--primary">
-                    <DashboardCard Href="/workorders" Label="Órdenes de trabajo" Title="Recepción y servicio" Description="Cree, consulte y controle el avance de cada vehículo en el taller." Icon="fa fa-clipboard-list" CssClass="general-card--requests general-card--wide" />
-                    <DashboardCard Href="/workorder-calendar" Label="Agenda" Title="Calendario del taller" Description="Visualice la programación y las órdenes de servicio." Icon="fa fa-calendar-days" CssClass="general-card--schedule" />
-                    <DashboardCard Href="/technician-calendar" Label="Técnicos" Title="Disponibilidad" Description="Consulte la agenda y la carga de trabajo del equipo técnico." Icon="fa fa-user-gear" CssClass="general-card--technicians" />
+                    <DashboardCard Href="/workorders" Label="@Localizer[nameof(Resource.Dash_OrdersLabel)]" Title="@Localizer[nameof(Resource.Dash_OrdersTitle)]" Description="@Localizer[nameof(Resource.Dash_OrdersDesc)]" Icon="fa fa-clipboard-list" CssClass="general-card--requests general-card--wide" />
+                    <DashboardCard Href="/workorder-calendar" Label="@Localizer[nameof(Resource.Dash_CalendarLabel)]" Title="@Localizer[nameof(Resource.Dash_CalendarTitle)]" Description="@Localizer[nameof(Resource.Dash_CalendarDesc)]" Icon="fa fa-calendar-days" CssClass="general-card--schedule" />
+                    <DashboardCard Href="/technician-calendar" Label="@Localizer[nameof(Resource.Dash_AvailabilityLabel)]" Title="@Localizer[nameof(Resource.Dash_AvailabilityTitle)]" Description="@Localizer[nameof(Resource.Dash_AvailabilityDesc)]" Icon="fa fa-user-gear" CssClass="general-card--technicians" />
                 </div>
             </div>
 
             <div class="general-dashboard__section">
-                <div class="general-dashboard__section-title"><span>Clientes y vehículos</span></div>
+                <div class="general-dashboard__section-title"><span>@Localizer[nameof(Resource.Dash_SecClients)]</span></div>
                 <div class="general-dashboard__grid">
-                    <DashboardCard Href="/clients" Label="Clientes" Title="Propietarios" Description="Datos de contacto, documentos y acceso al portal del cliente." Icon="fa fa-users" CssClass="general-card--clients" />
-                    <DashboardCard Href="/vehicles" Label="Vehículos" Title="Parque automotor" Description="Placa, VIN, marca, modelo y características del vehículo." Icon="fa fa-car" CssClass="general-card--contract-client" />
-                    <DashboardCard Href="/vehicle-history" Label="Historial" Title="Servicios realizados" Description="Consulte los trabajos y movimientos asociados a cada vehículo." Icon="fa fa-clock-rotate-left" CssClass="general-card--contracts" />
+                    <DashboardCard Href="/clients" Label="@Localizer[nameof(Resource.Dash_ClientsLabel)]" Title="@Localizer[nameof(Resource.Dash_ClientsTitle)]" Description="@Localizer[nameof(Resource.Dash_ClientsDesc)]" Icon="fa fa-users" CssClass="general-card--clients" />
+                    <DashboardCard Href="/vehicles" Label="@Localizer[nameof(Resource.Dash_VehiclesLabel)]" Title="@Localizer[nameof(Resource.Dash_VehiclesTitle)]" Description="@Localizer[nameof(Resource.Dash_VehiclesDesc)]" Icon="fa fa-car" CssClass="general-card--contract-client" />
+                    <DashboardCard Href="/vehicle-history" Label="@Localizer[nameof(Resource.Dash_HistoryLabel)]" Title="@Localizer[nameof(Resource.Dash_HistoryTitle)]" Description="@Localizer[nameof(Resource.Dash_HistoryDesc)]" Icon="fa fa-clock-rotate-left" CssClass="general-card--contracts" />
                 </div>
             </div>
 
             <div class="general-dashboard__section">
-                <div class="general-dashboard__section-title"><span>Inventario y compras</span></div>
+                <div class="general-dashboard__section-title"><span>@Localizer[nameof(Resource.Dash_SecInventory)]</span></div>
                 <div class="general-dashboard__grid">
-                    <DashboardCard Href="/inventory" Label="Inventario" Title="Existencias y auditoría" Description="Controle stock, traslados, bajas y el origen de cada movimiento." Icon="fa fa-boxes-stacked" CssClass="general-card--inventory" />
-                    <DashboardCard Href="/productstorages" Label="Bodegas" Title="Ubicaciones" Description="Administre las bodegas donde se guardan repuestos y productos." Icon="fa fa-warehouse" CssClass="general-card--network" />
-                    <DashboardCard Href="/purchases" Label="Compras" Title="Ingreso de repuestos" Description="Registre compras y aumente las existencias por bodega." Icon="fa fa-cart-shopping" CssClass="general-card--billing" />
+                    <DashboardCard Href="/inventory" Label="@Localizer[nameof(Resource.Dash_InventoryLabel)]" Title="@Localizer[nameof(Resource.Dash_InventoryTitle)]" Description="@Localizer[nameof(Resource.Dash_InventoryDesc)]" Icon="fa fa-boxes-stacked" CssClass="general-card--inventory" />
+                    <DashboardCard Href="/productstorages" Label="@Localizer[nameof(Resource.Dash_WarehousesLabel)]" Title="@Localizer[nameof(Resource.Dash_WarehousesTitle)]" Description="@Localizer[nameof(Resource.Dash_WarehousesDesc)]" Icon="fa fa-warehouse" CssClass="general-card--network" />
+                    <DashboardCard Href="/purchases" Label="@Localizer[nameof(Resource.Dash_PurchasesLabel)]" Title="@Localizer[nameof(Resource.Dash_PurchasesTitle)]" Description="@Localizer[nameof(Resource.Dash_PurchasesDesc)]" Icon="fa fa-cart-shopping" CssClass="general-card--billing" />
                 </div>
             </div>
         </AuthorizeView>
 
         <div class="general-dashboard__section">
-            <div class="general-dashboard__section-title"><span>Finanzas</span></div>
+            <div class="general-dashboard__section-title"><span>@Localizer[nameof(Resource.Nav_Finance)]</span></div>
             <div class="general-dashboard__grid general-dashboard__grid--finance">
-                <DashboardCard Href="/sells" Label="Facturación" Title="Facturas" Description="Revise los cobros generados desde las órdenes terminadas." Icon="fa fa-file-invoice" CssClass="general-card--finance" />
-                <DashboardCard Href="/cxcbills" Label="Cobros" Title="Cuentas por cobrar" Description="Controle saldos, pagos y compromisos de los clientes." Icon="fa fa-file-invoice-dollar" CssClass="general-card--prepay" />
+                <DashboardCard Href="/sells" Label="@Localizer[nameof(Resource.Dash_InvoicingLabel)]" Title="@Localizer[nameof(Resource.Dash_InvoicingTitle)]" Description="@Localizer[nameof(Resource.Dash_InvoicingDesc)]" Icon="fa fa-file-invoice" CssClass="general-card--finance" />
+                <DashboardCard Href="/cxcbills" Label="@Localizer[nameof(Resource.Dash_CollectionsLabel)]" Title="@Localizer[nameof(Resource.Dash_CollectionsTitle)]" Description="@Localizer[nameof(Resource.Dash_CollectionsDesc)]" Icon="fa fa-file-invoice-dollar" CssClass="general-card--prepay" />
                 <AuthorizeView Roles="Administrator,Auxiliar,Cachier">
-                    <DashboardCard Href="/cxpbills" Label="Pagos" Title="Cuentas por pagar" Description="Registre las obligaciones y pagos del taller." Icon="fa fa-money-check-dollar" CssClass="general-card--contracts" />
+                    <DashboardCard Href="/cxpbills" Label="@Localizer[nameof(Resource.Dash_PaymentsLabel)]" Title="@Localizer[nameof(Resource.Dash_PaymentsTitle)]" Description="@Localizer[nameof(Resource.Dash_PaymentsDesc)]" Icon="fa fa-money-check-dollar" CssClass="general-card--contracts" />
                 </AuthorizeView>
             </div>
         </div>
 
         <AuthorizeView Roles="Administrator">
             <div class="general-dashboard__section">
-                <div class="general-dashboard__section-title"><span>Configuración</span></div>
+                <div class="general-dashboard__section-title"><span>@Localizer[nameof(Resource.Dash_SecSetup)]</span></div>
                 <div class="general-dashboard__grid">
-                    <DashboardCard Href="/servicecategories" Label="Catálogo" Title="Servicios" Description="Defina los trabajos y tarifas que ofrece el taller." Icon="fa fa-screwdriver-wrench" CssClass="general-card--requests" />
-                    <DashboardCard Href="/productcategories" Label="Catálogo" Title="Productos" Description="Organice los repuestos y productos de inventario." Icon="fa fa-cubes" CssClass="general-card--inventory" />
-                    <DashboardCard Href="/technicians" Label="Equipo" Title="Técnicos" Description="Configure perfiles, pagos y acceso del personal técnico." Icon="fa fa-user-tie" CssClass="general-card--technicians" />
+                    <DashboardCard Href="/servicecategories" Label="@Localizer[nameof(Resource.Dash_ServicesLabel)]" Title="@Localizer[nameof(Resource.Dash_ServicesTitle)]" Description="@Localizer[nameof(Resource.Dash_ServicesDesc)]" Icon="fa fa-screwdriver-wrench" CssClass="general-card--requests" />
+                    <DashboardCard Href="/productcategories" Label="@Localizer[nameof(Resource.Dash_ProductsLabel)]" Title="@Localizer[nameof(Resource.Dash_ProductsTitle)]" Description="@Localizer[nameof(Resource.Dash_ProductsDesc)]" Icon="fa fa-cubes" CssClass="general-card--inventory" />
+                    <DashboardCard Href="/technicians" Label="@Localizer[nameof(Resource.Dash_TeamLabel)]" Title="@Localizer[nameof(Resource.Dash_TeamTitle)]" Description="@Localizer[nameof(Resource.Dash_TeamDesc)]" Icon="fa fa-user-tie" CssClass="general-card--technicians" />
                 </div>
             </div>
         </AuthorizeView>

@@ -1,0 +1,256 @@
+@page "/"
+@layout PublicLayout
+
+<PageTitle>Tamx · @Localizer["Lp_PageTitle"]</PageTitle>
+
+<div class="lp">
+    <div class="lp-grid-overlay"></div>
+
+    <header class="lp-nav">
+        <div class="lp-wrap lp-nav__inner">
+            <div class="lp-brand">
+                <a class="lp-logo" href="/">Tam<em>x</em></a>
+                <a class="lp-byline" href="https://nexxtplanet.net/" target="_blank" rel="noopener">
+                    <img src="img/LogoNexxtplanetIcon.png" alt="" />
+                    <span>@Localizer["Lp_By"] <b>NexxtPlanet</b></span>
+                </a>
+            </div>
+            <nav class="lp-nav__links">
+                <a href="https://nexxtplanet.net/" target="_blank" rel="noopener">Home</a>
+                <LandingButton Text="@Localizer["Lp_NavFeatures"]" CssClass="lp-btn--link" OnClick='() => ScrollToAsync("funciones")' />
+                <LandingButton Text="@Localizer["Lp_NavTour"]" CssClass="lp-btn--link" OnClick='() => ScrollToAsync("recorrido")' />
+                <LandingButton Text="@Localizer["Lp_NavPlans"]" CssClass="lp-btn--link" OnClick='() => ScrollToAsync("planes")' />
+                <LandingButton Text="@Localizer["Lp_NavTutorial"]" CssClass="lp-btn--link" OnClick='() => ScrollToAsync("tutorial")' />
+                <LandingButton Text="@Localizer["Lp_NavContact"]" CssClass="lp-btn--link" OnClick='() => ScrollToAsync("contacto")' />
+            </nav>
+            <div class="lp-nav__actions">
+                <LandingButton Text="@Localizer["Lp_SignIn"]" Icon="fa fa-right-to-bracket" CssClass="lp-btn--ghost" OnClick="GoToLogin" />
+                <LandingButton Text="@Localizer["Lp_CreateFree"]" CssClass="lp-btn--primary lp-nav__cta" OnClick="OpenSignup" />
+            </div>
+        </div>
+    </header>
+
+    <section class="lp-hero">
+        <span class="lp-orb lp-orb--a"></span>
+        <span class="lp-orb lp-orb--b"></span>
+        <span class="lp-grid-bg"></span>
+
+        <div class="lp-wrap lp-hero__inner">
+            <div class="lp-hero__text">
+                <span class="lp-kicker"><i class="fa fa-screwdriver-wrench"></i> @Localizer["Lp_HeroKicker"]</span>
+                <h1>@Localizer["Lp_HeroTitle"] <em>@Localizer["Lp_HeroTitleAccent"]</em></h1>
+                <p>@Localizer["Lp_HeroText"]</p>
+                <div class="lp-hero__actions">
+                    <LandingButton Text="@Localizer["Lp_CreateFree"]" Icon="fa fa-rocket" CssClass="lp-btn--primary lp-btn--lg lp-pulse" OnClick="OpenSignup" />
+                    <LandingButton Text="@Localizer["Lp_SeeInside"]" Icon="fa fa-eye" CssClass="lp-btn--ghost lp-btn--lg" OnClick='() => ScrollToAsync("recorrido")' />
+                </div>
+                <ul class="lp-checks">
+                    <li><i class="fa fa-circle-check"></i> @Localizer["Lp_CheckFree"]</li>
+                    <li><i class="fa fa-circle-check"></i> @Localizer["Lp_CheckNoCard"]</li>
+                    <li><i class="fa fa-circle-check"></i> @Localizer["Lp_CheckAnywhere"]</li>
+                </ul>
+            </div>
+
+            <div class="lp-hero__art">
+                <div class="lp-window lp-window--hero">
+                    <div class="lp-window__bar"><i></i><i></i><i></i></div>
+                    <img src="img/tour/panel.jpg" alt="@Localizer["Lp_TourPanel"]" />
+                </div>
+                <div class="lp-chip lp-chip--a"><i class="fa fa-car-side"></i> @Localizer["Lp_ChipReception"]</div>
+                <div class="lp-chip lp-chip--b"><i class="fa fa-check"></i> @Localizer["Lp_ChipDone"]</div>
+                <div class="lp-chip lp-chip--c"><i class="fa fa-sack-dollar"></i> @Localizer["Lp_ChipPaid"]</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="lp-strip">
+        <div class="lp-strip__track">
+            @for (int turn = 0; turn < 2; turn++)
+            {
+                foreach (var item in Strip)
+                {
+                    <span><i class="@item.Icon"></i> @Localizer[item.Title]</span>
+                }
+            }
+        </div>
+    </section>
+
+    <section class="lp-section" id="funciones">
+        <div class="lp-wrap">
+            <div class="lp-head lp-reveal">
+                <span class="lp-kicker">@Localizer["Lp_FeaturesKicker"]</span>
+                <h2>@Localizer["Lp_FeaturesTitle"]</h2>
+            </div>
+            <div class="lp-features">
+                @foreach (var item in Features)
+                {
+                    <article class="lp-feature lp-reveal">
+                        <span class="lp-feature__icon"><i class="@item.Icon"></i></span>
+                        <h3>@Localizer[item.Title]</h3>
+                        <p>@Localizer[item.Text]</p>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="lp-section lp-section--dark" id="recorrido">
+        <div class="lp-wrap">
+            <div class="lp-head lp-reveal">
+                <span class="lp-kicker">@Localizer["Lp_TourKicker"]</span>
+                <h2>@Localizer["Lp_TourTitle"]</h2>
+            </div>
+            <div class="lp-tabs lp-reveal">
+                @for (int i = 0; i < Tour.Length; i++)
+                {
+                    int index = i;
+                    <LandingButton Text="@Localizer[Tour[index].Title]" Icon="@Tour[index].Icon"
+                                   CssClass='@(index == TourIndex ? "lp-btn--tab is-active" : "lp-btn--tab")'
+                                   OnClick="() => SelectTour(index)" />
+                }
+            </div>
+            <div class="lp-window lp-window--tour lp-reveal">
+                <div class="lp-window__bar"><i></i><i></i><i></i></div>
+                <img @key="TourIndex" class="lp-fade" src="img/tour/@(Tour[TourIndex].Image).jpg" alt="@Localizer[Tour[TourIndex].Title]" />
+            </div>
+            <p class="lp-tour__caption">@Localizer[Tour[TourIndex].Text]</p>
+        </div>
+    </section>
+
+    <section class="lp-section">
+        <div class="lp-wrap">
+            <div class="lp-head lp-reveal">
+                <span class="lp-kicker">@Localizer["Lp_FlowKicker"]</span>
+                <h2>@Localizer["Lp_FlowTitle"]</h2>
+            </div>
+            <ol class="lp-flow">
+                @foreach (var item in Flow)
+                {
+                    <li class="lp-reveal">
+                        <span><i class="@item.Icon"></i></span>
+                        <h3>@Localizer[item.Title]</h3>
+                        <p>@Localizer[item.Text]</p>
+                    </li>
+                }
+            </ol>
+            <div class="lp-portals">
+                @foreach (var item in Portals)
+                {
+                    <article class="lp-portal lp-reveal">
+                        <i class="@item.Icon"></i>
+                        <h3>@Localizer[item.Title]</h3>
+                        <p>@Localizer[item.Text]</p>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="lp-section lp-section--soft" id="planes">
+        <div class="lp-wrap">
+            <div class="lp-head lp-reveal">
+                <span class="lp-kicker">@Localizer["Lp_PlansKicker"]</span>
+                <h2>@Localizer["Lp_PlansTitle"]</h2>
+                <p>@Localizer["Lp_PlansText"]</p>
+            </div>
+
+            <div class="lp-cycle">
+                <LandingButton Text="@Localizer["Lp_Monthly"]" CssClass='@(Annual ? "lp-btn--tab" : "lp-btn--tab is-active")' OnClick="() => Annual = false" />
+                <LandingButton Text="@Localizer["Lp_Annual"]" CssClass='@(Annual ? "lp-btn--tab is-active" : "lp-btn--tab")' OnClick="() => Annual = true" />
+            </div>
+
+            @if (Landing is null)
+            {
+                <div class="text-center py-5"><span class="spinner-border text-primary"></span></div>
+            }
+            else
+            {
+                <div class="lp-plans">
+                    @foreach (var plan in Landing.Plans)
+                    {
+                        <article class="lp-plan @(IsFeatured(plan) ? "is-featured" : "")">
+                            @if (IsFeatured(plan))
+                            {
+                                <span class="lp-plan__tag">@Localizer["Lp_MostChosen"]</span>
+                            }
+                            <h3>@plan.Name</h3>
+                            <div class="lp-plan__price">
+                                <strong>US$ @Money(PriceOf(plan))</strong>
+                                <span>@PeriodOf(plan)</span>
+                            </div>
+                            <div class="lp-plan__cop">@CopOf(plan)</div>
+                            <ul>
+                                <li><i class="fa fa-warehouse"></i> @WorkshopsOf(plan)</li>
+                                <li><i class="fa fa-car"></i> @VehiclesOf(plan)</li>
+                                <li><i class="fa fa-users"></i> @Localizer["Lp_UsersIncluded"]</li>
+                                <li><i class="fa fa-layer-group"></i> @Localizer["Lp_AllModules"]</li>
+                            </ul>
+                            <LandingButton Text="@Localizer["Lp_StartFree"]"
+                                           CssClass='@(IsFeatured(plan) ? "lp-btn--primary lp-btn--block" : "lp-btn--outline lp-btn--block")'
+                                           OnClick="OpenSignup" />
+                        </article>
+                    }
+                </div>
+
+                <div class="lp-local lp-reveal">
+                    <i class="fa fa-money-bill-transfer"></i>
+                    <div>
+                        <strong>@Localizer["Lp_LocalTitle"]</strong>
+                        <span>@Localizer["Lp_LocalText"]</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="lp-section" id="tutorial">
+        <div class="lp-wrap">
+            <div class="lp-head lp-reveal">
+                <span class="lp-kicker">@Localizer["Lp_NavTutorial"]</span>
+                <h2>@Localizer["Lp_TutorialTitle"]</h2>
+            </div>
+            <div class="lp-video lp-reveal">
+                @* YouTube se carga solo cuando piden ver el video *@
+                @if (ShowVideo)
+                {
+                    <iframe src="https://www.youtube.com/embed/videoseries?list=PLYmt0-3SMvPg&autoplay=1" title="Tamx"
+                            allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+                }
+                else
+                {
+                    <img src="img/tour/panel.jpg" alt="Tamx" loading="lazy" />
+                    <LandingButton Text="@Localizer["Lp_Videos"]" Icon="fa fa-play" CssClass="lp-btn--primary lp-btn--lg lp-video__play" OnClick="PlayVideo" />
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="lp-cta" id="contacto">
+        <div class="lp-wrap lp-reveal">
+            <h2>@Localizer["Lp_CtaTitle"]</h2>
+            <p>@Localizer["Lp_CtaText"]</p>
+            <div class="lp-cta__actions">
+                <LandingButton Text="@Localizer["Lp_CreateFree"]" Icon="fa fa-rocket" CssClass="lp-btn--light lp-btn--lg" OnClick="OpenSignup" />
+                @if (!string.IsNullOrWhiteSpace(Landing?.SalesPhone))
+                {
+                    <LandingButton Text="@Localizer["Lp_Whatsapp"]" Icon="fab fa-whatsapp" CssClass="lp-btn--whatsapp lp-btn--lg" OnClick="OpenWhatsappAsync" />
+                }
+                <LandingButton Text="@Localizer["Lp_Email"]" Icon="fa fa-envelope" CssClass="lp-btn--ghost lp-btn--lg" OnClick="OpenEmailAsync" />
+                <LandingButton Text="@Localizer["Lp_Videos"]" Icon="fab fa-youtube" CssClass="lp-btn--ghost lp-btn--lg" OnClick="OpenVideosAsync" />
+            </div>
+        </div>
+    </section>
+
+    <footer class="lp-footer">
+        <div class="lp-wrap">
+            <span class="lp-logo">Tam<em>x</em></span>
+            <span>© @DateTime.Today.Year Nexxtplanet LLC</span>
+            <a href="https://nexxtplanet.net" target="_blank" rel="noopener">nexxtplanet.net</a>
+        </div>
+    </footer>
+
+    @if (ShowSignup)
+    {
+        <SignupPanel OnClose="CloseSignup" OnLogin="GoToLogin" />
+    }
+</div>

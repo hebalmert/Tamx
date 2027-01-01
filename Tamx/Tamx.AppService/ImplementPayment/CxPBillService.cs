@@ -1,3 +1,4 @@
+using Tamx.DomainLogic.EntitiesPortalDTO;
 using Tamx.AppInfra;
 using Tamx.AppInfra.ErrorHandling;
 using Tamx.AppInfra.Extensions;
@@ -220,7 +221,7 @@ public class CxPBillService : ICxPBillService
         }
     }
 
-    public async Task<ActionResponse<IEnumerable<CxPBill>>> GetMyAsync(
+    public async Task<ActionResponse<IEnumerable<TechBillDTO>>> GetMyAsync(
         PaginationDTO pagination,
         string username)
     {
@@ -233,7 +234,7 @@ public class CxPBillService : ICxPBillService
 
             if (!technicianId.HasValue)
             {
-                return Fail<IEnumerable<CxPBill>>(nameof(Resource.Generic_AuthIdFail));
+                return Fail<IEnumerable<TechBillDTO>>(nameof(Resource.Generic_AuthIdFail));
             }
 
             var query = _context.CxPBills
@@ -260,11 +261,11 @@ public class CxPBillService : ICxPBillService
                 .Paginate(pagination)
                 .ToListAsync();
 
-            return Success<IEnumerable<CxPBill>>(result);
+            return Success<IEnumerable<TechBillDTO>>(result.Select(bill => ToDto(bill)).ToList());
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<IEnumerable<CxPBill>>(exception);
+            return await _errors.HandleErrorAsync<IEnumerable<TechBillDTO>>(exception);
         }
     }
 
@@ -307,7 +308,7 @@ public class CxPBillService : ICxPBillService
         }
     }
 
-    public async Task<ActionResponse<CxPBill>> GetMyAsync(Guid id, string username)
+    public async Task<ActionResponse<TechBillDTO>> GetMyAsync(Guid id, string username)
     {
         try
         {
@@ -318,7 +319,7 @@ public class CxPBillService : ICxPBillService
 
             if (!technicianId.HasValue)
             {
-                return Fail<CxPBill>(nameof(Resource.Generic_AuthIdFail));
+                return Fail<TechBillDTO>(nameof(Resource.Generic_AuthIdFail));
             }
 
             CxPBill? result = await _context.CxPBills
@@ -330,13 +331,54 @@ public class CxPBillService : ICxPBillService
                     && item.TechnicianId == technicianId.Value);
 
             return result == null
-                ? Fail<CxPBill>(nameof(Resource.Generic_IdNotFound))
-                : Success(result);
+                ? Fail<TechBillDTO>(nameof(Resource.Generic_IdNotFound))
+                : Success(ToDto(result));
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<CxPBill>(exception);
+            return await _errors.HandleErrorAsync<TechBillDTO>(exception);
         }
+    }
+
+    public async Task<ActionResponse<byte[]>> GetMyTicketAsync(Guid id, Guid? paymentId, int offsetMinutes, string username)
+    {
+        //Primero se confirma que el pago es de este tecnico
+        ActionResponse<TechBillDTO> bill = await GetMyAsync(id, username);
+        if (!bill.WasSuccess)
+        {
+            return new ActionResponse<byte[]> { WasSuccess = false, Message = bill.Message };
+        }
+
+        return await _tickets.GetAsync(id, paymentId, offsetMinutes, username);
+    }
+
+    private static TechBillDTO ToDto(CxPBill bill)
+    {
+        return new TechBillDTO
+        {
+            CxPBillId = bill.CxPBillId,
+            DateCreated = bill.DateCreated,
+            PaymentOrderNumber = bill.PaymentOrderNumber,
+            WorkOrderNumber = bill.WorkOrderNumber,
+            ServiceName = bill.ServiceName,
+            TechnicianName = bill.TechnicianName,
+            Total = bill.Total,
+            Balance = bill.Balance,
+            Paid = bill.Paid,
+            CxPBillDetails = (bill.CxPBillDetails ?? [])
+                .Select(payment => new TechBillPaymentDTO
+                {
+                    CxPBillDetailId = payment.CxPBillDetailId,
+                    DateCreated = payment.DateCreated,
+                    PaymentMethod = payment.PaymentMethod,
+                    Reference = payment.Reference,
+                    Comment = payment.Comment,
+                    PreviousBalance = payment.PreviousBalance,
+                    PaymentAmount = payment.PaymentAmount,
+                    RemainingBalance = payment.RemainingBalance
+                })
+                .ToList()
+        };
     }
 
     private async Task<User?> GetCorporateUserAsync(string username)

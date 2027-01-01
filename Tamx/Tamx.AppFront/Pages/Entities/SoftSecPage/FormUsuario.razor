@@ -47,9 +47,9 @@
                 <div class="col-12">
                     <label class="field-label">@Localizer[nameof(Resource.Phone)]</label>
                     <div class="phone-row">
-                        <InputText class="form-control field" placeholder="+57" maxlength="6" @bind-Value="Usuario.CodeCountry" />
-                        <InputText class="form-control field" placeholder="300" maxlength="6" @bind-Value="Usuario.CodeNumber" />
-                        <InputText class="form-control field" placeholder="3675815" @bind-Value="Usuario.PhoneNumber" />
+                        <InputText class="form-control field" placeholder="@Localizer[nameof(Resource.Phone_CountryHint)]" maxlength="6" @bind-Value="Usuario.CodeCountry" />
+                        <InputText class="form-control field" placeholder="@Localizer[nameof(Resource.Phone_AreaHint)]" maxlength="6" @bind-Value="Usuario.CodeNumber" />
+                        <InputText class="form-control field" placeholder="@Localizer[nameof(Resource.Phone_NumberHint)]" @bind-Value="Usuario.PhoneNumber" />
                     </div>
                     <ValidationMessage For="@(() => Usuario.PhoneNumber)" />
                 </div>

@@ -10,4 +10,5 @@ public class ScheduleEventDTO
     public bool IsAllDay { get; set; } = true;
     public string Status { get; set; } = string.Empty;
     public string Color { get; set; } = string.Empty;
+    public string TextColor { get; set; } = "#FFFFFF";
 }

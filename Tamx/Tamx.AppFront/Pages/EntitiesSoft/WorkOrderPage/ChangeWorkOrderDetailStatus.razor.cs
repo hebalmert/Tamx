@@ -27,6 +27,9 @@ public partial class ChangeWorkOrderDetailStatus
     private IStringLocalizer<Resource> Localizer { get; set; } = null!;
 
     [Parameter]
+    public int InitialTab { get; set; } = 1;
+
+    [Parameter]
     public Guid WorkOrderDetailId { get; set; }
 
     [Parameter]
@@ -90,6 +93,7 @@ public partial class ChangeWorkOrderDetailStatus
 
     protected override async Task OnInitializedAsync()
     {
+        SelectedTab = InitialTab;
         Model.WorkOrderDetailId = WorkOrderDetailId;
         Model.Status = CurrentStatus;
 

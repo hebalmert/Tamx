@@ -1,0 +1,37 @@
+@if (Usage is not null)
+{
+    <div class="plan-usage">
+        <div class="plan-usage__plan">
+            <span>@Localizer["Plan_Yours"]</span>
+            <strong>@Usage.PlanName</strong>
+            <small class="@(Usage.DaysLeft <= 10 ? "is-late" : "")">
+                @string.Format(Localizer["Plan_Expires"], Usage.DateEnd.ToString("dd/MM/yyyy"), Usage.DaysLeft)
+            </small>
+        </div>
+
+        <div class="plan-usage__meter">
+            <span>@Localizer["Plan_Vehicles"]</span>
+            <strong>@UsedOf(Usage.Vehicles, Usage.VehicleLimit)</strong>
+            <div class="plan-usage__bar"><i style="width:@Percent(Usage.Vehicles, Usage.VehicleLimit)%"></i></div>
+        </div>
+
+        <div class="plan-usage__meter">
+            <span>@Localizer["Plan_Workshops"]</span>
+            <strong>@UsedOf(Usage.Workshops, Usage.WorkshopLimit)</strong>
+            <div class="plan-usage__bar"><i style="width:@Percent(Usage.Workshops, Usage.WorkshopLimit)%"></i></div>
+        </div>
+
+        <AuthorizeView Roles="Administrator">
+            <div class="plan-usage__actions">
+                <small>@Localizer["Lp_LocalTitle"]</small>
+                <div class="d-flex gap-2 flex-wrap">
+                    @if (!string.IsNullOrWhiteSpace(Usage.SalesPhone))
+                    {
+                        <ButtonFormSaveOnClick Icon="fab fa-whatsapp" TooTip="WhatsApp" CssClass="btn-gradient-green" Style="width:auto" OnClick="RequestByWhatsappAsync" />
+                    }
+                    <ButtonFormSaveOnClick Icon="fa fa-envelope" TooTip="@Localizer["Plan_RequestPayment"]" Style="width:auto" OnClick="RequestByEmailAsync" />
+                </div>
+            </div>
+        </AuthorizeView>
+    </div>
+}

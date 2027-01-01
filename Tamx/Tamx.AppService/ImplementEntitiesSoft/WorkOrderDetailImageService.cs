@@ -54,6 +54,9 @@ public class WorkOrderDetailImageService : IWorkOrderDetailImageService
             if (user == null)
                 return Fail<IEnumerable<WorkOrderDetailImage>>(nameof(Resource.Generic_AuthIdFail));
 
+            if (!await CanAccessAsync(workOrderDetailId, user))
+                return Fail<IEnumerable<WorkOrderDetailImage>>(nameof(Resource.Generic_IdNotFound));
+
             var images = await _context.WorkOrderDetailImages
                 .AsNoTracking()
                 .Where(image => image.WorkOrderDetailId == workOrderDetailId
@@ -87,7 +90,7 @@ public class WorkOrderDetailImageService : IWorkOrderDetailImageService
 
         var detail = await GetEditableDetailAsync(model.WorkOrderDetailId, user.CorporationId!.Value);
 
-        if (detail == null)
+        if (detail == null || !await CanAccessAsync(detail.WorkOrderDetailId, user))
             return Fail<WorkOrderDetailImage>(nameof(Resource.Generic_IdNotFound));
 
         // Maximo 2 fotos por tipo (2 del antes y 2 del despues) en cada item de la orden.
@@ -152,7 +155,7 @@ public class WorkOrderDetailImageService : IWorkOrderDetailImageService
 
         var detail = await GetEditableDetailAsync(image.WorkOrderDetailId, user.CorporationId!.Value);
 
-        if (detail == null)
+        if (detail == null || !await CanAccessAsync(detail.WorkOrderDetailId, user))
             return Fail<bool>(nameof(Resource.Generic_IdNotFound));
 
         await _transaction.BeginTransactionAsync();
@@ -170,6 +173,21 @@ public class WorkOrderDetailImageService : IWorkOrderDetailImageService
             await _transaction.RollbackTransactionAsync();
             return await _errors.HandleErrorAsync<bool>(exception);
         }
+    }
+
+    // Un tecnico solo entra a sus propios servicios; el personal del taller a todos.
+    private async Task<bool> CanAccessAsync(Guid workOrderDetailId, User user)
+    {
+        bool isTechnician = await _context.UserRoleDetails.AnyAsync(role =>
+            role.UserId == user.Id
+            && role.UserType == UserType.Technician);
+
+        if (!isTechnician) return true;
+
+        return await _context.WorkOrderDetails.AnyAsync(item =>
+            item.WorkOrderDetailId == workOrderDetailId
+            && item.CorporationId == user.CorporationId
+            && item.Technician!.UserName == user.UserName);
     }
 
     private async Task<WorkOrderDetail?> GetEditableDetailAsync(Guid workOrderDetailId, int corporationId)

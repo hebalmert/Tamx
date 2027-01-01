@@ -63,6 +63,12 @@ public class WorkOrder
         ? string.Empty
         : $"{VehiclePlate ?? Vehicle.Plate} - {Vehicle.Brand} {Vehicle.Model}".Trim();
 
+    //Horas estimadas escritas a mano; vacio = la suma de los servicios
+    public int? EstimatedHours { get; set; }
+
+    //Momento en que se empezo a trabajar: desde ahi ocupa un puesto
+    public DateTime? StartedDate { get; set; }
+
     //Taller al que pertenece
     public Guid? WorkshopId { get; set; }
     public Workshop? Workshop { get; set; }

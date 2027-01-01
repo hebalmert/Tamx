@@ -3,7 +3,7 @@
 <div class="modal fade show d-block"
      tabindex="-1"
      style="background-color: rgba(0,0,0,0.5); z-index: 1055;">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content tamx-modal-content position-relative">
             <StandardModalHeader Title="@Title"
                                  OnClose="Return" />
@@ -19,6 +19,7 @@
                 <FormWorkOrderDetail Detail="Model"
                                      FormData="FormData"
                                      IsSaving="IsSaving"
+                                     OrderInfo="@OrderInfo"
                                      OnSubmit="Create"
                                      ReturnAction="Return" />
             }

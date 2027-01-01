@@ -24,6 +24,9 @@ public partial class EditWorkOrderDetail
     [Parameter]
     public string? Title { get; set; }
 
+    [Parameter]
+    public string? OrderInfo { get; set; }
+
     private WorkOrderDetail? Model;
     private WorkOrderDetailFormDataDTO? FormData;
     private bool IsSaving;

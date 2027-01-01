@@ -1,3 +1,4 @@
+using Tamx.DomainLogic.EntitiesPortalDTO;
 using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.EntitiesSoftDTO;
 using Tamx.DomainLogic.ModelUtility;
@@ -39,7 +40,7 @@ public interface IWorkOrderDetailServiceX
         WorkOrderDetailStatusUpdateDTO model,
         string username);
 
-    Task<ActionResponse<IEnumerable<WorkOrderDetail>>> GetMyJobsAsync(
+    Task<ActionResponse<IEnumerable<TechJobDTO>>> GetMyJobsAsync(
         PaginationDTO pagination,
         string username);
 

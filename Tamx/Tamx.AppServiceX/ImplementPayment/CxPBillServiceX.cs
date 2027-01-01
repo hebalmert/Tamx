@@ -1,3 +1,4 @@
+using Tamx.DomainLogic.EntitiesPortalDTO;
 using Tamx.AppService.InterfacesPayment;
 using Tamx.AppServiceX.InterfacePayment;
 using Tamx.Domain.EntitiesPayment;
@@ -39,14 +40,14 @@ public class CxPBillServiceX : ICxPBillServiceX
         return _service.PayAsync(model, username);
     }
 
-    public Task<ActionResponse<IEnumerable<CxPBill>>> GetMyAsync(
+    public Task<ActionResponse<IEnumerable<TechBillDTO>>> GetMyAsync(
         PaginationDTO pagination,
         string username)
     {
         return _service.GetMyAsync(pagination, username);
     }
 
-    public Task<ActionResponse<CxPBill>> GetMyAsync(Guid id, string username)
+    public Task<ActionResponse<TechBillDTO>> GetMyAsync(Guid id, string username)
     {
         return _service.GetMyAsync(id, username);
     }
@@ -55,5 +56,10 @@ public class CxPBillServiceX : ICxPBillServiceX
         string username)
     {
         return _service.GetMySummaryAsync(username);
+    }
+
+    public Task<ActionResponse<byte[]>> GetMyTicketAsync(Guid id, Guid? paymentId, int offsetMinutes, string username)
+    {
+        return _service.GetMyTicketAsync(id, paymentId, offsetMinutes, username);
     }
 }

@@ -1,0 +1,12 @@
+@* Boton de la pagina publica. Plano, como el resto de la familia *@
+<button type="@Type" class="lp-btn @CssClass" disabled="@(Disabled || IsBusy)" @onclick="OnClick">
+    @if (IsBusy)
+    {
+        <span class="spinner-border spinner-border-sm"></span>
+    }
+    else if (!string.IsNullOrEmpty(Icon))
+    {
+        <i class="@Icon"></i>
+    }
+    <span>@Text</span>
+</button>

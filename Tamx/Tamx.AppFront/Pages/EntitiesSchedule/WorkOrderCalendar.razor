@@ -4,12 +4,19 @@
 
 <PageTitle>@Localizer[nameof(Resource.WorkOrderCalendar)]</PageTitle>
 
-<div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
-    <h3 class="mb-4">
-        @Localizer[nameof(Resource.WorkOrderCalendar)]
-    </h3>
+<div class="container pt-4">
+    <IndexBanner Icon="fa fa-calendar-days"
+                 Title="@Localizer[nameof(Resource.WorkOrderCalendar)]"
+                 Description="@Localizer[nameof(Resource.Calendar_WorkshopDesc)]" />
 
-    <TamxCalendar Endpoint="/api/v1/schedule/workorders"
-                   SourceRoute="/workorders/details"
-                   OnEventSelected="ShowWorkOrderSummaryAsync" />
+    <div class="card p-4 mb-5 tamx-index-card">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge rounded-pill px-3 py-2" style="background:#1d55b0;color:#fff">@EnumMultilLanguage.GetLocalizedName(WorkOrderStatus.InProgress)</span>
+            <span class="badge rounded-pill px-3 py-2" style="background:#6b3fa0;color:#fff">@EnumMultilLanguage.GetLocalizedName(WorkOrderStatus.Done)</span>
+        </div>
+
+        <TamxCalendar Endpoint="/api/v1/schedule/workorders"
+                      SourceRoute="/workorders/details"
+                      OnEventSelected="ShowWorkOrderSummaryAsync" />
+    </div>
 </div>

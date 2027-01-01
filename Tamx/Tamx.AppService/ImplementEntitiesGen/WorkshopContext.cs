@@ -40,6 +40,13 @@ public class WorkshopContext : IWorkshopContext
             .FirstOrDefaultAsync();
     }
 
+    public async Task<Guid?> LimitIdAsync(User user)
+    {
+        if (_http.HttpContext?.User.IsInRole("Administrator") == true) return null;
+
+        return await CurrentIdAsync(user);
+    }
+
     private async Task<Guid?> AssignedIdAsync(User user)
     {
         Guid? id = await _context.Usuarios

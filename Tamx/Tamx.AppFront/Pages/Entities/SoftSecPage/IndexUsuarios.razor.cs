@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
+using Tamx.AppFront.Helper.EnumMultilLanguage;
 using Tamx.Domain.EntitesSoftSec;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
@@ -17,6 +18,7 @@ public partial class IndexUsuarios
     [Inject] private ModalService _modalService { get; set; } = null!;
     [Inject] private SweetAlertService _sweetAlert { get; set; } = null!;
     [Inject] private HttpResponseHandler _responseHandler { get; set; } = null!;
+    [Inject] private IEnumMultilLanguageService EnumMultilLanguage { get; set; } = null!;
 
     private string Filter { get; set; } = string.Empty;
 
@@ -36,6 +38,9 @@ public partial class IndexUsuarios
         }
     }
 
+
+    private string RoleNames(Usuario usuario) =>
+        string.Join(", ", (usuario.UsuarioRoles ?? []).Select(role => EnumMultilLanguage.GetLocalizedName(role.UserType)));
 
     private async Task SelectedPage(int page)
     {

@@ -130,7 +130,8 @@ public partial class DetailsWorkOrder
             parameters = new Dictionary<string, object>
             {
                 { "Id", id! },
-                { "Title", Localizer[nameof(Resource.WorkOrder_EditService)].Value }
+                { "Title", Localizer[nameof(Resource.WorkOrder_EditService)].Value },
+                { "OrderInfo", $"#{WorkOrder!.WorkOrderNumber}" }
             };
         }
         else
@@ -139,7 +140,8 @@ public partial class DetailsWorkOrder
             parameters = new Dictionary<string, object>
             {
                 { "WorkOrderId", Id },
-                { "Title", Localizer[nameof(Resource.WorkOrder_AddService)].Value }
+                { "Title", Localizer[nameof(Resource.WorkOrder_AddService)].Value },
+                { "OrderInfo", $"#{WorkOrder!.WorkOrderNumber}" }
             };
         }
 

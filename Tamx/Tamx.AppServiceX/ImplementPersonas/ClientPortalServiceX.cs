@@ -1,3 +1,4 @@
+using Tamx.DomainLogic.EntitiesPortalDTO;
 using Tamx.AppService.InterfacePersonas;
 using Tamx.AppServiceX.InterfacePersonas;
 using Tamx.Domain.EntitiesSoft;
@@ -17,14 +18,14 @@ public class ClientPortalServiceX : IClientPortalServiceX
         _service = service;
     }
 
-    public Task<ActionResponse<IEnumerable<CxCBill>>> GetBillsAsync(
+    public Task<ActionResponse<IEnumerable<PortalBillDTO>>> GetBillsAsync(
         PaginationDTO pagination,
         string username)
     {
         return _service.GetBillsAsync(pagination, username);
     }
 
-    public Task<ActionResponse<CxCBill>> GetBillAsync(Guid id, string username)
+    public Task<ActionResponse<PortalBillDTO>> GetBillAsync(Guid id, string username)
     {
         return _service.GetBillAsync(id, username);
     }
@@ -34,23 +35,28 @@ public class ClientPortalServiceX : IClientPortalServiceX
         return _service.GetSummaryAsync(username);
     }
 
-    public Task<ActionResponse<IEnumerable<WorkOrder>>> GetWorkOrdersAsync(
+    public Task<ActionResponse<IEnumerable<PortalOrderDTO>>> GetWorkOrdersAsync(
         PaginationDTO pagination,
         string username)
     {
         return _service.GetWorkOrdersAsync(pagination, username);
     }
 
-    public Task<ActionResponse<WorkOrder>> GetWorkOrderAsync(Guid id, string username)
+    public Task<ActionResponse<PortalOrderDetailDTO>> GetWorkOrderAsync(Guid id, string username)
     {
         return _service.GetWorkOrderAsync(id, username);
     }
 
-    public Task<ActionResponse<IEnumerable<WorkOrderDetailImage>>> GetDetailImagesAsync(
+    public Task<ActionResponse<IEnumerable<PortalImageDTO>>> GetDetailImagesAsync(
         Guid workOrderDetailId,
         WorkOrderImageType imageType,
         string username)
     {
         return _service.GetDetailImagesAsync(workOrderDetailId, imageType, username);
+    }
+
+    public Task<ActionResponse<byte[]>> GetTicketAsync(Guid id, Guid? paymentId, int offsetMinutes, string username)
+    {
+        return _service.GetTicketAsync(id, paymentId, offsetMinutes, username);
     }
 }

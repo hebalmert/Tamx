@@ -74,7 +74,7 @@ public partial class IdleLogout : IAsyncDisposable
         isLoggingOut = true;
 
         await _loginService.LogoutAsync();
-        Navigation.NavigateTo("/", forceLoad: true);
+        Navigation.NavigateTo("/login", forceLoad: true);
     }
 
     public async ValueTask DisposeAsync()

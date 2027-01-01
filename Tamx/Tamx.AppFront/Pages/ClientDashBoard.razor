@@ -1,18 +1,19 @@
 @page "/client-dashboard"
 @attribute [Authorize(Roles = "Client")]
 @layout MainLayout
+@inject IStringLocalizer<Resource> Localizer
 
-<PageTitle>Client Dashboard</PageTitle>
+<PageTitle>@Localizer[nameof(Resource.Nav_ClientPortal)]</PageTitle>
 
 <section class="client-dashboard">
     <div class="client-dashboard__header">
         <div>
-            <p class="client-dashboard__eyebrow">Portal Cliente</p>
-            <h1>Mi Servicio</h1>
+            <p class="client-dashboard__eyebrow">@Localizer[nameof(Resource.Nav_ClientPortal)]</p>
+            <h1>@Localizer[nameof(Resource.ClientDash_Title)]</h1>
         </div>
         <span class="client-dashboard__status">
             <i class="fa fa-circle-check"></i>
-            Activo
+            @Localizer[nameof(Resource.Active)]
         </span>
     </div>
 
@@ -20,9 +21,9 @@
         <div class="client-card client-card--service">
             <a href="/client-workorders" class="client-card__link">
                 <div class="client-card__content">
-                    <span class="client-card__label">Trabajos</span>
-                    <h2>Mis órdenes</h2>
-                    <p>Consulta el estado, vehículo y avance de tus servicios.</p>
+                    <span class="client-card__label">@Localizer[nameof(Resource.ClientDash_Jobs)]</span>
+                    <h2>@Localizer[nameof(Resource.ClientDash_Orders)]</h2>
+                    <p>@Localizer[nameof(Resource.ClientDash_OrdersDesc)]</p>
                 </div>
                 <i class="fa fa-car-side client-card__icon"></i>
             </a>
@@ -31,9 +32,9 @@
         <div class="client-card client-card--billing">
             <a href="/client-bills" class="client-card__link">
                 <div class="client-card__content">
-                    <span class="client-card__label">Facturación</span>
-                    <h2>Pagos y saldo</h2>
-                    <p>Consulta cuentas pendientes, pagos realizados y su historial.</p>
+                    <span class="client-card__label">@Localizer[nameof(Resource.Dash_InvoicingLabel)]</span>
+                    <h2>@Localizer[nameof(Resource.ClientDash_Balance)]</h2>
+                    <p>@Localizer[nameof(Resource.ClientDash_BalanceDesc)]</p>
                 </div>
                 <i class="fa fa-file-invoice-dollar client-card__icon"></i>
             </a>
@@ -42,9 +43,9 @@
         <div class="client-card client-card--support">
             <a href="/client-workorder-calendar" class="client-card__link">
             <div class="client-card__content">
-                <span class="client-card__label">Información</span>
-                <h2>Agenda del servicio</h2>
-                <p>Consulta las fechas de entrega de tus vehículos.</p>
+                <span class="client-card__label">@Localizer[nameof(Resource.ClientDash_Info)]</span>
+                <h2>@Localizer[nameof(Resource.ClientDash_Schedule)]</h2>
+                <p>@Localizer[nameof(Resource.ClientDash_ScheduleDesc)]</p>
             </div>
             <i class="fa fa-calendar-days client-card__icon"></i>
             </a>

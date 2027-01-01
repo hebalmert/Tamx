@@ -1,28 +1,38 @@
-@page "/technician-jobs"
+﻿@page "/technician-jobs"
 @layout MainLayout
 @attribute [Authorize(Roles = "Technician")]
 
-<div class="container-fluid pt-4">
-    <div class="card shadow-lg p-4 mb-5" style="border-radius:12px;">
-        <h3>@Localizer[nameof(Resource.WorkOrderDetail_MyJobs)]</h3>
+<div class="container pt-4">
+    <IndexBanner Icon="fa fa-screwdriver-wrench"
+                 Title="@Localizer[nameof(Resource.WorkOrderDetail_MyJobs)]"
+                 Description="@Localizer[nameof(Resource.Tech_JobsDesc)]"
+                 Count="TotalRecords" />
 
-        <div class="row align-items-center mb-3">
-            <div class="col-md-12 d-flex justify-content-end">
-                <FilterComponent ApplyFilter="SetFilterValue" />
+    <div class="card p-4 mb-5 tamx-index-card">
+        <div class="history-stats">
+            <div class="history-stats__due">
+                <small>@GetStatusName(WorkOrderDetailStatus.Pending)</small>
+                <b>@PendingCount</b>
+            </div>
+            <div>
+                <small>@GetStatusName(WorkOrderDetailStatus.InProgress)</small>
+                <b>@InProgressCount</b>
             </div>
         </div>
 
-        <hr />
+        <div class="d-flex justify-content-end mb-3">
+            <FilterComponent ApplyFilter="SetFilterValue" />
+        </div>
 
         <GenericList MyList="Jobs">
             <Body>
                 <div class="table-responsive">
-                    <table class="table table-hover table-striped align-middle">
-                        <thead class="table-dark">
+                    <table class="table tamx-grid align-middle">
+                        <thead>
                             <tr>
                                 <th>@Localizer[nameof(Resource.WorkOrder_Number)]</th>
-                                <th>@Localizer[nameof(Resource.WorkOrder_Client)]</th>
-                                <th>Vehiculo</th>
+                                <th>@Localizer[nameof(Resource.Portal_Plate)]</th>
+                                <th>@Localizer[nameof(Resource.Portal_Vehicle)]</th>
                                 <th>@Localizer[nameof(Resource.WorkOrder_Service)]</th>
                                 <th>@Localizer[nameof(Resource.WorkOrder_DueDate)]</th>
                                 <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
@@ -32,23 +42,22 @@
                         <tbody>
                             @foreach (var item in Jobs ?? [])
                             {
-                                <tr>
-                                    <td>@item.WorkOrder?.WorkOrderNumber</td>
-                                    <td>@GetClientName(item)</td>
+                                <tr @ondblclick="() => ShowStatusModalAsync(item, 1)">
+                                    <td><strong>#@item.WorkOrder?.WorkOrderNumber</strong></td>
+                                    <td><span class="plate-tag">@(item.WorkOrder?.VehiclePlate ?? item.WorkOrder?.Vehicle?.Plate)</span></td>
                                     <td>@GetVehicleName(item)</td>
                                     <td>@item.ServiceClient?.ServiceName</td>
                                     <td>@item.WorkOrder?.DueDate.ToString("MM/dd/yyyy")</td>
+                                    <td><span class="acc-pill @GetStatusCssClass(item.Status)">@GetStatusName(item.Status)</span></td>
                                     <td>
-                                        <ButtonFormNew Icon=""
-                                                       CssClass="@GetStatusCssClass(item.Status)"
-                                                       Style="padding:0.35rem 0.65rem; width:auto; cursor:pointer;"
-                                                       TooTip="@GetStatusName(item.Status)"
-                                                       OnClick="() => ShowStatusModalAsync(item)" />
-                                    </td>
-                                    <td style="width:1px;">
-                                        <ButtonGeneric Icon="fa fa-clock-rotate-left"
-                                                       TooTip="@Localizer[nameof(Resource.History)]"
-                                                       OnClick="() => ShowHistoryAsync(item.WorkOrderDetailId)" />
+                                        <div class="row-actions">
+                                            <ButtonGeneric Icon="fa fa-right-left"
+                                                           TooTip="@Localizer[nameof(Resource.WorkOrder_ChangeStatus)]"
+                                                           OnClick="() => ShowStatusModalAsync(item, 1)" />
+                                            <ButtonGeneric Icon="fa fa-camera"
+                                                           TooTip="@Localizer[nameof(Resource.Portal_Photos)]"
+                                                           OnClick="() => ShowStatusModalAsync(item, 2)" />
+                                        </div>
                                     </td>
                                 </tr>
                             }
@@ -57,8 +66,6 @@
                 </div>
             </Body>
         </GenericList>
-
-        <hr />
 
         <Pagination CurrentPage="CurrentPage"
                     SelectedPage="SelectedPage"

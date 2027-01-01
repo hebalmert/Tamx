@@ -53,7 +53,7 @@ public partial class FormRemoval
 
         if (IsLocked) return;
 
-        var sources = await Repository.GetAsync<List<GuidItemModel>>($"{BaseUrl}/targetStoragesCombo/{Guid.Empty}");
+        var sources = await Repository.GetAsync<List<GuidItemModel>>($"{BaseUrl}/removalStoragesCombo");
         if (await Responses.HandleErrorAsync(sources)) return;
         Sources = sources.Response;
     }

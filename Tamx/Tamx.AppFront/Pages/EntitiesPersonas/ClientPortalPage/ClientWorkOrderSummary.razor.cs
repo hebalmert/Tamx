@@ -1,7 +1,7 @@
 using Tamx.AppFront.GenericModel;
 using Tamx.AppFront.Helper;
 using Tamx.AppFront.Helper.EnumMultilLanguage;
-using Tamx.Domain.EntitiesSoft;
+using Tamx.DomainLogic.EntitiesPortalDTO;
 using Tamx.DomainLogic.EnumTypes;
 using Tamx.HttpService;
 using Tamx.xLanguage.Resources;
@@ -33,14 +33,14 @@ public partial class ClientWorkOrderSummary
     [Parameter]
     public string? Title { get; set; }
 
-    private WorkOrder? WorkOrder;
+    private PortalOrderDetailDTO? WorkOrder;
     private bool IsLoading = true;
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            var response = await Repository.GetAsync<WorkOrder>(
+            var response = await Repository.GetAsync<PortalOrderDetailDTO>(
                 $"/api/v1/clientportal/workorders/{WorkOrderId}");
 
             if (!await Responses.HandleErrorAsync(response))
@@ -59,17 +59,6 @@ public partial class ClientWorkOrderSummary
         return Modal.CloseAsync(ModalResult.Cancel());
     }
 
-    private string GetVehicleName()
-    {
-        return WorkOrder?.VehicleLabel ?? string.Empty;
-    }
-
-    private string GetDateCreated()
-    {
-        return WorkOrder?.DateCreated?.ToLocalTime().ToString("MM/dd/yyyy HH:mm")
-            ?? string.Empty;
-    }
-
     private string GetWorkOrderStatusName(WorkOrderStatus status)
     {
         return EnumMultilLanguage.GetLocalizedName(status);
@@ -80,34 +69,18 @@ public partial class ClientWorkOrderSummary
         return EnumMultilLanguage.GetLocalizedName(status);
     }
 
-    private static string GetWorkOrderStatusCssClass(WorkOrderStatus status)
+    private static string GetStatusCss(WorkOrderStatus status)
     {
         return status switch
         {
-            WorkOrderStatus.Draft => "badge bg-secondary fs-6",
-            WorkOrderStatus.Received => "badge bg-warning text-dark fs-6",
-            WorkOrderStatus.Testing => "badge bg-info text-dark fs-6",
-            WorkOrderStatus.InProgress => "badge bg-primary fs-6",
-            WorkOrderStatus.Done => "badge bg-success fs-6",
-            WorkOrderStatus.Cancelled => "badge bg-dark fs-6",
-            _ => "badge bg-secondary fs-6"
+            WorkOrderStatus.Done => "is-on",
+            WorkOrderStatus.Cancelled => "is-off",
+            _ => "is-pending"
         };
     }
 
-    private static string GetDetailStatusCssClass(WorkOrderDetailStatus status)
+    private static string GetDetailStatusCss(WorkOrderDetailStatus status)
     {
-        return status switch
-        {
-            WorkOrderDetailStatus.Pending => "badge bg-warning text-dark",
-            WorkOrderDetailStatus.InProgress => "badge bg-primary",
-            WorkOrderDetailStatus.Testing => "badge bg-info text-dark",
-            WorkOrderDetailStatus.Done => "badge bg-success",
-            _ => "badge bg-secondary"
-        };
-    }
-
-    private static string ToLocalDate(DateTime date)
-    {
-        return date.ToLocalTime().ToString("MM/dd/yyyy HH:mm");
+        return status == WorkOrderDetailStatus.Done ? "is-on" : "is-pending";
     }
 }

@@ -1,4 +1,6 @@
 using Tamx.xLanguage.Resources;
+using Tamx.AppFront.Helper.EnumMultilLanguage;
+using Tamx.DomainLogic.EnumTypes;
 using Tamx.AppFront.GenericModel;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
@@ -12,6 +14,9 @@ public partial class WorkOrderCalendar
 
     [Inject]
     private IStringLocalizer<Resource> Localizer { get; set; } = null!;
+
+    [Inject]
+    private IEnumMultilLanguageService EnumMultilLanguage { get; set; } = null!;
 
     private Task ShowWorkOrderSummaryAsync(Guid workOrderId)
     {

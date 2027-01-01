@@ -29,6 +29,8 @@ public class SeedDb
         await RunSeedStepAsync("Roles", CheckRolesAsync);
         await RunSeedStepAsync("Countries", CheckCountries);
         await RunSeedStepAsync("SoftPlans", CheckSoftPlan);
+        await RunSeedStepAsync("PublicPlans", CheckPublicPlansAsync);
+        await RunSeedStepAsync("LatinCountries", CheckLatinCountriesAsync);
         await RunSeedStepAsync("Corporation", CheckCorporationAsync);
         await RunSeedStepAsync("Registers", CheckRegistersAsync);
         await RunSeedStepAsync("Workshops", CheckWorkshopsAsync);
@@ -158,6 +160,37 @@ public class SeedDb
         }
     }
 
+
+    //Los planes de la pagina publica. Se crean una sola vez; despues se editan desde Planes
+    private async Task CheckPublicPlansAsync()
+    {
+        if (await _context.SoftPlans.AnyAsync(x => x.ShowOnPage)) return;
+
+        _context.SoftPlans.AddRange(
+            new SoftPlan { Name = "Gratis", Price = 0, Meses = 3, WorkshopLimit = 1, VehicleLimit = 50, Active = true, ShowOnPage = true },
+            new SoftPlan { Name = "Básico", Price = 20, Meses = 1, WorkshopLimit = 1, VehicleLimit = 300, Active = true, ShowOnPage = true },
+            new SoftPlan { Name = "Pro", Price = 40, Meses = 1, WorkshopLimit = 3, VehicleLimit = 1500, Active = true, ShowOnPage = true },
+            new SoftPlan { Name = "Empresa", Price = 80, Meses = 1, WorkshopLimit = 10, VehicleLimit = 6000, Active = true, ShowOnPage = true });
+        await _context.SaveChangesAsync();
+    }
+
+    //Paises para el registro desde la pagina publica
+    private async Task CheckLatinCountriesAsync()
+    {
+        string[] names =
+        [
+            "Argentina", "Bolivia", "Brasil", "Chile", "Colombia", "Costa Rica", "Cuba", "Ecuador", "El Salvador",
+            "Guatemala", "Honduras", "México", "Nicaragua", "Panamá", "Paraguay", "Perú", "Puerto Rico",
+            "República Dominicana", "Uruguay", "Venezuela"
+        ];
+
+        List<string> saved = await _context.Countries.Select(x => x.Name).ToListAsync();
+
+        _context.Countries.AddRange(names
+            .Where(name => !saved.Contains(name, StringComparer.OrdinalIgnoreCase))
+            .Select(name => new Country { Name = name }));
+        await _context.SaveChangesAsync();
+    }
 
     private async Task CheckCorporationAsync()
     {

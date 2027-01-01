@@ -69,6 +69,7 @@ builder.Services.AddSweetAlert2();
 
 //Para manejar los Modales como MudBlazor
 builder.Services.AddScoped<ModalService>();
+builder.Services.AddScoped<WorkshopNotifier>();
 
 //Para manejar valor de session por la aplicacion
 builder.Services.AddScoped<ISessionServiceModel<SessionModelDTO>, SessionServiceModel<SessionModelDTO>>();

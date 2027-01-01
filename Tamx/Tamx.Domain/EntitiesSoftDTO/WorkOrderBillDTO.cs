@@ -44,6 +44,8 @@ public class PartAvailabilityDTO
 {
     public List<PartStorageDTO> Storages { get; set; } = [];
     public List<IntItemModel> Prices { get; set; } = [];
+    //Precio con impuesto de cada nivel, en el mismo orden de Prices
+    public List<decimal> UnitTotals { get; set; } = [];
     public string? Warning { get; set; }
 }
 

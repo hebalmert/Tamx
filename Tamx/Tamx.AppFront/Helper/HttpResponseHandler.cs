@@ -55,7 +55,7 @@ public class HttpResponseHandler
                 }
 
                 await _loginService.LogoutAsync();
-                _navigationManager.NavigateTo("/");
+                _navigationManager.NavigateTo("/login");
                 break;
 
             case HttpStatusCode.Forbidden:

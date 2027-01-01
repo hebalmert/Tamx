@@ -40,7 +40,7 @@ public partial class CxPBillPaymentHistory
     [Parameter]
     public string? Title { get; set; }
 
-    //Solo la pantalla administrativa imprime; la del tecnico no
+    //Muestra el boton de imprimir recibo en cada pago
     [Parameter]
     public bool CanPrint { get; set; }
 

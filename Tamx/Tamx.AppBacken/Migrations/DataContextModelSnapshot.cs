@@ -393,6 +393,56 @@ namespace Tamx.AppBacken.Migrations
                     b.ToTable("Corporations");
                 });
 
+            modelBuilder.Entity("Tamx.Domain.Entities.CorporationConsent", b =>
+                {
+                    b.Property<Guid>("CorporationConsentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<DateTime>("AcceptedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AcceptedByEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("AcceptedByName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("AcceptedText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CorporationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceIp")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("CorporationConsentId");
+
+                    b.HasIndex("CorporationId", "Version");
+
+                    b.ToTable("CorporationConsents");
+                });
+
             modelBuilder.Entity("Tamx.Domain.Entities.Country", b =>
                 {
                     b.Property<int>("CountryId")
@@ -501,6 +551,31 @@ namespace Tamx.AppBacken.Migrations
                     b.ToTable("Managers");
                 });
 
+            modelBuilder.Entity("Tamx.Domain.Entities.PlatformSetting", b =>
+                {
+                    b.Property<int>("PlatformSettingId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PlatformSettingId"));
+
+                    b.Property<string>("SalesEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("SalesPhone")
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.Property<decimal>("UsdToCop")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("PlatformSettingId");
+
+                    b.ToTable("PlatformSettings");
+                });
+
             modelBuilder.Entity("Tamx.Domain.Entities.SoftPlan", b =>
                 {
                     b.Property<int>("SoftPlanId")
@@ -527,6 +602,15 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("ShowOnPage")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("VehicleLimit")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WorkshopLimit")
+                        .HasColumnType("int");
 
                     b.HasKey("SoftPlanId");
 
@@ -1063,6 +1147,16 @@ namespace Tamx.AppBacken.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int>("Bays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<TimeOnly>("CloseTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("time")
+                        .HasDefaultValue(new TimeOnly(18, 0, 0));
+
                     b.Property<string>("CodeCountry")
                         .HasMaxLength(6)
                         .HasColumnType("nvarchar(6)");
@@ -1077,14 +1171,33 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("DayFrom")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
+                    b.Property<int>("DayTo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(6);
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
+                    b.Property<TimeOnly>("OpenTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("time")
+                        .HasDefaultValue(new TimeOnly(8, 0, 0));
+
                     b.Property<string>("PhoneNumber")
                         .HasMaxLength(25)
                         .HasColumnType("nvarchar(25)");
+
+                    b.Property<string>("TimeZoneId")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.HasKey("WorkshopId");
 
@@ -1840,6 +1953,9 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("PaymentMethod")
+                        .HasColumnType("int");
+
                     b.Property<string>("PeriodName")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -2462,6 +2578,9 @@ namespace Tamx.AppBacken.Migrations
                     b.Property<DateTime>("DueDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("EstimatedHours")
+                        .HasColumnType("int");
+
                     b.Property<int?>("FuelLevel")
                         .HasColumnType("int");
 
@@ -2479,6 +2598,9 @@ namespace Tamx.AppBacken.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime?>("StartedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -3075,6 +3197,17 @@ namespace Tamx.AppBacken.Migrations
                     b.Navigation("SoftPlan");
                 });
 
+            modelBuilder.Entity("Tamx.Domain.Entities.CorporationConsent", b =>
+                {
+                    b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
+                        .WithMany()
+                        .HasForeignKey("CorporationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Corporation");
+                });
+
             modelBuilder.Entity("Tamx.Domain.Entities.Manager", b =>
                 {
                     b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
@@ -3234,7 +3367,7 @@ namespace Tamx.AppBacken.Migrations
                     b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
                         .WithMany()
                         .HasForeignKey("CorporationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Tamx.Domain.Entities.State", "State")
@@ -3708,7 +3841,7 @@ namespace Tamx.AppBacken.Migrations
                     b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
                         .WithMany()
                         .HasForeignKey("CorporationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Corporation");
@@ -3719,7 +3852,7 @@ namespace Tamx.AppBacken.Migrations
                     b.HasOne("Tamx.Domain.Entities.Corporation", "Corporation")
                         .WithMany()
                         .HasForeignKey("CorporationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Tamx.Domain.EntitiesSoft.ServiceCategory", "ServiceCategory")

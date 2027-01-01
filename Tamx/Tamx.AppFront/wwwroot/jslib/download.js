@@ -6,3 +6,5 @@
     link.click();
     document.body.removeChild(link);
 };
+
+window.zonaHoraria = () => Intl.DateTimeFormat().resolvedOptions().timeZone;

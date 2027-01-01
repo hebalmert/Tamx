@@ -412,6 +412,7 @@ public class WorkOrderService : IWorkOrderService
             model.UserId = user.Id;
             model.RegisterByName = $"{user.FirstName} {user.LastName}".Trim();
             model.Status = WorkOrderStatus.Draft;
+            model.StartedDate = null;
             model.VehiclePlate = vehicle.Plate;
             model.WorkshopId = await _workshops.CurrentIdAsync(user);
             model.Workshop = null;
@@ -572,6 +573,7 @@ public class WorkOrderService : IWorkOrderService
             current.VehicleId = model.VehicleId;
             current.Priority = model.Priority;
             current.DueDate = model.DueDate;
+            current.EstimatedHours = model.EstimatedHours > 0 ? model.EstimatedHours : null;
             current.Notes = model.Notes;
             current.Mileage = model.Mileage;
             current.FuelLevel = model.FuelLevel;

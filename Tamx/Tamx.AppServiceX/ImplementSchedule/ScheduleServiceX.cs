@@ -1,3 +1,4 @@
+using Tamx.DomainLogic.EntitiesPortalDTO;
 using Tamx.AppService.InterfaceSchedule;
 using Tamx.AppServiceX.InterfaceSchedule;
 using Tamx.Domain.EntitiesSchedule;
@@ -52,7 +53,7 @@ public class ScheduleServiceX : IScheduleServiceX
             username);
     }
 
-    public Task<ActionResponse<WorkOrderDetail>> GetTechnicianTaskAsync(
+    public Task<ActionResponse<TechJobDTO>> GetTechnicianTaskAsync(
         Guid workOrderDetailId,
         string username)
     {

@@ -57,9 +57,9 @@
 
             <label class="field-label">@Localizer[nameof(Resource.Phone)]</label>
             <div class="phone-row mb-2">
-                <InputText class="form-control field" placeholder="+57" maxlength="6" @bind-Value="Employee.CodeCountry" />
-                <InputText class="form-control field" placeholder="300" maxlength="6" @bind-Value="Employee.CodeNumber" />
-                <InputText class="form-control field" placeholder="3675815" maxlength="25" @bind-Value="Employee.PhoneNumber" />
+                <InputText class="form-control field" placeholder="@Localizer[nameof(Resource.Phone_CountryHint)]" maxlength="6" @bind-Value="Employee.CodeCountry" />
+                <InputText class="form-control field" placeholder="@Localizer[nameof(Resource.Phone_AreaHint)]" maxlength="6" @bind-Value="Employee.CodeNumber" />
+                <InputText class="form-control field" placeholder="@Localizer[nameof(Resource.Phone_NumberHint)]" maxlength="25" @bind-Value="Employee.PhoneNumber" />
             </div>
 
             <div class="two-fields">

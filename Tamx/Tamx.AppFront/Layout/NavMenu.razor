@@ -34,7 +34,7 @@
             <Authorized>
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="/saas-dashboard">
-                        <span class="bi bi-house-door-fill-nav-menu"></span> Home
+                        <span class="bi bi-house-door-fill-nav-menu"></span> @Localizer[nameof(Resource.Nav_Home)]
                     </NavLink>
                 </div>
             </Authorized>
@@ -44,7 +44,7 @@
             <Authorized>
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="/dashboard">
-                        <span class="bi bi-house-door-fill-nav-menu"></span> Home
+                        <span class="bi bi-house-door-fill-nav-menu"></span> @Localizer[nameof(Resource.Nav_Home)]
                     </NavLink>
                 </div>
             </Authorized>
@@ -54,7 +54,7 @@
             <Authorized>
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="/client-dashboard">
-                        <span class="bi bi-house-door-fill-nav-menu"></span> Portal Cliente
+                        <span class="bi bi-house-door-fill-nav-menu"></span> @Localizer[nameof(Resource.Nav_ClientPortal)]
                     </NavLink>
                 </div>
                 <div class="nav-item px-3">
@@ -82,7 +82,7 @@
             <Authorized>
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="/tech-dashboard">
-                        <span class="bi bi-house-door-fill-nav-menu"></span> Portal Tecnico
+                        <span class="bi bi-house-door-fill-nav-menu"></span> @Localizer[nameof(Resource.Nav_TechPortal)]
                     </NavLink>
                 </div>
                 <div class="nav-item px-3">
@@ -106,7 +106,7 @@
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="/technician-payments">
                         <span class="fa fa-money-check-dollar"></span>
-                        @Localizer[nameof(Resource.CxPBill_Title)]
+                        @Localizer[nameof(Resource.Tech_MyPayments)]
                     </NavLink>
                 </div>
             </Authorized>
@@ -126,13 +126,13 @@
                     @if (expandSubMenu1)
                     {
                         <NavLink class="nav-link text-white nav-subitem" href="/softplans">
-                            <span class="fa fa-dot nav-subicon me-2"></span> Sofplans
+                            <span class="fa fa-dot nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_SoftPlans)]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/corporations">
-                            <span class="fa fa-dot nav-subicon me-2"></span> Corporation
+                            <span class="fa fa-dot nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Corporations)]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/managers">
-                            <span class="fa fa-dot nav-subicon me-2"></span> Manager
+                            <span class="fa fa-dot nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Managers)]
                         </NavLink>
                     }
                 </div>
@@ -153,28 +153,28 @@
                     @if (expandSubMenu3)
                     {
                         <NavLink class="nav-link text-white nav-subitem" href="/zones">
-                            <span class="fa fa-map-marker-alt nav-subicon me-2"></span> Zonas
+                            <span class="fa fa-map-marker-alt nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Zones)]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/documenttypes">
-                            <span class="fa fa-file nav-subicon me-2"></span> Document Types
+                            <span class="fa fa-file nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_DocumentTypes)]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/taxes">
-                            <span class="fa fa-percent nav-subicon me-2"></span> Impuestos
+                            <span class="fa fa-percent nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Taxes)]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/registers">
                             <span class="fa fa-book nav-subicon me-2"></span> @Localizer[nameof(Resource.Register_Title)]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/emailproviders">
-                            <span class="fa fa-envelope nav-subicon me-2"></span> Setup Emails
+                            <span class="fa fa-envelope nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_EmailSetup)]
                         </NavLink>
 
                         <hr class="border-top border-light opacity-50 my-2" />
 
                         <NavLink class="nav-link text-white nav-subitem" href="/servicecategories">
-                            <span class="fa fa-concierge-bell nav-subicon me-2"></span> Categoria/Servicios
+                            <span class="fa fa-concierge-bell nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_ServiceCategories)]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/productcategories">
-                            <span class="fa fa-cubes nav-subicon me-2"></span> Categorías/Productos
+                            <span class="fa fa-cubes nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_ProductCategories)]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/suppliers">
                             <span class="fa fa-truck nav-subicon me-2"></span> @Localizer[nameof(Resource.Menu_Suppliers)]
@@ -236,13 +236,13 @@
                         </NavLink>
                         <hr class="border-top border-light opacity-50 my-2" />
                         <NavLink class="nav-link text-white nav-subitem" href="/clients">
-                            <span class="fa fa-users nav-subicon me-2"></span> Clientes
+                            <span class="fa fa-users nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Clients)]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/vehicles">
-                            <span class="fa fa-car nav-subicon me-2"></span> Vehiculos
+                            <span class="fa fa-car nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Vehicles)]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/vehicle-history">
-                            <span class="fa fa-clock-rotate-left nav-subicon me-2"></span> Historial de vehiculo
+                            <span class="fa fa-clock-rotate-left nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_VehicleHistory)]
                         </NavLink>
                     }
                 </div>
@@ -256,21 +256,21 @@
                     <button class="nav-link text-white d-flex align-items-center gap-2 w-100 nav-group"
                             @onclick="submenu7">
                         <span class="fa fa-file-invoice-dollar"></span>
-                        Finanzas
+                        @Localizer[nameof(Resource.Nav_Finance)]
                         <span class="ms-auto fa @(expandSubMenu7 ? "fa-chevron-up" : "fa-chevron-down")"></span>
                     </button>
 
                     @if (expandSubMenu7)
                     {
                         <NavLink class="nav-link text-white nav-subitem" href="/sells">
-                            <span class="fa fa-file-invoice nav-subicon me-2"></span> Facturas
+                            <span class="fa fa-file-invoice nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Invoices)]
                         </NavLink>
                         <NavLink class="nav-link text-white nav-subitem" href="/cxcbills">
-                            <span class="fa fa-cash-register nav-subicon me-2"></span> Cuentas por Cobrar
+                            <span class="fa fa-cash-register nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Receivables)]
                         </NavLink>
                         <AuthorizeView Roles="Administrator,Auxiliar,Cachier" Context="paymentAuthorizationState">
                             <NavLink class="nav-link text-white nav-subitem" href="/cxpbills">
-                                <span class="fa fa-money-check-dollar nav-subicon me-2"></span> Cuentas por Pagar
+                                <span class="fa fa-money-check-dollar nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Payables)]
                             </NavLink>
                         </AuthorizeView>
 
@@ -278,10 +278,10 @@
                             <hr class="border-top border-light opacity-50 my-2" />
 
                             <NavLink class="nav-link text-white nav-subitem" href="/employees">
-                                <span class="fa fa-id-badge nav-subicon me-2"></span> Empleados
+                                <span class="fa fa-id-badge nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Employees)]
                             </NavLink>
                             <NavLink class="nav-link text-white nav-subitem" href="/payroll">
-                                <span class="fa fa-money-bill-wave nav-subicon me-2"></span> Nomina
+                                <span class="fa fa-money-bill-wave nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Payroll)]
                             </NavLink>
                             <NavLink class="nav-link text-white nav-subitem" href="/payrollpayments">
                                 <span class="fa fa-clock-rotate-left nav-subicon me-2"></span> @Localizer[nameof(Resource.PayPayment_Title)]
@@ -302,7 +302,7 @@
                     <button class="nav-link text-white d-flex align-items-center gap-2 w-100 nav-group"
                             @onclick="submenu2">
                         <span class="fa fa-gears"></span>
-                        System Setting
+                        @Localizer[nameof(Resource.Nav_SystemSettings)]
                         <span class="ms-auto fa @(expandSubMenu2 ? "fa-chevron-up" : "fa-chevron-down")"></span>
                     </button>
 
@@ -315,13 +315,13 @@
                         <hr class="border-top border-light opacity-50 my-2" />
 
                         <NavLink class="nav-link text-white nav-subitem" href="/usuarios">
-                            <span class="fa fa-user nav-subicon me-2"></span> User
+                            <span class="fa fa-user nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Users)]
                         </NavLink>
 
                         <hr class="border-top border-light opacity-50 my-2" />
 
                         <NavLink class="nav-link text-white nav-subitem" href="/technicians">
-                            <span class="fa fa-user-tie nav-subicon me-2"></span> Tecnicos
+                            <span class="fa fa-user-tie nav-subicon me-2"></span> @Localizer[nameof(Resource.Nav_Technicians)]
                         </NavLink>
                     }
                 </div>

@@ -3,7 +3,7 @@
 }
 
 .spix-calendar {
-    height: calc(100vh - 260px);
+    height: clamp(430px, calc(100vh - 330px), 700px);
     background: #ffffff;
     border-radius: 10px;
     padding: 12px;
@@ -2121,6 +2121,10 @@ code {
     border-color: #4b5a75;
 }
 
+.product-side .side-box input.form-control::placeholder {
+    color: #8fa3c4;
+}
+
 /* Ventanas cortas (bodega): panel angosto con solo el icono */
 @media (min-width: 576px) {
     .modal-dialog.tamx-modal-compact {
@@ -2790,6 +2794,7 @@ input::-ms-clear {
 /* ===== Cambio de estado y fotos del trabajo ===== */
 .status-grid { min-height: 470px; }
 .status-current { color: #fff; font-size: 1.5rem; font-weight: 900; }
+.side-total { color: #ffd21f; }
 .status-track { display: flex; align-items: center; gap: 10px; margin: 6px 0 16px; }
 .status-track > i { color: #b9c4da; }
 .status-step { flex: 1; padding: 14px 6px; border: 2px solid #dbe2f0; border-radius: 14px; background: #fff; color: #5b6f99; font-weight: 700; }

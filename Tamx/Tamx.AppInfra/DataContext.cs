@@ -41,6 +41,8 @@ public class DataContext : IdentityDbContext<User>
     public DbSet<Manager> Managers => Set<Manager>();
     public DbSet<SoftPlan> SoftPlans => Set<SoftPlan>();
     public DbSet<Corporation> Corporations => Set<Corporation>();
+    public DbSet<CorporationConsent> CorporationConsents => Set<CorporationConsent>();
+    public DbSet<PlatformSetting> PlatformSettings => Set<PlatformSetting>();
 
 
     //EntitiesGen

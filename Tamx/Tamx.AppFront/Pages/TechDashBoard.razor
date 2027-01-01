@@ -1,72 +1,84 @@
-@page "/tech-dashboard"
+﻿@page "/tech-dashboard"
 @attribute [Authorize(Roles = "Technician")]
 @layout MainLayout
 
-<PageTitle>Tech Dashboard</PageTitle>
+<PageTitle>@Localizer[nameof(Resource.Tech_Portal)]</PageTitle>
 
-<section class="tech-dashboard">
-    <div class="tech-dashboard__header">
-        <div>
-            <p class="tech-dashboard__eyebrow">Portal Tecnico</p>
-            <h1>Mis Servicios</h1>
-        </div>
-        <span class="tech-dashboard__status">
-            <i class="fa fa-screwdriver-wrench"></i>
-            Taller activo
-        </span>
-    </div>
+<div class="container pt-4">
+    <IndexBanner Icon="fa fa-screwdriver-wrench"
+                 Title="@string.Format(Localizer[nameof(Resource.Tech_Hello)], FirstName)"
+                 Description="@Subtitle"
+                 Summary="@DateTime.Now.ToString("MM/dd/yyyy")" />
 
-    <div class="tech-dashboard__grid">
-        <div class="tech-card tech-card--agenda">
-            <a href="/technician-jobs" class="tech-card__link">
-                <div class="tech-card__content">
-                    <span class="tech-card__label">Agenda</span>
-                    <h2>Servicios asignados</h2>
-                    <p>Revisa tus trabajos asignados, prioridades y evolución de cada servicio.</p>
-                </div>
-                <i class="fa fa-calendar-check tech-card__icon"></i>
-            </a>
-        </div>
-
-        <div class="tech-card tech-card--requests">
-            <a href="/technician-calendar" class="tech-card__link">
-                <div class="tech-card__content">
-                    <span class="tech-card__label">Calendario</span>
-                    <h2>Agenda de trabajos</h2>
-                    <p>Consulta las fechas de entrega de los servicios que tienes asignados.</p>
-                </div>
-                <i class="fa fa-clipboard-list tech-card__icon"></i>
-            </a>
-        </div>
-
-        <div class="tech-card tech-card--network">
-            <a href="/technician-job-history" class="tech-card__link">
-            <div class="tech-card__content">
-                <span class="tech-card__label">Historial</span>
-                <h2>Trabajos terminados</h2>
-                <p>Consulta los servicios que has finalizado y su evolución técnica.</p>
+    <div class="card p-4 mb-5 tamx-index-card">
+        <div class="history-stats">
+            <div>
+                <small>@EnumMultilLanguage.GetLocalizedName(WorkOrderDetailStatus.Pending)</small>
+                <b>@PendingCount</b>
             </div>
-            <i class="fa fa-clock-rotate-left tech-card__icon"></i>
+            <div>
+                <small>@EnumMultilLanguage.GetLocalizedName(WorkOrderDetailStatus.InProgress)</small>
+                <b>@InProgressCount</b>
+            </div>
+            <div class="history-stats__due">
+                <small>@Localizer[nameof(Resource.Tech_ToBePaid)]</small>
+                <b>@ToBePaid.ToString("N2")</b>
+            </div>
+        </div>
+
+        <div class="tech-go-grid">
+            <a href="/technician-jobs" class="tech-go">
+                <i class="fa fa-screwdriver-wrench" aria-hidden="true"></i>
+                <h3>@Localizer[nameof(Resource.WorkOrderDetail_MyJobs)]</h3>
+                <p>@Localizer[nameof(Resource.Tech_GoJobs)]</p>
+            </a>
+            <a href="/technician-calendar" class="tech-go">
+                <i class="fa fa-calendar-days" aria-hidden="true"></i>
+                <h3>@Localizer[nameof(Resource.Tech_MyCalendar)]</h3>
+                <p>@Localizer[nameof(Resource.Tech_GoCalendar)]</p>
+            </a>
+            <a href="/technician-job-history" class="tech-go">
+                <i class="fa fa-clock-rotate-left" aria-hidden="true"></i>
+                <h3>@Localizer[nameof(Resource.Tech_History)]</h3>
+                <p>@Localizer[nameof(Resource.Tech_GoHistory)]</p>
+            </a>
+            <a href="/technician-payments" class="tech-go">
+                <i class="fa fa-hand-holding-dollar" aria-hidden="true"></i>
+                <h3>@Localizer[nameof(Resource.Tech_MyPayments)]</h3>
+                <p>@Localizer[nameof(Resource.Tech_GoPayments)]</p>
             </a>
         </div>
 
-        <div class="tech-card tech-card--payments">
-            <a href="/technician-payments" class="tech-card__link">
-                <div class="tech-card__content">
-                    <span class="tech-card__label">Pagos</span>
-                    <h2>Mis ganancias</h2>
-                    <p>Consulta lo generado por tus servicios, abonos recibidos y saldo pendiente.</p>
+        <h5 class="mt-4 mb-2">@Localizer[nameof(Resource.Tech_NextJobs)]</h5>
+
+        <GenericList MyList="Jobs">
+            <Body>
+                <div class="table-responsive">
+                    <table class="table tamx-grid align-middle">
+                        <thead>
+                            <tr>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Number)]</th>
+                                <th>@Localizer[nameof(Resource.Portal_Plate)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Service)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_DueDate)]</th>
+                                <th>@Localizer[nameof(Resource.WorkOrder_Status)]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Jobs ?? [])
+                            {
+                                <tr @ondblclick="OpenJobs">
+                                    <td><strong>#@item.WorkOrder?.WorkOrderNumber</strong></td>
+                                    <td><span class="plate-tag">@(item.WorkOrder?.VehiclePlate ?? item.WorkOrder?.Vehicle?.Plate)</span></td>
+                                    <td>@item.ServiceClient?.ServiceName</td>
+                                    <td>@item.WorkOrder?.DueDate.ToString("MM/dd/yyyy")</td>
+                                    <td><span class="acc-pill @(item.Status == WorkOrderDetailStatus.Pending ? "is-pending" : "is-on")">@EnumMultilLanguage.GetLocalizedName(item.Status)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
-                <i class="fa fa-cash-register tech-card__icon"></i>
-            </a>
-        </div>
+            </Body>
+        </GenericList>
     </div>
-
-    <div class="tech-dashboard__panel">
-        <div>
-            <h2>Como trabajar tus servicios</h2>
-            <p>Entra a <strong>Servicios asignados</strong> para registrar avances, cambiar el estado de cada reparacion y subir fotos de soporte. El cliente vera tu progreso en tiempo real.</p>
-        </div>
-        <i class="fa fa-bell"></i>
-    </div>
-</section>
+</div>

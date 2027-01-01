@@ -1,8 +1,10 @@
+using Tamx.DomainLogic.EntitiesPortalDTO;
 using Tamx.AppInfra;
 using Tamx.AppInfra.ErrorHandling;
 using Tamx.AppInfra.Extensions;
 using Tamx.AppInfra.UserHelper;
 using Tamx.AppService.InterfacePersonas;
+using Tamx.AppService.InterfacesPayment;
 using Tamx.Domain.Entities;
 using Tamx.Domain.EntitiesSoft;
 using Tamx.Domain.EntitiesPayment;
@@ -28,6 +30,7 @@ public class ClientPortalService : IClientPortalService
     private readonly HttpErrorHandler _errors;
     private readonly IStringLocalizer _localizer;
     private readonly ImgSetting _images;
+    private readonly ICxCTicketService _tickets;
 
     public ClientPortalService(
         DataContext context,
@@ -36,7 +39,8 @@ public class ClientPortalService : IClientPortalService
         IFileStorage files,
         HttpErrorHandler errors,
         IStringLocalizer localizer,
-        IOptions<ImgSetting> images)
+        IOptions<ImgSetting> images,
+        ICxCTicketService tickets)
     {
         _context = context;
         _httpContextAccessor = httpContextAccessor;
@@ -45,9 +49,10 @@ public class ClientPortalService : IClientPortalService
         _errors = errors;
         _localizer = localizer;
         _images = images.Value;
+        _tickets = tickets;
     }
 
-    public async Task<ActionResponse<IEnumerable<CxCBill>>> GetBillsAsync(
+    public async Task<ActionResponse<IEnumerable<PortalBillDTO>>> GetBillsAsync(
         PaginationDTO pagination,
         string username)
     {
@@ -60,7 +65,7 @@ public class ClientPortalService : IClientPortalService
 
             if (!clientId.HasValue)
             {
-                return Fail<IEnumerable<CxCBill>>(nameof(Resource.Generic_AuthIdFail));
+                return Fail<IEnumerable<PortalBillDTO>>(nameof(Resource.Generic_AuthIdFail));
             }
 
             var query = _context.CxCBills
@@ -95,15 +100,15 @@ public class ClientPortalService : IClientPortalService
                 bill.Sell = null;
             }
 
-            return Success<IEnumerable<CxCBill>>(result);
+            return Success<IEnumerable<PortalBillDTO>>(result.Select(bill => ToDto(bill)).ToList());
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<IEnumerable<CxCBill>>(exception);
+            return await _errors.HandleErrorAsync<IEnumerable<PortalBillDTO>>(exception);
         }
     }
 
-    public async Task<ActionResponse<CxCBill>> GetBillAsync(Guid id, string username)
+    public async Task<ActionResponse<PortalBillDTO>> GetBillAsync(Guid id, string username)
     {
         try
         {
@@ -114,7 +119,7 @@ public class ClientPortalService : IClientPortalService
 
             if (!clientId.HasValue)
             {
-                return Fail<CxCBill>(nameof(Resource.Generic_AuthIdFail));
+                return Fail<PortalBillDTO>(nameof(Resource.Generic_AuthIdFail));
             }
 
             CxCBill? bill = await _context.CxCBills
@@ -126,12 +131,12 @@ public class ClientPortalService : IClientPortalService
                     && item.ClientId == clientId.Value);
 
             return bill == null
-                ? Fail<CxCBill>(nameof(Resource.Generic_IdNotFound))
-                : Success(bill);
+                ? Fail<PortalBillDTO>(nameof(Resource.Generic_IdNotFound))
+                : Success(ToDto(bill));
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<CxCBill>(exception);
+            return await _errors.HandleErrorAsync<PortalBillDTO>(exception);
         }
     }
 
@@ -169,6 +174,15 @@ public class ClientPortalService : IClientPortalService
                     && item.ClientId == currentClientId)
             };
 
+            var orders = _context.WorkOrders.Where(item =>
+                item.CorporationId == corporationId
+                && item.ClientId == currentClientId);
+
+            summary.FinishedCount = await orders.CountAsync(item => item.Status == WorkOrderStatus.Done);
+            summary.InWorkshopCount = await orders.CountAsync(item =>
+                item.Status != WorkOrderStatus.Done
+                && item.Status != WorkOrderStatus.Cancelled);
+
             summary.TotalPaid = await _context.CxCBillDetails
                 .AsNoTracking()
                 .Where(item =>
@@ -185,7 +199,7 @@ public class ClientPortalService : IClientPortalService
         }
     }
 
-    public async Task<ActionResponse<IEnumerable<WorkOrder>>> GetWorkOrdersAsync(
+    public async Task<ActionResponse<IEnumerable<PortalOrderDTO>>> GetWorkOrdersAsync(
         PaginationDTO pagination,
         string username)
     {
@@ -198,7 +212,7 @@ public class ClientPortalService : IClientPortalService
 
             if (!clientId.HasValue)
             {
-                return Fail<IEnumerable<WorkOrder>>(nameof(Resource.Generic_AuthIdFail));
+                return Fail<IEnumerable<PortalOrderDTO>>(nameof(Resource.Generic_AuthIdFail));
             }
 
             var query = _context.WorkOrders
@@ -227,15 +241,27 @@ public class ClientPortalService : IClientPortalService
                 .Paginate(pagination)
                 .ToListAsync();
 
-            return Success<IEnumerable<WorkOrder>>(result);
+            return Success<IEnumerable<PortalOrderDTO>>(result
+                .Select(order => new PortalOrderDTO
+                {
+                    WorkOrderId = order.WorkOrderId,
+                    WorkOrderNumber = order.WorkOrderNumber,
+                    DateCreated = order.DateCreated,
+                    DueDate = order.DueDate,
+                    Status = order.Status,
+                    Plate = order.VehiclePlate ?? order.Vehicle?.Plate ?? string.Empty,
+                    Vehicle = $"{order.Vehicle?.Brand} {order.Vehicle?.Model}".Trim(),
+                    Total = order.Total
+                })
+                .ToList());
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<IEnumerable<WorkOrder>>(exception);
+            return await _errors.HandleErrorAsync<IEnumerable<PortalOrderDTO>>(exception);
         }
     }
 
-    public async Task<ActionResponse<WorkOrder>> GetWorkOrderAsync(Guid id, string username)
+    public async Task<ActionResponse<PortalOrderDetailDTO>> GetWorkOrderAsync(Guid id, string username)
     {
         try
         {
@@ -246,7 +272,7 @@ public class ClientPortalService : IClientPortalService
 
             if (!clientId.HasValue)
             {
-                return Fail<WorkOrder>(nameof(Resource.Generic_AuthIdFail));
+                return Fail<PortalOrderDetailDTO>(nameof(Resource.Generic_AuthIdFail));
             }
 
             WorkOrder? workOrder = await _context.WorkOrders
@@ -258,6 +284,9 @@ public class ClientPortalService : IClientPortalService
                     .ThenInclude(item => item.Product)
                 .Include(item => item.Details!)
                     .ThenInclude(item => item.History)
+                .Include(item => item.Parts!)
+                    .ThenInclude(item => item.Product)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(item =>
                     item.WorkOrderId == id
                     && item.CorporationId == user!.CorporationId
@@ -265,22 +294,18 @@ public class ClientPortalService : IClientPortalService
 
             if (workOrder == null)
             {
-                return Fail<WorkOrder>(nameof(Resource.Generic_IdNotFound));
+                return Fail<PortalOrderDetailDTO>(nameof(Resource.Generic_IdNotFound));
             }
 
-            // Tiempo estimado de terminado = suma de horas estimadas de los servicios de la orden.
-            workOrder.TotalEstimatedHours = workOrder.Details?
-                .Sum(detail => detail.ServiceClient?.EstimatedHours ?? 0) ?? 0;
-
-            return Success(workOrder);
+            return Success(ToDto(workOrder));
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<WorkOrder>(exception);
+            return await _errors.HandleErrorAsync<PortalOrderDetailDTO>(exception);
         }
     }
 
-    public async Task<ActionResponse<IEnumerable<WorkOrderDetailImage>>> GetDetailImagesAsync(
+    public async Task<ActionResponse<IEnumerable<PortalImageDTO>>> GetDetailImagesAsync(
         Guid workOrderDetailId,
         WorkOrderImageType imageType,
         string username)
@@ -294,7 +319,7 @@ public class ClientPortalService : IClientPortalService
 
             if (!clientId.HasValue)
             {
-                return Fail<IEnumerable<WorkOrderDetailImage>>(nameof(Resource.Generic_AuthIdFail));
+                return Fail<IEnumerable<PortalImageDTO>>(nameof(Resource.Generic_AuthIdFail));
             }
 
             bool owned = await _context.WorkOrderDetails
@@ -306,7 +331,7 @@ public class ClientPortalService : IClientPortalService
 
             if (!owned)
             {
-                return Fail<IEnumerable<WorkOrderDetailImage>>(nameof(Resource.Generic_IdNotFound));
+                return Fail<IEnumerable<PortalImageDTO>>(nameof(Resource.Generic_IdNotFound));
             }
 
             List<WorkOrderDetailImage> images = await _context.WorkOrderDetailImages
@@ -318,17 +343,143 @@ public class ClientPortalService : IClientPortalService
                 .OrderBy(item => item.DateCreated)
                 .ToListAsync();
 
+            var result = new List<PortalImageDTO>();
+
             foreach (WorkOrderDetailImage image in images)
             {
-                image.ImageFullPath = await GetImageUrlAsync(image.Imagen, imageType);
+                result.Add(new PortalImageDTO
+                {
+                    WorkOrderDetailImageId = image.WorkOrderDetailImageId,
+                    ImageType = image.ImageType,
+                    ImageFullPath = await GetImageUrlAsync(image.Imagen, imageType)
+                });
             }
 
-            return Success<IEnumerable<WorkOrderDetailImage>>(images);
+            return Success<IEnumerable<PortalImageDTO>>(result);
         }
         catch (Exception exception)
         {
-            return await _errors.HandleErrorAsync<IEnumerable<WorkOrderDetailImage>>(exception);
+            return await _errors.HandleErrorAsync<IEnumerable<PortalImageDTO>>(exception);
         }
+    }
+
+    public async Task<ActionResponse<byte[]>> GetTicketAsync(Guid id, Guid? paymentId, int offsetMinutes, string username)
+    {
+        //Primero se confirma que la cuenta es de este cliente
+        ActionResponse<PortalBillDTO> bill = await GetBillAsync(id, username);
+        if (!bill.WasSuccess)
+        {
+            return new ActionResponse<byte[]> { WasSuccess = false, Message = bill.Message };
+        }
+
+        return await _tickets.GetAsync(id, paymentId, offsetMinutes, username);
+    }
+
+    // Al cliente solo le viaja lo que puede ver: nada de costos, ganancias ni usuarios internos.
+    private static PortalBillDTO ToDto(CxCBill bill)
+    {
+        //El vehiculo llega como "PLACA - Marca Modelo"
+        string[] vehicle = (bill.VehicleName ?? string.Empty).Split(" - ", 2);
+        bool hasPlate = vehicle.Length == 2;
+
+        return new PortalBillDTO
+        {
+            CxCBillId = bill.CxCBillId,
+            DateCreated = bill.DateCreated,
+            CollectionNumber = bill.CollectionNumber,
+            Description = bill.Description,
+            ClientName = bill.ClientName,
+            Plate = hasPlate ? vehicle[0] : null,
+            VehicleName = hasPlate ? vehicle[1] : bill.VehicleName,
+            Total = bill.Total,
+            Balance = bill.Balance,
+            Paid = bill.Paid,
+            Cancelled = bill.Cancelled,
+            CxCBillDetails = (bill.CxCBillDetails ?? [])
+                .Select(payment => new PortalBillPaymentDTO
+                {
+                    CxCBillDetailId = payment.CxCBillDetailId,
+                    DateCreated = payment.DateCreated,
+                    PaymentMethod = payment.PaymentMethod,
+                    Reference = payment.Reference,
+                    Comment = payment.Comment,
+                    PreviousBalance = payment.PreviousBalance,
+                    PaymentAmount = payment.PaymentAmount,
+                    DiscountAmount = payment.DiscountAmount,
+                    RemainingBalance = payment.RemainingBalance
+                })
+                .ToList()
+        };
+    }
+
+    private static PortalOrderDetailDTO ToDto(WorkOrder order)
+    {
+        var lines = new List<PortalOrderLineDTO>();
+
+        foreach (var detail in order.Details ?? [])
+        {
+            lines.Add(new PortalOrderLineDTO
+            {
+                WorkOrderDetailId = detail.WorkOrderDetailId,
+                Name = detail.ServiceClient?.ServiceName ?? string.Empty,
+                Quantity = detail.Quantity,
+                UnitPrice = detail.UnitPrice,
+                TaxRate = detail.TaxRate,
+                Status = detail.Status
+            });
+
+            if (detail.Product != null)
+            {
+                lines.Add(new PortalOrderLineDTO
+                {
+                    Name = detail.Product.Name,
+                    IsPart = true,
+                    Quantity = detail.ProductQuantity,
+                    UnitPrice = detail.ProductUnitPrice,
+                    TaxRate = detail.ProductTaxRate
+                });
+            }
+        }
+
+        foreach (var part in order.Parts ?? [])
+        {
+            lines.Add(new PortalOrderLineDTO
+            {
+                Name = part.Product?.Name ?? string.Empty,
+                IsPart = true,
+                Quantity = part.Quantity,
+                UnitPrice = part.UnitPrice,
+                TaxRate = part.TaxRate
+            });
+        }
+
+        decimal subTotal = decimal.Round(lines.Sum(line => line.Quantity * line.UnitPrice), 2);
+
+        return new PortalOrderDetailDTO
+        {
+            WorkOrderId = order.WorkOrderId,
+            WorkOrderNumber = order.WorkOrderNumber,
+            DateCreated = order.DateCreated,
+            DueDate = order.DueDate,
+            Status = order.Status,
+            Plate = order.VehiclePlate ?? order.Vehicle?.Plate ?? string.Empty,
+            Vehicle = $"{order.Vehicle?.Brand} {order.Vehicle?.Model}".Trim(),
+            TotalEstimatedHours = order.Details?.Sum(detail => detail.ServiceClient?.EstimatedHours ?? 0) ?? 0,
+            SubTotal = subTotal,
+            Tax = order.Total - subTotal,
+            Total = order.Total,
+            Lines = lines,
+            Steps = (order.Details ?? [])
+                .SelectMany(detail => (detail.History ?? [])
+                    .Select(history => new PortalOrderStepDTO
+                    {
+                        DateCreated = history.DateCreated,
+                        ServiceName = detail.ServiceClient?.ServiceName ?? string.Empty,
+                        Status = history.Status
+                    }))
+                .OrderBy(step => step.DateCreated)
+                .ToList()
+        };
     }
 
     private string ContainerFor(WorkOrderImageType imageType)

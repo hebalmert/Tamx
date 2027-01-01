@@ -14,6 +14,7 @@
             },
 
             initialView: 'dayGridMonth',
+            height: '100%',
             navLinks: true,
             editable: false,
             selectable: true,
